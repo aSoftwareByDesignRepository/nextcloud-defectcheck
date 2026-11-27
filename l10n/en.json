@@ -80,5 +80,6 @@
 		"Your DFC2 license unlocks more forms, embeds, and field types.": "Your DFC2 license unlocks more forms, embeds, and field types.",
 		"Your forms": "Your forms",
 		"Your reference code:": "Your reference code:"
-	}
+	},
+	"pluralForm": "nplurals=2; plural=(n != 1);"
 }

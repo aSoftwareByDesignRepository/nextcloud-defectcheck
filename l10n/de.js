@@ -18,6 +18,7 @@ OC.L10N.register(
 	"Cancel" : "Abbrechen",
 	"Check Partner" : "Check Partner",
 	"Commissioned feature" : "Beauftragte Funktion",
+	"DefectCheck" : "DefectCheck",
 	"Define what reporters see. Each published form is a public link." : "Legen Sie fest, was Meldende sehen. Jedes veröffentlichte Formular ist ein öffentlicher Link.",
 	"Done — please check your inbox." : "Fertig — bitte prüfen Sie Ihr Postfach.",
 	"E-mail address" : "E-Mail-Adresse",

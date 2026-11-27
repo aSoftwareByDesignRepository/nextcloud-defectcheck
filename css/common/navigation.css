@@ -1,0 +1,231 @@
+/**
+ * DefectCheck sidebar — SnackCheck/DeskCheck family chrome (brand + icon rows).
+ *
+ * Responsive: desktop (≥1024) sticky sidebar here. Phone/tablet drawer is
+ * owned by css/common/mobile-nav.css + js/common/mobile-nav.js (in-page Menu;
+ * #content overflow:hidden clips core #app-navigation-toggle — AZC#33).
+ */
+
+/* Base chrome (all viewports). Width/position for the in-flow desktop shell
+ * are applied at min-width: 1024px; mobile drawer rules live in mobile-nav.css. */
+#content.app-defectcheck > #app-navigation.dfc-nav,
+#app-navigation.dfc-nav {
+	display: flex;
+	flex-direction: column;
+	align-self: stretch;
+	min-height: 0;
+	max-height: none;
+	background: var(--dfc-bg-card, var(--color-main-background));
+	border-inline-end: 1px solid var(--dfc-border);
+	overflow: hidden;
+	box-sizing: border-box;
+	z-index: 100;
+}
+
+/* ≥1024px: restore sticky sidebar in the grid track (NC desktop layout) */
+@media (min-width: 1024px) {
+	#content.app-defectcheck > #app-navigation.dfc-nav,
+	#app-navigation.dfc-nav {
+		position: relative !important;
+		transform: none !important;
+		flex: 0 0 var(--dfc-nav-width, 280px);
+		width: var(--dfc-nav-width, 280px);
+		min-width: var(--dfc-nav-width, 280px);
+		max-width: var(--dfc-nav-width, 280px);
+		height: 100%;
+		overflow: hidden;
+	}
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-brand {
+	display: flex;
+	align-items: center;
+	gap: var(--dfc-space-3);
+	padding: var(--dfc-space-4);
+	border-bottom: 1px solid var(--dfc-border);
+	flex-shrink: 0;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-brand__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--dfc-touch, 44px);
+	height: var(--dfc-touch, 44px);
+	border-radius: var(--dfc-radius-md);
+	background: var(--dfc-tint-info);
+	color: var(--dfc-primary, var(--color-primary-element));
+	flex-shrink: 0;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-brand__icon-svg,
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-brand__icon .dfc-icon {
+	width: 1.5rem;
+	height: 1.5rem;
+	display: block;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-brand__text {
+	min-width: 0;
+	display: grid;
+	gap: var(--dfc-space-1);
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-brand__title {
+	margin: 0;
+	font-size: var(--dfc-fs-md);
+	font-weight: 700;
+	line-height: var(--dfc-line-tight);
+	color: var(--dfc-text, var(--color-main-text));
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-brand__subtitle {
+	margin: 0;
+	color: var(--dfc-muted);
+	font-size: var(--dfc-fs-xs);
+	line-height: var(--dfc-line-base);
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-brand .dfc-badge {
+	justify-self: start;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__group {
+	padding: 0 var(--dfc-space-2);
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__divider {
+	border: 0;
+	border-top: 1px solid var(--dfc-border);
+	margin: var(--dfc-space-2) var(--dfc-space-2);
+}
+
+/* group + divider adjacency already draws the separator — avoid double lines */
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__divider + .dfc-nav__group,
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__divider:first-child {
+	margin-top: 0;
+	border-top: 0;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__group + .dfc-nav__group {
+	margin-top: var(--dfc-space-2);
+	padding-top: var(--dfc-space-2);
+	border-top: 1px solid var(--dfc-border);
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__group-label {
+	margin: var(--dfc-space-2) var(--dfc-space-2) var(--dfc-space-1);
+	font-size: var(--dfc-fs-xs);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--dfc-muted);
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dfc-space-1);
+	list-style: none;
+	margin: 0;
+	padding: var(--dfc-space-1) var(--dfc-space-2) var(--dfc-space-2);
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__item {
+	min-width: 0;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__link {
+	display: grid;
+	grid-template-columns: 1.5rem minmax(0, 1fr);
+	gap: var(--dfc-space-2);
+	align-items: center;
+	min-height: var(--dfc-touch-lg, 48px);
+	padding: var(--dfc-space-2) var(--dfc-space-3);
+	border-radius: var(--dfc-radius-sm);
+	text-decoration: none;
+	color: var(--dfc-text, var(--color-main-text));
+	box-sizing: border-box;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__link:hover {
+	background: var(--dfc-bg-soft, var(--color-background-hover));
+	text-decoration: none;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__link.is-active,
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__item.is-active .dfc-nav__link {
+	background: var(--dfc-tint-info);
+	color: var(--dfc-text, var(--color-main-text));
+	font-weight: 700;
+	box-shadow: inset 3px 0 0 var(--dfc-primary, var(--color-primary-element));
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__link:focus-visible {
+	outline: var(--dfc-focus, 3px solid var(--color-primary-element));
+	outline-offset: var(--dfc-focus-offset, 2px);
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	color: inherit;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__icon .dfc-icon {
+	width: 1.25rem;
+	height: 1.25rem;
+	display: block;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__label {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	min-width: 0;
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__name {
+	display: block;
+	font-size: var(--dfc-fs-md);
+	line-height: var(--dfc-line-tight);
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__hint {
+	display: block;
+	font-size: var(--dfc-fs-xs);
+	color: var(--dfc-muted);
+	font-weight: 400;
+	line-height: var(--dfc-line-base);
+}
+
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__item.is-active .dfc-nav__hint,
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__link.is-active .dfc-nav__hint {
+	color: var(--dfc-text, var(--color-main-text));
+	font-weight: 500;
+}
+
+/* Help footer sticks under scrollable body */
+#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav-footer {
+	flex-shrink: 0;
+	margin-top: auto;
+	border-top: 1px solid var(--dfc-border);
+}
+
+@media (forced-colors: active) {
+	#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__link.is-active,
+	#content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__item.is-active .dfc-nav__link {
+		outline: 2px solid CanvasText;
+		box-shadow: none;
+	}
+}

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "appId": "defectcheck",
+  "companionDir": "mobile/defectcheck",
+  "contracts": [
+    {
+      "id": "submission.schema_version",
+      "param": "schemaVersion",
+      "server": [
+        {
+          "file": "lib/Service/SubmissionService.php",
+          "needles": ["schemaVersion", "Missing schema version"]
+        }
+      ],
+      "web": [
+        {
+          "file": "js/pages/report.js",
+          "needles": ["schemaVersion", "state.descriptor.form.schemaVersion"]
+        }
+      ],
+      "mobile": [
+        {
+          "file": "src/api/client.ts",
+          "needles": ["schemaVersion"]
+        }
+      ]
+    },
+    {
+      "id": "submission.idempotency_key",
+      "param": "idempotencyKey",
+      "server": [
+        {
+          "file": "lib/Service/SubmissionService.php",
+          "needles": ["idempotencyKey", "Missing idempotency key"]
+        }
+      ],
+      "web": [
+        {
+          "file": "js/pages/report.js",
+          "needles": ["idempotencyKey", "mintKey"]
+        }
+      ],
+      "mobile": [
+        {
+          "file": "src/api/client.ts",
+          "needles": ["idempotencyKey"]
+        }
+      ]
+    },
+    {
+      "id": "submission.answers",
+      "param": "answers",
+      "server": [
+        {
+          "file": "lib/Service/SubmissionService.php",
+          "needles": ["answers"]
+        }
+      ],
+      "web": [
+        {
+          "file": "js/pages/report.js",
+          "needles": ["answers"]
+        }
+      ],
+      "mobile": [
+        {
+          "file": "src/api/client.ts",
+          "needles": ["answers"]
+        }
+      ]
+    },
+    {
+      "id": "submission.honeypot",
+      "param": "honeypotField",
+      "server": [
+        {
+          "file": "lib/Service/AbuseService.php",
+          "needles": ["honeypotTriggered"]
+        },
+        {
+          "file": "lib/Controller/PublicApiController.php",
+          "needles": ["honeypotField"]
+        }
+      ],
+      "web": [
+        {
+          "file": "js/pages/report.js",
+          "needles": ["honeypotField"]
+        }
+      ],
+      "mobile": null
+    }
+  ]
+}

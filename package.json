@@ -1,0 +1,16 @@
+{
+	"name": "defectcheck",
+	"private": true,
+	"version": "1.0.0",
+	"type": "module",
+	"description": "DefectCheck frontend tooling",
+	"scripts": {
+		"test:js": "vitest run",
+		"test:unit:php": "php vendor/bin/phpunit --testsuite unit",
+		"test:integration:php": "php vendor/bin/phpunit --testsuite integration",
+		"test:mutation": "php tests/Mutation/run-answer-validator-mutations.php && php tests/Mutation/run-dfc2-codec-mutations.php"
+	},
+	"devDependencies": {
+		"vitest": "^3.0.0"
+	}
+}

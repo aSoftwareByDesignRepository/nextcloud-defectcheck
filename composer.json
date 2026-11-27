@@ -1,0 +1,41 @@
+{
+	"name": "software-by-design/nextcloud-defectcheck",
+	"description": "Public defect reporting add-on for TicketCheck",
+	"license": "AGPL-3.0-or-later",
+	"require": {
+		"php": ">=8.2"
+	},
+	"require-dev": {
+		"dg/bypass-finals": "^1.8",
+		"nextcloud/ocp": "^32.0 || ^33.0 || ^34.0 || ^35.0",
+		"phpunit/phpunit": "^9.6",
+		"symfony/http-foundation": "^7.4",
+		"symfony/string": "^7.4"
+	},
+	"autoload": {
+		"psr-4": {
+			"OCA\\DefectCheck\\": "lib/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"OCA\\DefectCheck\\Tests\\": "tests/",
+			"OCP\\": "vendor/nextcloud/ocp/OCP/",
+			"NCU\\": "vendor/nextcloud/ocp/NCU/"
+		}
+	},
+	"type": "project",
+	"authors": [
+		{
+			"name": "Alexander M\u00e4ule",
+			"email": "info@software-by-design.de"
+		}
+	],
+	"scripts": {
+		"test": "phpunit --testsuite unit"
+	},
+	"config": {
+		"optimize-autoloader": true,
+		"sort-packages": true
+	}
+}

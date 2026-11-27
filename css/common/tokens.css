@@ -1,0 +1,292 @@
+/* Auto-adapted from arbeitszeitcheck/css/common/tokens.css for the Check-family shell. Do not invent divergent layout rules here. */
+/*
+ * DefectCheck design tokens (--dfc-*).
+ * Colors derive from Nextcloud theme variables; no raw hex in feature CSS.
+ * Spacing/typography on :root; theme colors on body + themed app surfaces
+ * (NC sets --color-* on body [data-theme-*]).
+ */
+:root {
+	--dfc-space-1: 4px;
+	--dfc-space-2: 8px;
+	--dfc-space-3: 12px;
+	--dfc-space-4: 16px;
+	--dfc-space-5: 24px;
+	--dfc-space-6: 32px;
+	--dfc-space-7: 48px;
+	--dfc-space-8: 64px;
+
+	/* Legacy --space-* aliases used by ported AZC layout/dialog sheets */
+	--space-1: var(--dfc-space-1);
+	--space-2: var(--dfc-space-2);
+	--space-3: var(--dfc-space-3);
+	--space-4: var(--dfc-space-4);
+	--space-5: var(--dfc-space-5);
+	--space-6: var(--dfc-space-6);
+	--space-7: var(--dfc-space-7);
+	--space-8: var(--dfc-space-8);
+	--space-10: 80px;
+	--space-12: 96px;
+
+	/* Radii — design-system scale, bound to NC --border-radius-* when present */
+	--dfc-radius-sm: var(--border-radius, 6px);
+	--dfc-radius-md: var(--border-radius-element, var(--border-radius-large, 12px));
+	--dfc-radius-lg: var(--border-radius-large, 16px);
+	--dfc-radius-pill: var(--border-radius-pill, 999px);
+
+	/* Legacy --radius-* used by ported app-layout / dialogs sheets */
+	--radius-base: var(--dfc-radius-sm);
+	--radius-lg: var(--dfc-radius-md);
+	--radius-xl: var(--dfc-radius-lg);
+	--radius-2xl: var(--dfc-radius-lg);
+	--radius-full: var(--dfc-radius-pill);
+
+	/* Floor 0.875rem (14px) — no type below 14px on mobile (responsive directive) */
+	--dfc-fs-xs: 0.875rem;
+	--dfc-fs-sm: 0.875rem;
+	--dfc-fs-md: 1rem;
+	--dfc-fs-lg: 1.125rem;
+	--dfc-fs-xl: 1.5rem;
+	--dfc-fs-2xl: 1.875rem;
+
+	--dfc-line-tight: 1.2;
+	--dfc-line-base: 1.45;
+
+	--dfc-breakpoint-sm: 480px;
+	--dfc-breakpoint-md: 768px;
+	--dfc-breakpoint-lg: 1024px;
+
+	/* Inline SVG catalogue (IconCatalog / AzcCatalog) */
+	--dfc-icon-sm: 1rem;
+	--dfc-icon-md: 1.125rem;
+	--dfc-icon-lg: 1.375rem;
+	--dfc-icon-well: 2.25rem;
+	--dfc-icon-stroke: 2;
+
+	--dfc-tab-num: tabular-nums;
+	/* Touch targets (WCAG 2.5.5 / design-system) */
+	--dfc-touch: 44px;
+	--dfc-touch-lg: 48px;
+
+	/*
+	 * QR / barcode canvas must stay light for scannability in every theme.
+	 * This is the only intentional non-theme surface in DefectCheck feature CSS.
+	 */
+	--dfc-qr-canvas: #ffffff;
+}
+
+/*
+ * Theme-dependent tokens MUST resolve where Nextcloud sets --color-* (body /
+ * [data-theme-*]) and on themed app surfaces. Resolving color-mix only on
+ * :root can fall back to light surfaces while text inherits dark-theme ink.
+ */
+body,
+#content.app-defectcheck,
+#app-content.dfc-app,
+.dfc-app,
+.dfc-dialog,
+.dfc-modal,
+.dfc-toast-region,
+.dfc-toasts,
+.dfc-license-modal {
+	/* Fixed overlays (panels, backdrops, mobile nav) sit below NC #header */
+	--dfc-overlay-top: var(--header-height, 50px);
+	--dfc-overlay-height: calc(100dvh - var(--header-height, 50px));
+
+	--dfc-bg-soft: color-mix(in srgb, var(--color-main-background) 96%, var(--color-main-text) 4%);
+	--dfc-bg-card: var(--color-main-background);
+	--dfc-bg-stripe: color-mix(in srgb, var(--color-main-background) 92%, var(--color-main-text) 8%);
+	--dfc-bg-hover: var(--color-background-hover);
+	--dfc-text: var(--color-main-text);
+	--dfc-muted: var(--color-text-maxcontrast);
+	/* Muted ink on tinted surfaces (callouts/badges): main-text keeps it
+	   readable where pure maxcontrast washes out on the tint fill. */
+	--dfc-muted-on-tint: color-mix(in srgb, var(--color-text-maxcontrast) 55%, var(--color-main-text));
+	/* Monospace for codes/refs (claim numbers, payment refs): NC ships no mono
+	   var, so pin a platform-native stack. */
+	--dfc-mono: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', 'Liberation Mono', Menlo, Consolas, monospace;
+	--dfc-border: color-mix(in srgb, var(--color-main-text) 12%, transparent);
+	/* Boundaries of cards/controls/callouts/dialogs need >=3:1 vs the adjacent
+	   surface (WCAG 1.4.11): NC's --color-border-maxcontrast is theme-tuned for
+	   exactly that (dark + high-contrast themes included). The faint 24% mix
+	   measured ~1.3:1 — below the floor in every theme. */
+	--dfc-border-strong: var(--color-border-maxcontrast, color-mix(in srgb, var(--color-main-text) 24%, transparent));
+	/* Interactive controls need >=3:1 (WCAG 1.4.11): maxcontrast is NC's own
+	   input border; --color-border / --dfc-border stay surface-only. */
+	--dfc-form-border: var(--color-border-maxcontrast, var(--dfc-border-strong));
+	/* Filled controls (secondary/ghost/summary buttons): the border sits on a
+	   mid-gray fill, so it must read against BOTH fill and page — maxcontrast
+	   lands ~2.9:1 on the 18%-ink secondary fill. Ink-tuned maxcontrast text
+	   token clears 3:1 against both in every theme. */
+	--dfc-control-border: var(--color-text-maxcontrast, var(--color-border-maxcontrast, var(--dfc-border-strong)));
+
+	/* Primary / focus — track NC accent for custom branding */
+	--dfc-primary: var(--color-primary-element);
+	--dfc-primary-text: var(--color-primary-element-text);
+	/* Accent used as text/icon ink on surfaces: pure --color-primary-element
+	   drops below WCAG AA 4.5:1 on dark themes (~4.3:1); the dark override
+	   below blends it toward main-text. Fills keep --dfc-primary. */
+	--dfc-accent-ink: var(--color-primary-element);
+	--dfc-focus: 3px solid var(--color-primary-element);
+	--dfc-focus-offset: 2px;
+
+	/* Mix with main background — not transparent — so callouts stay visible on all NC themes */
+	--dfc-tint-success: color-mix(in srgb, var(--color-success-text, var(--color-success)) 18%, var(--color-main-background));
+	--dfc-tint-warning: color-mix(in srgb, var(--color-warning-text, var(--color-warning)) 22%, var(--color-main-background));
+	--dfc-tint-danger: color-mix(in srgb, var(--color-error-text, var(--color-error)) 18%, var(--color-main-background));
+	/* Alias used by badges/callouts/toasts — mix into main-bg (never transparent) so dark themes stay visible */
+	--dfc-tint-critical: var(--dfc-tint-danger);
+	--dfc-tint-info: color-mix(in srgb, var(--color-primary-element) 16%, var(--color-main-background));
+
+	/*
+	 * Solid danger CTA fill (design-system §3.3 / WCAG 1.4.3).
+	 * NC 30+ maps --color-error to a pale tint — never put on-fill text on that.
+	 */
+	--dfc-danger-fill: var(--color-element-error, var(--color-error));
+	--dfc-danger-on-fill: var(--color-primary-element-text, var(--color-primary-text));
+	--dfc-danger-ink: var(--color-error-text, var(--color-error));
+
+	/*
+	 * Notification icon wells — pale tint + semantic stroke (see .dfc-page-header__icon).
+	 * NC *-text tokens are tuned per theme for contrast on main-background.
+	 */
+	--dfc-notif-fg-info: var(--color-primary-element);
+	--dfc-notif-fg-warning: var(--color-warning-text, var(--color-warning));
+	--dfc-notif-fg-success: var(--color-success-text, var(--color-success));
+	--dfc-notif-fg-danger: var(--color-error-text, var(--color-error));
+
+	--dfc-shadow-sm: 0 1px 2px color-mix(in srgb, var(--color-main-text) 8%, transparent);
+	--dfc-shadow-md: 0 8px 24px color-mix(in srgb, var(--color-main-text) 12%, transparent);
+	--dfc-shadow-lg: 0 1rem 3rem color-mix(in srgb, var(--color-main-text) 28%, transparent);
+
+	/* Overlay scrims — theme ink, never hardcoded #000 */
+	--dfc-scrim: color-mix(in srgb, var(--color-main-text) 45%, transparent);
+	--dfc-scrim-strong: color-mix(in srgb, var(--color-main-text) 55%, transparent);
+
+	/*
+	 * Legacy --defectcheck-* aliases (shell dialogs / app-layout ported from AZC).
+	 * Feature CSS should prefer --dfc-*; every alias maps to NC/--dfc-* so
+	 * undefined custom properties never blank out surfaces in any theme.
+	 */
+	--defectcheck-color-modal-background: var(--dfc-bg-card);
+	--defectcheck-color-modal-border: var(--dfc-border);
+	--defectcheck-color-modal-footer-background: var(--dfc-bg-soft);
+	--defectcheck-color-background: var(--color-main-background);
+	--defectcheck-color-background-elevated: var(--dfc-bg-card);
+	--defectcheck-color-background-secondary: var(--dfc-bg-soft);
+	--defectcheck-color-background-tertiary: var(--dfc-bg-soft);
+	--defectcheck-color-text: var(--dfc-text);
+	--defectcheck-color-text-muted: var(--dfc-muted);
+	--defectcheck-color-text-maxcontrast: var(--dfc-muted);
+	--defectcheck-color-text-secondary: var(--dfc-muted);
+	--defectcheck-color-text-tertiary: var(--dfc-muted);
+	--defectcheck-color-primary: var(--color-primary-element);
+	--defectcheck-color-primary-element: var(--color-primary-element);
+	--defectcheck-color-primary-light: color-mix(in srgb, var(--color-primary-element) 28%, transparent);
+	--defectcheck-color-border: var(--dfc-border);
+	--defectcheck-color-border-focus: var(--color-primary-element);
+	--defectcheck-color-border-warning: var(--color-warning-text, var(--color-warning));
+	--defectcheck-color-error: var(--dfc-danger-ink);
+	--defectcheck-color-error-light: color-mix(in srgb, var(--dfc-danger-ink) 28%, transparent);
+	--defectcheck-color-success-light: color-mix(in srgb, var(--color-success-text, var(--color-success)) 28%, transparent);
+	--defectcheck-color-warning-light: color-mix(in srgb, var(--color-warning-text, var(--color-warning)) 28%, transparent);
+	--defectcheck-color-form-required: var(--dfc-danger-ink);
+	--defectcheck-color-form-label: var(--dfc-text);
+	--defectcheck-color-form-background: var(--color-main-background);
+	--defectcheck-color-form-border: var(--color-border-maxcontrast, var(--dfc-border-strong));
+	--defectcheck-color-form-border-focus: var(--color-primary-element);
+	--defectcheck-color-form-border-error: var(--dfc-danger-ink);
+	--defectcheck-color-form-border-success: var(--color-success-text, var(--color-success));
+	--defectcheck-color-table-border: var(--dfc-border);
+	--defectcheck-color-table-header-background: var(--color-background-dark, var(--dfc-bg-stripe));
+	--defectcheck-font-family-sans: var(--font-face, inherit);
+	--defectcheck-font-size-sm: var(--dfc-fs-sm);
+	--defectcheck-font-size-base: var(--dfc-fs-md);
+	--defectcheck-font-size-lg: var(--dfc-fs-lg);
+	--defectcheck-font-size-xl: var(--dfc-fs-xl);
+	--defectcheck-font-size-3xl: var(--dfc-fs-2xl);
+	--defectcheck-font-weight-medium: 500;
+	--defectcheck-font-weight-semibold: 600;
+	--defectcheck-font-weight-bold: 700;
+	--defectcheck-letter-spacing-tight: -0.02em;
+	--defectcheck-line-height-tight: var(--dfc-line-tight);
+	--defectcheck-line-height-normal: var(--dfc-line-base);
+	--defectcheck-line-height-relaxed: 1.6;
+}
+
+/* Bright accent fills on dark themes fail AA with white ink — darken fill + use main-text. */
+body[data-theme-dark],
+body[data-theme-dark-highcontrast],
+body[data-theme-dark] #content.app-defectcheck,
+body[data-theme-dark-highcontrast] #content.app-defectcheck {
+	--dfc-danger-fill: color-mix(
+		in srgb,
+		var(--color-element-error, var(--color-error)) 40%,
+		var(--color-main-background)
+	);
+	--dfc-danger-on-fill: var(--color-main-text);
+	--dfc-accent-ink: color-mix(in srgb, var(--color-primary-element) 70%, var(--color-main-text));
+}
+
+/* NC high-contrast themes: stronger borders / shadows for 3:1 UI chrome */
+body[data-theme-light-highcontrast],
+body[data-theme-dark-highcontrast],
+body[data-theme-light-highcontrast] #content.app-defectcheck,
+body[data-theme-dark-highcontrast] #content.app-defectcheck {
+	--dfc-border: color-mix(in srgb, var(--color-main-text) 32%, transparent);
+	/* HC themes push --color-border-maxcontrast to near-ink — keep it first so
+	   boundary chrome stays >=3:1 against HC surfaces. */
+	--dfc-border-strong: var(--color-border-maxcontrast, color-mix(in srgb, var(--color-main-text) 48%, transparent));
+	--dfc-shadow-sm: 0 0 0 1px var(--dfc-border-strong);
+	--dfc-shadow-md: 0 0 0 2px var(--dfc-border-strong);
+	--defectcheck-color-border: var(--dfc-border);
+	--defectcheck-color-modal-border: var(--dfc-border);
+}
+
+@media (prefers-contrast: more) {
+	:root {
+		--dfc-icon-stroke: 2.25;
+	}
+
+	body,
+	#content.app-defectcheck,
+	#app-content.dfc-app,
+	.dfc-app,
+	.dfc-dialog,
+	.dfc-modal,
+	.dfc-toast-region,
+	.dfc-toasts,
+	.dfc-license-modal {
+		--dfc-border: color-mix(in srgb, var(--color-main-text) 28%, transparent);
+		--dfc-border-strong: var(--color-border-maxcontrast, color-mix(in srgb, var(--color-main-text) 40%, transparent));
+		--dfc-shadow-sm: 0 0 0 1px var(--dfc-border-strong);
+		--dfc-shadow-md: 0 0 0 1px var(--dfc-border-strong);
+	}
+}
+
+/* Alias for dead-name ref (literal fallback masked it). */
+body {
+	--dfc-bg: var(--dfc-bg-card);
+}
+
+/*
+ * Native checkboxes, radios, and other UA widgets inherit color-scheme.
+ * Without this they follow the operating system, so a light Nextcloud on a
+ * dark Mac paints dark boxes. Explicit light/dark themes win; "system default"
+ * is left alone so it can still follow the OS.
+ * (NC also emits a color-scheme meta for forced themes — this is the
+ * belt-and-suspenders CSS pin for themes/contexts where it does not reach.)
+ */
+body[data-theme-light],
+body[data-theme-light-highcontrast],
+body.theme--light,
+body.theme--light-highcontrast {
+	color-scheme: light;
+}
+
+body[data-theme-dark],
+body[data-theme-dark-highcontrast],
+body.theme--dark,
+body.theme--dark-highcontrast,
+html[data-theme="dark"] {
+	color-scheme: dark;
+}

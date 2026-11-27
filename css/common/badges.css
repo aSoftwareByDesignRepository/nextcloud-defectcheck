@@ -1,0 +1,52 @@
+/*
+ * DefectCheck badges — SnackCheck/AZC info pill + leading cue (WCAG 1.4.1).
+ */
+#content.app-defectcheck .dfc-badge,
+:is(#app-content.dfc-app, .dfc-dialog) .dfc-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--dfc-space-1, 4px);
+	min-height: 0;
+	padding: var(--dfc-space-1, 4px) var(--dfc-space-2, 8px);
+	font-size: var(--dfc-fs-xs, 0.75rem);
+	font-weight: 700;
+	line-height: 1.35;
+	border-radius: var(--dfc-radius-pill, 999px);
+	border: none;
+	background: var(--dfc-tint-info);
+	color: var(--dfc-text, var(--color-main-text));
+	box-sizing: border-box;
+}
+
+/* Leading dot for brand / scope pills (status badges use .dfc-badge__dot) */
+#content.app-defectcheck .dfc-brand .dfc-badge::before,
+#content.app-defectcheck .dfc-scope-strip__badge::before,
+#app-content.dfc-app .dfc-scope-strip__badge::before {
+	content: '';
+	display: inline-block;
+	width: 0.45em;
+	height: 0.45em;
+	border-radius: 50%;
+	flex-shrink: 0;
+	background: var(--dfc-primary, var(--color-primary-element));
+}
+
+#content.app-defectcheck .dfc-badge--neutral,
+:is(#app-content.dfc-app, .dfc-dialog) .dfc-badge--neutral {
+	background: var(--dfc-tint-info);
+	color: var(--dfc-text, var(--color-main-text));
+}
+
+#content.app-defectcheck .dfc-badge__dot,
+:is(#app-content.dfc-app, .dfc-dialog) .dfc-badge__dot {
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	flex: 0 0 auto;
+	background: var(--color-border-maxcontrast, var(--dfc-muted));
+}
+
+#content.app-defectcheck .dfc-scope-strip__badge,
+#app-content.dfc-app .dfc-scope-strip__badge {
+	font-size: var(--dfc-fs-xs, 0.75rem);
+}

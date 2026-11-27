@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\DefectCheck\AppInfo;
+
+use OCA\DefectCheck\Db\AbuseLogMapper;
+use OCA\DefectCheck\Db\FormFieldMapper;
+use OCA\DefectCheck\Db\FormMapper;
+use OCA\DefectCheck\Db\RateHitMapper;
+use OCA\DefectCheck\Db\ReportMapper;
+use OCA\DefectCheck\Db\TempFileMapper;
+use OCA\DefectCheck\Middleware\ApiExceptionMiddleware;
+use OCA\DefectCheck\Repair\BackupBeforeUpdate;
+use OCA\DefectCheck\Repair\EnsureDefectCheckSchema;
+use OCA\DefectCheck\Repair\EnsureTicketcheckDependency;
+use OCA\DefectCheck\Repair\UninstallDropTables;
+use OCA\DefectCheck\Service\AbuseService;
+use OCA\DefectCheck\Service\AccessService;
+use OCA\DefectCheck\Service\IpHasher;
+use OCA\DefectCheck\Service\RateLimitService;
+use OCA\DefectCheck\Service\SettingsService;
+use OCA\DefectCheck\Service\TempAttachmentService;
+use OCA\DefectCheck\Service\TicketcheckClient;
+use OCA\DefectCheck\Service\UpgradeBackupService;
+use OCA\DefectCheck\Support\NavGate;
+use OCP\App\IAppManager;
+use OCP\AppFramework\App;
+use OCP\AppFramework\Bootstrap\IBootContext;
+use OCP\AppFramework\Bootstrap\IBootstrap;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\Files\AppData\IAppDataFactory;
+use OCP\Files\IRootFolder;
+use OCP\IConfig;
+use OCP\IDBConnection;
+use OCP\IGroupManager;
+use OCP\Lock\ILockingProvider;
+use OCP\IServerContainer;
+use Psr\Log\LoggerInterface;
+
+class Application extends App implements IBootstrap
+{
+	public const APP_ID = 'defectcheck';
+
+	public function __construct()
+	{
+		parent::__construct(self::APP_ID);
+	}
+
+	public function register(IRegistrationContext $context): void
+	{
+		$context->registerMiddleware(ApiExceptionMiddleware::class);
+
+		// ── Repair steps (explicit DI — the upgrade path resolves these by
+		// class name; arity must match constructors exactly) ──────────────
+		$context->registerService(EnsureTicketcheckDependency::class, function ($c): EnsureTicketcheckDependency {
+			return new EnsureTicketcheckDependency($c->get(IAppManager::class));
+		});
+		$context->registerService(EnsureDefectCheckSchema::class, function ($c): EnsureDefectCheckSchema {
+			return new EnsureDefectCheckSchema(
+				$c->get(IDBConnection::class),
+				$c->get(IConfig::class),
+			);
+		});
+		$context->registerService(UninstallDropTables::class, function ($c): UninstallDropTables {
+			return new UninstallDropTables(
+				$c->get(IDBConnection::class),
+				$c->get(IConfig::class),
+				$c->get(IRootFolder::class),
+			);
+		});
+		$context->registerService(UpgradeBackupService::class, function ($c): UpgradeBackupService {
+			return new UpgradeBackupService(
+				$c->get(IDBConnection::class),
+				$c->get(IConfig::class),
+				$c->get(IRootFolder::class),
+				$c->get(IAppManager::class),
+				$c->get(ILockingProvider::class),
+				$c->get(LoggerInterface::class),
+			);
+		});
+		$context->registerService(BackupBeforeUpdate::class, function ($c): BackupBeforeUpdate {
+			return new BackupBeforeUpdate($c->get(UpgradeBackupService::class));
+		});
+
+		// ── Services with non-autowirable constructor args ───────────────
+		$context->registerService(TicketcheckClient::class, function ($c): TicketcheckClient {
+			return new TicketcheckClient(
+				$c->get(IAppManager::class),
+				$c->get(IServerContainer::class),
+			);
+		});
+		$context->registerService(TempAttachmentService::class, function ($c): TempAttachmentService {
+			return new TempAttachmentService(
+				$c->get(TempFileMapper::class),
+				$c->get(IpHasher::class),
+				$c->get(SettingsService::class),
+				$c->get(AbuseService::class),
+				$c->get(IAppDataFactory::class),
+				$c->get(IConfig::class),
+			);
+		});
+		$context->registerService(AbuseService::class, function ($c): AbuseService {
+			return new AbuseService(
+				$c->get(AbuseLogMapper::class),
+				$c->get(IpHasher::class),
+			);
+		});
+		$context->registerService(RateLimitService::class, function ($c): RateLimitService {
+			return new RateLimitService(
+				$c->get(RateHitMapper::class),
+				$c->get(IpHasher::class),
+			);
+		});
+	}
+
+	public function boot(IBootContext $context): void
+	{
+		$app = $context->getAppContainer();
+		// Menu entry only for users with app access AND only while the hard
+		// TicketCheck dependency is satisfied — never advertise a dead door.
+		NavGate::register(
+			$app,
+			'defectcheck.page.index',
+			'app.svg',
+			'DefectCheck',
+			10,
+			static fn(string $uid, $container): bool =>
+				$container->get(IAppManager::class)->isEnabledForUser('ticketcheck')
+				&& $container->get(AccessService::class)->canAccessApp($uid),
+		);
+	}
+}

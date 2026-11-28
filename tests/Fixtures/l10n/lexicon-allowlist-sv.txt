@@ -1,0 +1,3 @@
+# reviewed — korrekta svenska IT-termer som saknas i ordboken (ej donorord)
+avpublicera
+avpublicerat

@@ -30,7 +30,7 @@ script('defectcheck', 'pages/report');
 		<div id="dfc-form-error" class="dfc-error" role="alert" tabindex="-1" hidden></div>
 		<div id="dfc-form-status" class="dfc-sr-only" role="status" aria-live="polite"></div>
 
-		<form id="dfc-report-form" method="post" action="" novalidate hidden>
+		<form id="dfc-report-form" class="dfc-form" method="post" action="" novalidate hidden>
 			<!-- Honeypot — name injected by JS from the API payload; bots fill
 			     it, humans never see it. -->
 			<div class="dfc-hp" aria-hidden="true">

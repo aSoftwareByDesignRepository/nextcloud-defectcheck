@@ -79,24 +79,45 @@ class TempAttachmentService
 			throw new ValidationException(['file' => 'Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.']);
 		}
 
-		$tempId = rtrim(strtr(base64_encode(random_bytes(24)), '+/', '-_'), '=');
 		$token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
 		$safeName = $this->sanitizeFilename($clientName);
-		$storagePath = $this->storeBytes($form, $tempId, $tmpPath);
 
-		$file = new TempFile();
-		$file->setFormId((int)$form->getId());
-		$file->setTempId($tempId);
-		$file->setUploadTokenHash(hash('sha256', $token));
-		$file->setFieldKey($fieldKey !== null && preg_match('/^[a-z0-9_-]{1,64}$/', $fieldKey) ? $fieldKey : null);
-		$file->setFileName($safeName);
-		$file->setMimeType($sniffed);
-		$file->setFileSize($size);
-		$file->setStoragePath($storagePath);
-		$file->setUploadIpHash($ipHash);
-		$file->setExpiresAt(time() + self::TTL_SECONDS);
-		$file->setCreatedAt(time());
-		$this->files->insert($file);
+		// The unique index on temp_id is the collision arbiter — a hit is
+		// near-impossible (192 random bits) but must not surface a raw 500:
+		// mint a fresh id, re-stage the bytes, insert again. One retry.
+		$tempId = null;
+		$storagePath = null;
+		for ($attempt = 0; $attempt < 2; $attempt++) {
+			$tempId = rtrim(strtr(base64_encode(random_bytes(24)), '+/', '-_'), '=');
+			if ($storagePath !== null && is_file($storagePath)) {
+				@unlink($storagePath);
+			}
+			$storagePath = $this->storeBytes($form, $tempId, $tmpPath);
+			$file = new TempFile();
+			$file->setFormId((int)$form->getId());
+			$file->setTempId($tempId);
+			$file->setUploadTokenHash(hash('sha256', $token));
+			$file->setFieldKey($fieldKey !== null && preg_match('/^[a-z0-9_-]{1,64}$/', $fieldKey) ? $fieldKey : null);
+			$file->setFileName($safeName);
+			$file->setMimeType($sniffed);
+			$file->setFileSize($size);
+			$file->setStoragePath($storagePath);
+			$file->setUploadIpHash($ipHash);
+			$file->setExpiresAt(time() + self::TTL_SECONDS);
+			$file->setCreatedAt(time());
+			try {
+				$this->files->insert($file);
+				break;
+			} catch (\OCP\DB\Exception $e) {
+				if ($e->getReason() === \OCP\DB\Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION && $attempt === 0) {
+					continue;
+				}
+				if (is_file($storagePath)) {
+					@unlink($storagePath);
+				}
+				throw $e;
+			}
+		}
 
 		return [
 			'tempId' => $tempId,
@@ -169,8 +190,13 @@ class TempAttachmentService
 				}
 				$this->files->deleteById((int)$file->getId());
 				$purged++;
-			} catch (\Throwable) {
-				// Retry on next run — never let one bad row wedge the sweep.
+			} catch (\Throwable $e) {
+				// best-effort: the row stays for the next sweep — one bad
+				// row must not wedge the cron purge; failure is logged.
+				\OCP\Server::get(\Psr\Log\LoggerInterface::class)->warning(
+					'DefectCheck temp-attachment purge skipped a row: ' . $e->getMessage(),
+					['app' => 'defectcheck', 'exception' => $e],
+				);
 			}
 		}
 		return $purged;

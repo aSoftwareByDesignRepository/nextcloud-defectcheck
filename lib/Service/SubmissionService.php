@@ -158,7 +158,7 @@ class SubmissionService
 			// The facade contract promises never to throw, but a failure code
 			// still reaches here (e.g. validation_failed). Surface as domain
 			// error — the report row stays for audit; no ticket was minted.
-			$this->reports->update($report);
+			$this->saveReport($report);
 			throw new DomainException(
 				'SUBMISSION_FAILED',
 				'Your report could not be filed right now. Please try again.',
@@ -171,7 +171,7 @@ class SubmissionService
 		if (isset($data['guestIdentityId']) && $data['guestIdentityId'] !== null) {
 			$report->setGuestIdentityId((int)$data['guestIdentityId']);
 		}
-		$this->reports->update($report);
+		$this->saveReport($report);
 
 		return [
 			'referenceCode' => $report->getReferenceCode(),
@@ -231,6 +231,24 @@ class SubmissionService
 		if (isset(($result->data ?? [])['guestIdentityId'])) {
 			$report->setGuestIdentityId((int)$result->data['guestIdentityId']);
 		}
-		$this->reports->update($report);
+		$this->saveReport($report);
+	}
+
+	/**
+	 * PK-scoped updates cannot hit the (reference_code) / (form_id,
+	 * idempotency_key) unique indexes — both are immutable post-insert.
+	 * The catch stays anyway: a raw \OCP\DB\Exception must never surface
+	 * as an opaque 500 on the public surface.
+	 */
+	private function saveReport(Report $report): void
+	{
+		try {
+			$this->reports->update($report);
+		} catch (\OCP\DB\Exception $e) {
+			if ($e->getReason() === \OCP\DB\Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw new DomainException('CONCURRENT_MODIFICATION', 'The report changed while saving — please try again.', 409);
+			}
+			throw $e;
+		}
 	}
 }

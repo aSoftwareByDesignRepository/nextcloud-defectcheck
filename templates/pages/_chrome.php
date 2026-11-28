@@ -37,6 +37,7 @@ script('defectcheck', 'common/field-errors');
 script('defectcheck', 'common/focus-preservation');
 script('defectcheck', 'common/view-components');
 script('defectcheck', 'common/license-page');
+script('defectcheck', 'app');
 
 $pageId = (string)($_['pageId'] ?? 'forms');
 $isAdmin = !empty($_['isAppAdmin']);
@@ -65,7 +66,7 @@ $_['brandSubtitle'] = $l->t('Public defect reporting');
 $_['clientHints'] = [
 	'locale' => $l->getLanguageCode(),
 	'htmlLang' => $htmlLang,
-	'timezone' => \OC::$server->get(\OCP\IConfig::class)->getUserValue(\OC::$server->getUserSession()->getUser()?->getUID() ?? '', 'core', 'timezone', 'UTC'),
+	'timezone' => \OC::$server->get(\OCP\IConfig::class)->getUserValue(\OC::$server->get(\OCP\IUserSession::class)->getUser()?->getUID() ?? '', 'core', 'timezone', 'UTC'),
 ];
 $_['urls'] = array_merge([
 	'home' => $urlGenerator->linkToRoute('defectcheck.page.index'),
@@ -83,7 +84,7 @@ $_['urls'] = array_merge([
 	'apiFormEnabled' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.setEnabled', 'id', '__ID__'),
 	'apiFormReports' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.listReports', 'id', '__ID__'),
 	'apiPreset' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.importPreset', 'presetId', '__PRESET__', 'facility'),
-	'publicForm' => $urlGenerator->linkToRouteAbsolute('defectcheck.publicPage.show', ['slug' => '__SLUG__']),
+	'publicForm' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.publicPage.show', 'slug', '__SLUG__', 'dfc0'),
 	'settings' => $urlGenerator->linkToRoute('defectcheck.page.settingsIndex'),
 ], $_['urls'] ?? []);
 $_['footerPartial'] = __DIR__ . '/../parts/feedback-nav-footer.php';

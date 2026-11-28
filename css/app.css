@@ -48,10 +48,10 @@
 .dfc-grid label { display: flex; flex-direction: column; gap: var(--dfc-space-1); font-weight: 600; font-size: var(--dfc-fs-sm, 0.9rem); }
 .dfc-grid input, .dfc-grid select, .dfc-grid textarea {
 	padding: var(--dfc-space-2) var(--dfc-space-3);
-	border: 1px solid var(--color-border-dark);
+	border: 1px solid var(--dfc-form-border, var(--color-border-maxcontrast, var(--color-border-dark)));
 	border-radius: var(--dfc-radius-md, 8px);
 	font: inherit;
-	background: var(--color-main-background);
+	background-color: var(--color-main-background);
 	color: var(--color-main-text);
 	min-height: 40px;
 }
@@ -83,24 +83,24 @@
 .dfc-field > label { font-weight: 600; }
 .dfc-field input, .dfc-field select, .dfc-field textarea, .dfc-select {
 	padding: var(--dfc-space-2) var(--dfc-space-3);
-	border: 1px solid var(--color-border-dark);
+	border: 1px solid var(--dfc-form-border, var(--color-border-maxcontrast, var(--color-border-dark)));
 	border-radius: var(--dfc-radius-md, 8px);
 	font: inherit;
-	background: var(--color-main-background);
+	background-color: var(--color-main-background);
 	color: var(--color-main-text);
 	min-height: 40px;
 }
-.dfc-field-error { color: var(--color-error); font-weight: 600; margin: 0; }
+.dfc-field-error { color: var(--color-error-text, var(--color-error)); font-weight: 600; margin: 0; }
 .dfc-error {
-	background: color-mix(in srgb, var(--color-error) 10%, var(--color-main-background));
-	border-inline-start: 4px solid var(--color-error);
+	background: var(--dfc-tint-danger);
+	border-inline-start: 4px solid var(--color-error-text, var(--color-error));
 	border-radius: var(--dfc-radius-md, 8px);
 	padding: var(--dfc-space-3) var(--dfc-space-4);
 	font-weight: 600;
 }
 .dfc-success {
-	background: color-mix(in srgb, var(--color-success) 10%, var(--color-main-background));
-	border-inline-start: 4px solid var(--color-success);
+	background: var(--dfc-tint-success);
+	border-inline-start: 4px solid var(--color-success-text, var(--color-success));
 	border-radius: var(--dfc-radius-md, 8px);
 	padding: var(--dfc-space-3) var(--dfc-space-4);
 }
@@ -631,3 +631,42 @@ fieldset { border: none; padding: 0; margin: 0 0 var(--dfc-space-4); }
 	}
 }
 /* === support-us:dfc end === */
+
+/* ── Overlay close-control armor ───────────────────────────────────
+ * <button class="dfc-toast__close"> inside the body-mounted #dfc-toasts
+ * loses to core's button repaint (button:not(.button-vue,[class^=vs__])
+ * (0,1,1) + the :not(.app-navigation-entry-button) margin repaint
+ * (0,2,1)) — pin the repainted properties at overlay scope
+ * (overlay_toast_button_armor_gap; donor: ticketcheck
+ * #tc-toasts button.tc-toast__close). */
+#dfc-toasts button.dfc-toast__close {
+	width: auto !important;
+	margin: 0 !important;
+	margin-inline-start: auto !important;
+	padding: var(--dfc-space-2, 8px) !important;
+	background: transparent !important;
+	border: 0 !important;
+	min-width: 44px;
+	min-height: 44px;
+}
+
+/*
+ * Control-border baseline (WCAG 1.4.11 >= 3:1 vs background) — DESIGN-SYSTEM §3.6.0.
+ * NC core styles every button/input with the faint `--color-border-dark`, and its
+ * `button:disabled` rule (0,2,1) outranks page-level `.button.secondary` (0,2,0),
+ * so disabled controls silently lose their frame. This rule only re-colours
+ * borders that are already drawn — borderless icon buttons are unaffected —
+ * and state classes keep their semantic borders.
+ */
+#app-content input:not([type='range'], [type='hidden'], [type='color'], [type='file'], [type='image'], [type='submit'], [type='button'], [type='reset'], .form-input--error, .form-input--success, .form-input--warning, .has-error, [aria-invalid='true'], .has-error *),
+#app-content select:not(.form-input--error, .form-input--success, .form-input--warning, [aria-invalid='true'], .has-error *),
+#app-content textarea:not(.form-input--error, .form-input--success, .form-input--warning, [aria-invalid='true'], .has-error *),
+#app-content button:not(.primary, .error, .warning, .success, .danger, .button-vue, .dfc-btn, .dfc-btn--primary, .dfc-btn--secondary, .dfc-btn--ghost, .dfc-btn--flat, .dfc-toast__close),
+#app-content .button:not(.primary, .error, .warning, .success, .danger),
+.oc-dialog input:not([type='range'], [type='hidden'], [type='color'], [type='file']),
+.oc-dialog select,
+.oc-dialog textarea,
+.oc-dialog button:not(.primary, .error, .warning, .success, .danger, .button-vue, .dfc-btn),
+.oc-dialog .button:not(.primary, .error, .warning, .success, .danger) {
+	border-color: var(--dfc-form-border, var(--color-border-maxcontrast, var(--color-border)));
+}

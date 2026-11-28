@@ -14,6 +14,7 @@ class SettingsSectionCatalog
 		'access' => ['label' => 'Access', 'icon' => 'users'],
 		'spam' => ['label' => 'Spam protection', 'icon' => 'shield'],
 		'license' => ['label' => 'License', 'icon' => 'key'],
+		'transfer' => ['label' => 'Transfer', 'icon' => 'share'],
 		'support' => ['label' => 'Support', 'icon' => 'help'],
 	];
 

@@ -317,6 +317,18 @@
 		});
 	}
 
+	var editorDlg = document.getElementById('dfc-form-dialog');
+	if (editorDlg) {
+		// NC's notifications app preventDefault()s the global Escape keydown,
+		// which suppresses the native <dialog> `cancel` event — wire an
+		// explicit Escape keydown close.
+		editorDlg.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape') {
+				e.stopPropagation();
+				if (editorDlg.open) { editorDlg.close(); }
+			}
+		});
+	}
 	var newBtn = document.getElementById('dfc-new-form');
 	if (newBtn) { newBtn.addEventListener('click', function () { openEditor(null); }); }
 	var cancelBtn = document.getElementById('dfc-editor-cancel');

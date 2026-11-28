@@ -22,6 +22,10 @@ use OCP\IUserSession;
 /**
  * Admin REST — every route asserts app-admin (the builder is the crown
  * jewel: it writes what anonymous reporters see).
+ *
+ * unique-conflict:ok all writes funnel through FormService — its
+ * insert/update sites carry REASON_UNIQUE catches that map collisions to
+ * ValidationException; the mappers here are read-only handles.
  */
 class AdminApiController extends Controller
 {

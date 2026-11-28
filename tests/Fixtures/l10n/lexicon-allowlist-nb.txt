@@ -1,0 +1,6 @@
+# reviewed — legitime norske ord mangler i Hunspell-ordlisten (ikke donorord)
+deaktivert
+avpubliser
+avpublisert
+tokenen
+leverandørsignernøkkelen

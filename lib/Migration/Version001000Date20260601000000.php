@@ -39,11 +39,11 @@ class Version001000Date20260601000000 extends SimpleMigrationStep {
 			$table->addColumn('category_id', 'bigint', ['notnull' => true, 'unsigned' => true, 'default' => 0]);
 			$table->addColumn('default_priority', 'string', ['notnull' => true, 'length' => 16, 'default' => 'normal']);
 			$table->addColumn('schema_version', 'integer', ['notnull' => true, 'default' => 1]);
-			$table->addColumn('is_published', 'smallint', ['notnull' => true, 'default' => 0]);
-			$table->addColumn('is_enabled', 'smallint', ['notnull' => true, 'default' => 1]);
-			$table->addColumn('contact_allowed', 'smallint', ['notnull' => true, 'default' => 1]);
-			$table->addColumn('attachments_allowed', 'smallint', ['notnull' => true, 'default' => 1]);
-			$table->addColumn('location_allowed', 'smallint', ['notnull' => true, 'default' => 0]);
+			$table->addColumn('is_published', 'boolean', ['notnull' => false, 'default' => false]);
+			$table->addColumn('is_enabled', 'boolean', ['notnull' => false, 'default' => true]);
+			$table->addColumn('contact_allowed', 'boolean', ['notnull' => false, 'default' => true]);
+			$table->addColumn('attachments_allowed', 'boolean', ['notnull' => false, 'default' => true]);
+			$table->addColumn('location_allowed', 'boolean', ['notnull' => false, 'default' => false]);
 			$table->addColumn('created_at', 'bigint', ['notnull' => true, 'unsigned' => true, 'default' => 0]);
 			$table->addColumn('updated_at', 'bigint', ['notnull' => true, 'unsigned' => true, 'default' => 0]);
 			$table->setPrimaryKey(['id'], 'dfc_forms_pk');
@@ -61,7 +61,7 @@ class Version001000Date20260601000000 extends SimpleMigrationStep {
 			$table->addColumn('help_i18n', 'text', ['notnull' => false]);
 			$table->addColumn('placeholder_i18n', 'text', ['notnull' => false]);
 			$table->addColumn('options_i18n', 'text', ['notnull' => false]);
-			$table->addColumn('required', 'smallint', ['notnull' => true, 'default' => 0]);
+			$table->addColumn('required', 'boolean', ['notnull' => false, 'default' => false]);
 			$table->addColumn('sort_order', 'integer', ['notnull' => true, 'default' => 0]);
 			$table->addColumn('config_json', 'text', ['notnull' => false]);
 			$table->setPrimaryKey(['id'], 'dfc_fields_pk');
@@ -80,7 +80,7 @@ class Version001000Date20260601000000 extends SimpleMigrationStep {
 			$table->addColumn('answers_json', 'text', ['notnull' => true]);
 			$table->addColumn('contact_email_hash', 'string', ['notnull' => false, 'length' => 64]);
 			$table->addColumn('guest_identity_id', 'bigint', ['notnull' => false, 'unsigned' => true]);
-			$table->addColumn('tracking_opt_in', 'smallint', ['notnull' => true, 'default' => 0]);
+			$table->addColumn('tracking_opt_in', 'boolean', ['notnull' => false, 'default' => false]);
 			$table->addColumn('attachment_count', 'integer', ['notnull' => true, 'default' => 0]);
 			$table->addColumn('submit_ip_hash', 'string', ['notnull' => false, 'length' => 64]);
 			$table->addColumn('created_at', 'bigint', ['notnull' => true, 'unsigned' => true]);

@@ -9,7 +9,12 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
-/** @extends QBMapper<TempFile> */
+/**
+ * unique-conflict:ok PK-scoped update/delete only — the unique column
+ * temp_id is written once at insert (TempAttachmentService carries the
+ * REASON_UNIQUE retry); markConsumed/deleteById can never hit the index.
+ * @extends QBMapper<TempFile>
+ */
 class TempFileMapper extends QBMapper {
 	public function __construct(IDBConnection $db) {
 		parent::__construct($db, 'dfc_temp_files', TempFile::class);

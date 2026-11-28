@@ -40,6 +40,13 @@ return [
 		['name' => 'adminApi#saveLicense', 'url' => '/api/v1/admin/license', 'verb' => 'POST'],
 		['name' => 'adminApi#deleteLicense', 'url' => '/api/v1/admin/license', 'verb' => 'DELETE'],
 
+		// ── Config & data transfer (test → production) ──────────────────
+		['name' => 'transfer_api#status', 'url' => '/api/admin/transfer/status', 'verb' => 'GET'],
+		['name' => 'transfer_api#export', 'url' => '/api/admin/transfer/export', 'verb' => 'POST'],
+		['name' => 'transfer_api#preview', 'url' => '/api/admin/transfer/preview', 'verb' => 'POST'],
+		['name' => 'transfer_api#apply', 'url' => '/api/admin/transfer/apply', 'verb' => 'POST'],
+		['name' => 'transfer_api#reconcile', 'url' => '/api/admin/transfer/reconcile', 'verb' => 'POST'],
+
 		// Public surface (anonymous)
 		['name' => 'publicPage#show', 'url' => '/f/{slug}', 'verb' => 'GET',
 			'requirements' => ['slug' => '[a-z0-9-]{1,64}']],

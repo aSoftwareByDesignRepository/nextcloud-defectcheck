@@ -88,7 +88,7 @@ class FormService
 		$now = time();
 		$form->setCreatedAt($now);
 		$form->setUpdatedAt($now);
-		return $this->forms->insert($form);
+		return $this->persistForm($form, true);
 	}
 
 	/**
@@ -111,7 +111,7 @@ class FormService
 		$this->applyEditable($form, $in);
 		$form->setSchemaVersion($form->getSchemaVersion() + 1);
 		$form->setUpdatedAt(time());
-		return $this->forms->update($form);
+		return $this->persistForm($form, false);
 	}
 
 	public function publish(Form $form): Form
@@ -125,21 +125,21 @@ class FormService
 		$form->setIsPublished(true);
 		$form->setSchemaVersion($form->getSchemaVersion() + 1);
 		$form->setUpdatedAt(time());
-		return $this->forms->update($form);
+		return $this->persistForm($form, false);
 	}
 
 	public function unpublish(Form $form): Form
 	{
 		$form->setIsPublished(false);
 		$form->setUpdatedAt(time());
-		return $this->forms->update($form);
+		return $this->persistForm($form, false);
 	}
 
 	public function setEnabled(Form $form, bool $enabled): Form
 	{
 		$form->setIsEnabled($enabled);
 		$form->setUpdatedAt(time());
-		return $this->forms->update($form);
+		return $this->persistForm($form, false);
 	}
 
 	/**
@@ -230,12 +230,21 @@ class FormService
 			$f->setRequired($def['required']);
 			$f->setSortOrder($i);
 			$f->setConfigJson($def['config'] === [] ? null : json_encode($def['config']));
-			$out[] = $this->fields->insert($f);
+			try {
+				$out[] = $this->fields->insert($f);
+			} catch (\OCP\DB\Exception $e) {
+				// (form_id, field_key) race — a concurrent save inserted the
+				// same key between deleteByFormId and this insert.
+				if ($e->getReason() === \OCP\DB\Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+					throw new ValidationException(['fields' => 'The fields changed while saving — reload the form and try again.']);
+				}
+				throw $e;
+			}
 		}
 		// Field edits invalidate in-flight forms (schema_changed 409).
 		$form->setSchemaVersion($form->getSchemaVersion() + 1);
 		$form->setUpdatedAt(time());
-		$this->forms->update($form);
+		$this->persistForm($form, false);
 		return $out;
 	}
 
@@ -312,6 +321,23 @@ class FormService
 		}
 		if (isset($in['categoryId'])) {
 			$form->setCategoryId(max(0, (int)$in['categoryId']));
+		}
+	}
+
+	/**
+	 * Slug races: the unique index on dfc_forms.slug is the real arbiter —
+	 * assertSlugFree is only a UX pre-check. A concurrent create/rename to
+	 * the same slug must surface the friendly field error, not a raw 500.
+	 */
+	private function persistForm(Form $form, bool $isNew): Form
+	{
+		try {
+			return $isNew ? $this->forms->insert($form) : $this->forms->update($form);
+		} catch (\OCP\DB\Exception $e) {
+			if ($e->getReason() === \OCP\DB\Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw new ValidationException(['slug' => 'This slug is already taken.']);
+			}
+			throw $e;
 		}
 	}
 

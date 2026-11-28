@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\DefectCheck\Controller;
 
+use OCA\DefectCheck\ConfigTransfer\TransferReceiptStore;
 use OCA\DefectCheck\Service\AccessService;
 use OCA\DefectCheck\Service\SettingsSectionCatalog;
 use OCA\DefectCheck\Service\TicketcheckClient;
@@ -13,6 +14,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Http\NotFoundResponse;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
@@ -30,6 +32,8 @@ class PageController extends Controller
 		private readonly TicketcheckClient $ticketcheck,
 		private readonly IUserSession $userSession,
 		private readonly IURLGenerator $url,
+		private readonly IGroupManager $groupManager,
+		private readonly TransferReceiptStore $transferReceipts,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -70,10 +74,16 @@ class PageController extends Controller
 		if (!SettingsSectionCatalog::isValid($section)) {
 			return new RedirectResponse($this->url->linkToRoute('defectcheck.page.settings', ['section' => 'access']));
 		}
+		$isAppAdmin = $this->access->isAppAdmin($this->uid());
+		if ($section === 'transfer' && !$isAppAdmin) {
+			return new RedirectResponse($this->url->linkToRoute('defectcheck.page.settings', ['section' => 'access']));
+		}
 		return new TemplateResponse('defectcheck', 'pages/settings-' . $section, [
 			'section' => $section,
 			'sections' => SettingsSectionCatalog::all(),
-			'isAppAdmin' => $this->access->isAppAdmin($this->uid()),
+			'isAppAdmin' => $isAppAdmin,
+			'isSystemAdmin' => $this->groupManager->isAdmin($this->uid()),
+			'transferLastReceipt' => $this->transferReceipts->lastReceipt(),
 		]);
 	}
 

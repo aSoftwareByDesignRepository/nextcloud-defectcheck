@@ -56,7 +56,7 @@ class FormMapper extends QBMapper {
 	public function countPublished(): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->createFunction('COUNT(*)'), 'c')->from($this->getTableName())
-			->where($qb->expr()->eq('is_published', $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)));
+			->where($qb->expr()->eq('is_published', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)));
 		$result = $qb->executeQuery();
 		$count = (int)$result->fetchOne();
 		$result->closeCursor();

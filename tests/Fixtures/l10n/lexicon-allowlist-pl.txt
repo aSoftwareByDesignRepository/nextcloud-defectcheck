@@ -1,0 +1,2 @@
+# reviewed — poprawna odmiana nazwy własnej JavaScript (dopełniacz/miejscownik)
+javascriptu

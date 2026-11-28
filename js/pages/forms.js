@@ -13,7 +13,9 @@
 
 	var state = { forms: [], license: null, presets: [], current: null, categories: [] };
 
-	function t(en, de) { return (document.documentElement.lang || 'en').slice(0, 2) === 'de' ? de : en; }
+	function t(text) {
+		return typeof window.t === 'function' ? window.t('defectcheck', text) : text;
+	}
 
 	function url(key, id) {
 		var u = urls[key] || '';
@@ -47,7 +49,7 @@
 
 	function load() {
 		api(urls.apiForms, 'GET').then(function (res) {
-			if (!res.body.success) { notify(t('Could not load forms.', 'Formulare konnten nicht geladen werden.'), true); return; }
+			if (!res.body.success) { notify(t('Could not load forms.'), true); return; }
 			state.forms = res.body.forms || [];
 			state.license = res.body.license || null;
 			state.presets = res.body.presets || [];
@@ -62,25 +64,25 @@
 		var list = document.getElementById('dfc-forms-list');
 		if (!list) { return; }
 		if (state.forms.length === 0) {
-			list.innerHTML = '<p class="dfc-hint">' + esc(t('No forms yet — create one or start from a preset below.', 'Noch keine Formulare — legen Sie eines an oder nutzen Sie eine Vorlage.')) + '</p>';
+			list.innerHTML = '<p class="dfc-hint">' + esc(t('No forms yet — create one or start from a preset below.')) + '</p>';
 		} else {
 			list.innerHTML = state.forms.map(function (f) {
 				var title = (f.title && (f.title.en || Object.values(f.title)[0])) || f.slug;
 				var badges = [];
 				if (f.published) {
-					badges.push('<span class="dfc-badge dfc-badge--success">' + esc(t('Published', 'Veröffentlicht')) + '</span>');
+					badges.push('<span class="dfc-badge dfc-badge--success">' + esc(t('Published')) + '</span>');
 				} else {
-					badges.push('<span class="dfc-badge dfc-badge--neutral">' + esc(t('Draft', 'Entwurf')) + '</span>');
+					badges.push('<span class="dfc-badge dfc-badge--neutral">' + esc(t('Draft')) + '</span>');
 				}
-				if (!f.enabled) { badges.push('<span class="dfc-badge dfc-badge--warning">' + esc(t('Disabled', 'Deaktiviert')) + '</span>'); }
+				if (!f.enabled) { badges.push('<span class="dfc-badge dfc-badge--warning">' + esc(t('Disabled')) + '</span>'); }
 				return '<div class="dfc-list-row" data-form-id="' + f.id + '">' +
 					'<div class="dfc-list-row__main"><strong>' + esc(title) + '</strong>' +
-					'<span class="dfc-hint">' + esc(f.slug) + ' · ' + esc(t('%d reports', '%d Meldungen').replace('%d', f.reportCount)) + '</span></div>' +
+					'<span class="dfc-hint">' + esc(f.slug) + ' · ' + esc(t('%d reports').replace('%d', f.reportCount)) + '</span></div>' +
 					'<div class="dfc-list-row__badges">' + badges.join('') + '</div>' +
 					'<div class="dfc-list-row__actions">' +
-					'<button type="button" class="dfc-btn dfc-btn--secondary" data-act="edit">' + esc(t('Edit', 'Bearbeiten')) + '</button>' +
-					'<a class="dfc-btn dfc-btn--secondary" target="_blank" rel="noopener" href="' + esc((urls.publicForm || '').replace('__SLUG__', f.slug)) + '">' + esc(t('Open', 'Öffnen')) + '</a>' +
-					'<button type="button" class="dfc-btn dfc-btn--danger" data-act="delete">' + esc(t('Delete', 'Löschen')) + '</button>' +
+					'<button type="button" class="dfc-btn dfc-btn--secondary" data-act="edit">' + esc(t('Edit')) + '</button>' +
+					'<a class="dfc-btn dfc-btn--secondary" target="_blank" rel="noopener" href="' + esc((urls.publicForm || '').replace('__SLUG__', f.slug)) + '">' + esc(t('Open')) + '</a>' +
+					'<button type="button" class="dfc-btn dfc-btn--danger" data-act="delete">' + esc(t('Delete')) + '</button>' +
 					'</div></div>';
 			}).join('');
 			list.querySelectorAll('[data-act="edit"]').forEach(function (btn) {
@@ -105,7 +107,7 @@
 			presets.hidden = state.presets.length === 0;
 			cards.innerHTML = state.presets.map(function (p) {
 				return '<div class="dfc-card"><h4>' + esc(p.label) + '</h4><p class="dfc-hint">' + esc(p.description) + '</p>' +
-					'<button type="button" class="dfc-btn dfc-btn--secondary" data-preset="' + esc(p.id) + '">' + esc(t('Use preset', 'Vorlage nutzen')) + '</button></div>';
+					'<button type="button" class="dfc-btn dfc-btn--secondary" data-preset="' + esc(p.id) + '">' + esc(t('Use preset')) + '</button></div>';
 			}).join('');
 			cards.querySelectorAll('[data-preset]').forEach(function (btn) {
 				btn.addEventListener('click', function () { importPreset(btn.dataset.preset); });
@@ -115,17 +117,17 @@
 
 	function confirmDeleteForm(id, title, reportCount) {
 		var message = reportCount > 0
-			? t('Delete the form “%s”? Its %d existing reports are kept but lose their form link — they will show as orphaned.', 'Formular „%s“ löschen? Die %d vorhandenen Meldungen bleiben erhalten, verlieren aber ihre Formular-Verknüpfung — sie werden als verwaist angezeigt.')
+			? t('Delete the form “%s”? Its %d existing reports are kept but lose their form link — they will show as orphaned.')
 				.replace('%s', title).replace('%d', reportCount)
-			: t('Delete the form “%s”?', 'Formular „%s“ löschen?').replace('%s', title);
+			: t('Delete the form “%s”?').replace('%s', title);
 		var go = window.DFC && window.DFC.confirmDialog
-			? window.DFC.confirmDialog(t('Delete form', 'Formular löschen'), message, { confirmLabel: t('Delete', 'Löschen'), danger: true })
+			? window.DFC.confirmDialog(t('Delete form'), message, { confirmLabel: t('Delete'), danger: true })
 			: Promise.resolve(false);
 		go.then(function (ok) {
 			if (!ok) { return; }
 			api(url('apiFormDelete', id), 'DELETE').then(function (res) {
 				if (res.body.success) {
-					notify(t('Form deleted.', 'Formular gelöscht.'));
+					notify(t('Form deleted.'));
 					load();
 				} else {
 					showErrors(res.body);
@@ -139,7 +141,7 @@
 		var trySlug = function (slug) {
 			return api(urls.apiPreset.replace('__PRESET__', presetId), 'POST', { slug: slug }).then(function (res) {
 				if (res.body.success) {
-					notify(t('Preset imported — edit it to adjust texts and fields.', 'Vorlage importiert — zum Anpassen bearbeiten.'));
+					notify(t('Preset imported — edit it to adjust texts and fields.'));
 					load();
 					openEditor(res.body.form.id);
 					return;
@@ -167,53 +169,53 @@
 		if (id === null) { done(null); return; }
 		api(url('apiFormItem', id), 'GET').then(function (res) {
 			if (res.body.success && res.body.form) { done(res.body.form); }
-			else { notify(t('Could not load the form.', 'Formular konnte nicht geladen werden.'), true); }
+			else { notify(t('Could not load the form.'), true); }
 		});
 	}
 
 	function renderEditor() {
 		var f = state.current;
 		var isNew = !f.id;
-		document.getElementById('dfc-form-dialog-title').textContent = isNew ? t('New form', 'Neues Formular') : t('Edit form', 'Formular bearbeiten');
-		var catOptions = '<option value="0">' + esc(t('Default category', 'Standardkategorie')) + '</option>' +
+		document.getElementById('dfc-form-dialog-title').textContent = isNew ? t('New form') : t('Edit form');
+		var catOptions = '<option value="0">' + esc(t('Default category')) + '</option>' +
 			state.categories.map(function (c) { return '<option value="' + esc(c.key) + '"' + '>' + esc(c.label) + '</option>'; }).join('');
 
 		var fieldsHtml = (f.fields || []).map(function (field, i) {
 			return '<fieldset class="dfc-editor-field" data-idx="' + i + '">' +
-				'<legend>' + esc(t('Field %d', 'Feld %d').replace('%d', i + 1)) + '</legend>' +
+				'<legend>' + esc(t('Field %d').replace('%d', i + 1)) + '</legend>' +
 				'<div class="dfc-grid">' +
-				'<label>' + esc(t('Key', 'Schlüssel')) + '<input type="text" data-f="key" value="' + esc(field.key || '') + '" required pattern="[a-z][a-z0-9_]*"></label>' +
-				'<label>' + esc(t('Type', 'Typ')) + '<select data-f="type">' + FIELD_TYPES.map(function (ty) {
+				'<label>' + esc(t('Key')) + '<input type="text" data-f="key" value="' + esc(field.key || '') + '" required pattern="[a-z][a-z0-9_]*"></label>' +
+				'<label>' + esc(t('Type')) + '<select data-f="type">' + FIELD_TYPES.map(function (ty) {
 					var dis = ADVANCED[ty] && state.license && !state.license.licensed;
 					return '<option value="' + ty + '"' + (field.type === ty ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + ty + (dis ? ' (DFC2)' : '') + '</option>';
 				}).join('') + '</select></label>' +
-				'<label>' + esc(t('Label (EN)', 'Beschriftung (EN)')) + '<input type="text" data-f="label-en" value="' + esc((field.label && field.label.en) || '') + '" required></label>' +
-				'<label>' + esc(t('Label (DE)', 'Beschriftung (DE)')) + '<input type="text" data-f="label-de" value="' + esc((field.label && field.label.de) || '') + '"></label>' +
-				'<label>' + esc(t('Options (EN, comma-separated)', 'Optionen (EN, kommagetrennt)')) + '<input type="text" data-f="options-en" value="' + esc(((field.options && field.options.en) || []).join(', ')) + '"></label>' +
-				'<label>' + esc(t('Options (DE)', 'Optionen (DE)')) + '<input type="text" data-f="options-de" value="' + esc(((field.options && field.options.de) || []).join(', ')) + '"></label>' +
-				'<label class="dfc-inline"><input type="checkbox" data-f="required"' + (field.required ? ' checked' : '') + '> ' + esc(t('Required', 'Pflichtfeld')) + '</label>' +
-				'<button type="button" class="dfc-btn dfc-btn--secondary" data-act="remove-field">' + esc(t('Remove', 'Entfernen')) + '</button>' +
+				'<label>' + esc(t('Label (EN)')) + '<input type="text" data-f="label-en" value="' + esc((field.label && field.label.en) || '') + '" required></label>' +
+				'<label>' + esc(t('Label (DE)')) + '<input type="text" data-f="label-de" value="' + esc((field.label && field.label.de) || '') + '"></label>' +
+				'<label>' + esc(t('Options (EN, comma-separated)')) + '<input type="text" data-f="options-en" value="' + esc(((field.options && field.options.en) || []).join(', ')) + '"></label>' +
+				'<label>' + esc(t('Options (DE)')) + '<input type="text" data-f="options-de" value="' + esc(((field.options && field.options.de) || []).join(', ')) + '"></label>' +
+				'<label class="dfc-inline"><input type="checkbox" data-f="required"' + (field.required ? ' checked' : '') + '> ' + esc(t('Required')) + '</label>' +
+				'<button type="button" class="dfc-btn dfc-btn--secondary" data-act="remove-field">' + esc(t('Remove')) + '</button>' +
 				'</div></fieldset>';
 		}).join('');
 
 		document.getElementById('dfc-editor-body').innerHTML =
 			'<div class="dfc-grid">' +
-			'<label>' + esc(t('Slug (public URL)', 'Slug (öffentliche URL)')) + '<input type="text" id="dfc-ed-slug" value="' + esc(f.slug || '') + '" required' + (f.published ? ' disabled' : '') + '></label>' +
-			'<label>' + esc(t('Title (EN)', 'Titel (EN)')) + '<input type="text" id="dfc-ed-title-en" value="' + esc((f.title && f.title.en) || '') + '" required></label>' +
-			'<label>' + esc(t('Title (DE)', 'Titel (DE)')) + '<input type="text" id="dfc-ed-title-de" value="' + esc((f.title && f.title.de) || '') + '"></label>' +
-			'<label>' + esc(t('Category', 'Kategorie')) + '<select id="dfc-ed-category">' + catOptions + '</select></label>' +
-			'<label>' + esc(t('Priority', 'Priorität')) + '<select id="dfc-ed-priority">' +
+			'<label>' + esc(t('Slug (public URL)')) + '<input type="text" id="dfc-ed-slug" value="' + esc(f.slug || '') + '" required' + (f.published ? ' disabled' : '') + '></label>' +
+			'<label>' + esc(t('Title (EN)')) + '<input type="text" id="dfc-ed-title-en" value="' + esc((f.title && f.title.en) || '') + '" required></label>' +
+			'<label>' + esc(t('Title (DE)')) + '<input type="text" id="dfc-ed-title-de" value="' + esc((f.title && f.title.de) || '') + '"></label>' +
+			'<label>' + esc(t('Category')) + '<select id="dfc-ed-category">' + catOptions + '</select></label>' +
+			'<label>' + esc(t('Priority')) + '<select id="dfc-ed-priority">' +
 				['low', 'normal', 'high'].map(function (p) { return '<option' + (f.defaultPriority === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></label>' +
-			'<label class="dfc-inline"><input type="checkbox" id="dfc-ed-contact"' + (f.contactAllowed ? ' checked' : '') + '> ' + esc(t('Allow contact opt-in', 'Kontakt-Opt-in erlauben')) + '</label>' +
-			'<label class="dfc-inline"><input type="checkbox" id="dfc-ed-attach"' + (f.attachmentsAllowed ? ' checked' : '') + '> ' + esc(t('Allow attachments', 'Anhänge erlauben')) + '</label>' +
-			'<label class="dfc-inline"><input type="checkbox" id="dfc-ed-location"' + (f.locationAllowed ? ' checked' : '') + '> ' + esc(t('Allow location', 'Standort erlauben')) + '</label>' +
+			'<label class="dfc-inline"><input type="checkbox" id="dfc-ed-contact"' + (f.contactAllowed ? ' checked' : '') + '> ' + esc(t('Allow contact opt-in')) + '</label>' +
+			'<label class="dfc-inline"><input type="checkbox" id="dfc-ed-attach"' + (f.attachmentsAllowed ? ' checked' : '') + '> ' + esc(t('Allow attachments')) + '</label>' +
+			'<label class="dfc-inline"><input type="checkbox" id="dfc-ed-location"' + (f.locationAllowed ? ' checked' : '') + '> ' + esc(t('Allow location')) + '</label>' +
 			'</div>' +
-			'<h4>' + esc(t('Fields', 'Felder')) + '</h4>' +
+			'<h4>' + esc(t('Fields')) + '</h4>' +
 			'<div id="dfc-ed-fields">' + fieldsHtml + '</div>' +
-			'<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-add-field">' + esc(t('Add field', 'Feld hinzufügen')) + '</button>' +
+			'<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-add-field">' + esc(t('Add field')) + '</button>' +
 			'<div class="dfc-dialog__actions dfc-dialog__actions--top">' +
-			(f.id ? '<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-publish">' + (f.published ? esc(t('Unpublish', 'Zurücknehmen')) : esc(t('Publish', 'Veröffentlichen'))) + '</button>' : '') +
-			(f.id ? '<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-enabled">' + (f.enabled ? esc(t('Disable', 'Deaktivieren')) : esc(t('Enable', 'Aktivieren'))) + '</button>' : '') +
+			(f.id ? '<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-publish">' + (f.published ? esc(t('Unpublish')) : esc(t('Publish'))) + '</button>' : '') +
+			(f.id ? '<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-enabled">' + (f.enabled ? esc(t('Disable')) : esc(t('Enable'))) + '</button>' : '') +
 			'</div>';
 
 		var addBtn = document.getElementById('dfc-ed-add-field');
@@ -267,7 +269,7 @@
 	}
 
 	function showErrors(body) {
-		var msg = (body && body.message) || t('Could not save.', 'Speichern fehlgeschlagen.');
+		var msg = (body && body.message) || t('Could not save.');
 		if (body && body.fields) {
 			var parts = [];
 			Object.keys(body.fields).forEach(function (k) { parts.push(k + ': ' + body.fields[k]); });
@@ -311,7 +313,7 @@
 		}
 		chain.then(function (res) {
 			if (res !== null) {
-				notify(t('Form saved.', 'Formular gespeichert.'));
+				notify(t('Form saved.'));
 				var dlg = document.getElementById('dfc-form-dialog');
 				if (dlg && dlg.open) { dlg.close(); }
 				load();
@@ -324,7 +326,7 @@
 		var action = f.published ? 'apiFormUnpublish' : 'apiFormPublish';
 		api(url(action, f.id), 'POST', {}).then(function (res) {
 			if (res.body.success) {
-				notify(f.published ? t('Form unpublished.', 'Formular zurückgenommen.') : t('Form published.', 'Formular veröffentlicht.'));
+				notify(f.published ? t('Form unpublished.') : t('Form published.'));
 				var dlg = document.getElementById('dfc-form-dialog');
 				if (dlg && dlg.open) { dlg.close(); }
 				load();
@@ -338,7 +340,7 @@
 		var f = state.current;
 		api(url('apiFormEnabled', f.id), 'POST', { enabled: !f.enabled }).then(function (res) {
 			if (res.body.success) {
-				notify(f.enabled ? t('Form disabled.', 'Formular deaktiviert.') : t('Form enabled.', 'Formular aktiviert.'));
+				notify(f.enabled ? t('Form disabled.') : t('Form enabled.'));
 				var dlg = document.getElementById('dfc-form-dialog');
 				if (dlg && dlg.open) { dlg.close(); }
 				load();

@@ -9,7 +9,9 @@
 	var urls = {};
 	try { urls = JSON.parse(app.getAttribute('data-dfc-urls') || '{}'); } catch (e) { urls = {}; }
 
-	function t(en, de) { return (document.documentElement.lang || 'en').slice(0, 2) === 'de' ? de : en; }
+	function t(text) {
+		return typeof window.t === 'function' ? window.t('defectcheck', text) : text;
+	}
 	function esc(s) { var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
 
 	function api(path, method, payload) {
@@ -28,7 +30,7 @@
 	api(urls.apiForms, 'GET').then(function (res) {
 		var forms = (res.body && res.body.forms) || [];
 		if (forms.length === 0) {
-			list.innerHTML = '<p class="dfc-hint">' + esc(t('No forms yet.', 'Noch keine Formulare.')) + '</p>';
+			list.innerHTML = '<p class="dfc-hint">' + esc(t('No forms yet.')) + '</p>';
 			select.disabled = true;
 			return;
 		}
@@ -42,25 +44,25 @@
 	select.addEventListener('change', function () { loadReports(parseInt(select.value, 10)); });
 
 	function loadReports(formId) {
-		list.innerHTML = '<p class="dfc-hint">' + esc(t('Loading…', 'Laden…')) + '</p>';
+		list.innerHTML = '<p class="dfc-hint">' + esc(t('Loading…')) + '</p>';
 		api((urls.apiFormReports || '').replace('__ID__', String(formId)), 'GET').then(function (res) {
 			var reports = (res.body && res.body.reports) || [];
 			if (reports.length === 0) {
-				list.innerHTML = '<p class="dfc-hint">' + esc(t('No reports yet.', 'Noch keine Meldungen.')) + '</p>';
+				list.innerHTML = '<p class="dfc-hint">' + esc(t('No reports yet.')) + '</p>';
 				return;
 			}
 			list.innerHTML = '<table class="dfc-table"><thead><tr>' +
-				'<th>' + esc(t('Reference', 'Referenz')) + '</th>' +
-				'<th>' + esc(t('Ticket', 'Ticket')) + '</th>' +
-				'<th>' + esc(t('Files', 'Dateien')) + '</th>' +
-				'<th>' + esc(t('Tracking', 'Verfolgung')) + '</th>' +
-				'<th>' + esc(t('Received', 'Eingegangen')) + '</th>' +
+				'<th>' + esc(t('Reference')) + '</th>' +
+				'<th>' + esc(t('Ticket')) + '</th>' +
+				'<th>' + esc(t('Files')) + '</th>' +
+				'<th>' + esc(t('Tracking')) + '</th>' +
+				'<th>' + esc(t('Received')) + '</th>' +
 				'</tr></thead><tbody>' +
 				reports.map(function (r) {
 					return '<tr><td><code>' + esc(r.referenceCode) + '</code></td>' +
 						'<td>' + (r.ticketNumber ? esc(r.ticketNumber) : (r.ticketId ? '#' + r.ticketId : '—')) + '</td>' +
 						'<td>' + (r.attachmentCount || 0) + '</td>' +
-						'<td>' + (r.trackingOptIn ? esc(t('Yes', 'Ja')) : esc(t('No', 'Nein'))) + '</td>' +
+						'<td>' + (r.trackingOptIn ? esc(t('Yes')) : esc(t('No'))) + '</td>' +
 						'<td>' + esc(new Date(r.createdAt * 1000).toLocaleString()) + '</td></tr>';
 				}).join('') + '</tbody></table>';
 		});

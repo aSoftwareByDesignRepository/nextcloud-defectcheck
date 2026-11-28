@@ -16,7 +16,9 @@
 	var saveBtn = document.getElementById('dfc-settings-save');
 	var status = document.getElementById('dfc-settings-status');
 
-	function t(en, de) { return (document.documentElement.lang || 'en').slice(0, 2) === 'de' ? de : en; }
+	function t(text) {
+		return typeof window.t === 'function' ? window.t('defectcheck', text) : text;
+	}
 	function esc(s) { var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
 
 	function api(path, method, payload) {
@@ -46,26 +48,26 @@
 	function render() {
 		var html = '';
 		if (section === 'access') {
-			html = '<fieldset><legend>' + esc(t('Access mode', 'Zugangsmodus')) + '</legend>' +
-				'<label class="dfc-choice"><input type="radio" name="accessMode" value="open"' + (settings.accessMode !== 'restricted' ? ' checked' : '') + '> <span>' + esc(t('Open — every signed-in user', 'Offen — alle angemeldeten Nutzer:innen')) + '</span></label>' +
-				'<label class="dfc-choice"><input type="radio" name="accessMode" value="restricted"' + (settings.accessMode === 'restricted' ? ' checked' : '') + '> <span>' + esc(t('Restricted — allowlist below', 'Eingeschränkt — nur Freigabeliste')) + '</span></label></fieldset>' +
-				field('dfc-access-groups', t('Allowed groups (one group id per line)', 'Erlaubte Gruppen (eine Gruppen-ID pro Zeile)'), '<textarea id="dfc-access-groups" rows="3">' + esc((settings.accessGroups || []).join('\n')) + '</textarea>') +
-				field('dfc-access-users', t('Allowed users (one user id per line)', 'Erlaubte Benutzer (eine Benutzer-ID pro Zeile)'), '<textarea id="dfc-access-users" rows="3">' + esc((settings.accessUsers || []).join('\n')) + '</textarea>') +
-				field('dfc-app-admins', t('App admins (one user id per line)', 'App-Admins (eine Benutzer-ID pro Zeile)'), '<textarea id="dfc-app-admins" rows="3">' + esc((settings.appAdmins || []).join('\n')) + '</textarea>');
+			html = '<fieldset><legend>' + esc(t('Access mode')) + '</legend>' +
+				'<label class="dfc-choice"><input type="radio" name="accessMode" value="open"' + (settings.accessMode !== 'restricted' ? ' checked' : '') + '> <span>' + esc(t('Open — every signed-in user')) + '</span></label>' +
+				'<label class="dfc-choice"><input type="radio" name="accessMode" value="restricted"' + (settings.accessMode === 'restricted' ? ' checked' : '') + '> <span>' + esc(t('Restricted — allowlist below')) + '</span></label></fieldset>' +
+				field('dfc-access-groups', t('Allowed groups (one group id per line)'), '<textarea id="dfc-access-groups" rows="3">' + esc((settings.accessGroups || []).join('\n')) + '</textarea>') +
+				field('dfc-access-users', t('Allowed users (one user id per line)'), '<textarea id="dfc-access-users" rows="3">' + esc((settings.accessUsers || []).join('\n')) + '</textarea>') +
+				field('dfc-app-admins', t('App admins (one user id per line)'), '<textarea id="dfc-app-admins" rows="3">' + esc((settings.appAdmins || []).join('\n')) + '</textarea>');
 		} else if (section === 'spam') {
-			html = field('dfc-submit-limit', t('Submissions per IP per hour', 'Meldungen pro IP pro Stunde'), num('dfc-submit-limit', settings.submitPerIpHour)) +
-				field('dfc-upload-limit', t('Uploads per IP per hour', 'Uploads pro IP pro Stunde'), num('dfc-upload-limit', settings.uploadPerIpHour)) +
-				field('dfc-upload-mb', t('Max upload size (MB)', 'Max. Upload-Größe (MB)'), num('dfc-upload-mb', settings.uploadMaxMb)) +
-				field('dfc-form-limit', t('Form reads per IP per hour', 'Formularabrufe pro IP pro Stunde'), num('dfc-form-limit', settings.formPerIpHour)) +
-				field('dfc-honeypot', t('Honeypot field name', 'Name des Honeypot-Felds'), txt('dfc-honeypot', settings.honeypotField, 'dfc_website')) +
-				field('dfc-retention', t('Abuse log retention (days)', 'Aufbewahrung Missbrauchsprotokoll (Tage)'), num('dfc-retention', settings.abuseLogDays));
+			html = field('dfc-submit-limit', t('Submissions per IP per hour'), num('dfc-submit-limit', settings.submitPerIpHour)) +
+				field('dfc-upload-limit', t('Uploads per IP per hour'), num('dfc-upload-limit', settings.uploadPerIpHour)) +
+				field('dfc-upload-mb', t('Max upload size (MB)'), num('dfc-upload-mb', settings.uploadMaxMb)) +
+				field('dfc-form-limit', t('Form reads per IP per hour'), num('dfc-form-limit', settings.formPerIpHour)) +
+				field('dfc-honeypot', t('Honeypot field name'), txt('dfc-honeypot', settings.honeypotField, 'dfc_website')) +
+				field('dfc-retention', t('Abuse log retention (days)'), num('dfc-retention', settings.abuseLogDays));
 		} else if (section === 'license') {
-			var st = license.licensed ? '<p class="dfc-success">' + esc(t('License active — up to %d forms and %d embeds. Valid until %s.', 'Lizenz aktiv — bis zu %d Formulare und %d Einbettungen. Gültig bis %s.').replace('%d', license.maxForms).replace('%d', license.maxEmbeds).replace('%s', license.validUntil || '—')) + '</p>' :
-				(license.expired ? '<p class="dfc-error">' + esc(t('Your license has expired.', 'Ihre Lizenz ist abgelaufen.')) + '</p>' :
-				'<p class="dfc-hint">' + esc(t('Free plan: 1 published form. Paste a DFC2 key to unlock more.', 'Free-Plan: 1 veröffentlichtes Formular. DFC2-Key für mehr einfügen.')) + '</p>');
+			var st = license.licensed ? '<p class="dfc-success">' + esc(t('License active — up to %d forms and %d embeds. Valid until %s.').replace('%d', license.maxForms).replace('%d', license.maxEmbeds).replace('%s', license.validUntil || '—')) + '</p>' :
+				(license.expired ? '<p class="dfc-error">' + esc(t('Your license has expired.')) + '</p>' :
+				'<p class="dfc-hint">' + esc(t('Free plan: 1 published form. Paste a DFC2 key to unlock more.')) + '</p>');
 			html = st +
-				field('dfc-license-key', t('DFC2 license key', 'DFC2-Lizenzschlüssel'), '<textarea id="dfc-license-key" rows="4" placeholder="DFC2.…"></textarea>') +
-				(license.licensed ? '<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-license-remove">' + esc(t('Remove license', 'Lizenz entfernen')) + '</button>' : '');
+				field('dfc-license-key', t('DFC2 license key'), '<textarea id="dfc-license-key" rows="4" placeholder="DFC2.…"></textarea>') +
+				(license.licensed ? '<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-license-remove">' + esc(t('Remove license')) + '</button>' : '');
 		}
 		body.innerHTML = html;
 
@@ -73,7 +75,7 @@
 		if (rm) {
 			rm.addEventListener('click', function () {
 				api(urls.apiLicenseDelete, 'DELETE').then(function (res) {
-					if (res.body.success) { license = res.body.license; render(); status.textContent = t('License removed.', 'Lizenz entfernt.'); }
+					if (res.body.success) { license = res.body.license; render(); status.textContent = t('License removed.'); }
 				});
 			});
 		}
@@ -87,15 +89,15 @@
 		status.textContent = '';
 		if (section === 'license') {
 			var key = (document.getElementById('dfc-license-key').value || '').trim();
-			if (key === '') { status.textContent = t('Paste a key first.', 'Bitte zuerst einen Schlüssel einfügen.'); return; }
+			if (key === '') { status.textContent = t('Paste a key first.'); return; }
 			api(urls.apiLicense, 'POST', { license: key }).then(function (res) {
 				if (res.body.success) {
 					license = res.body.license;
 					render();
-					status.textContent = t('License applied.', 'Lizenz aktiviert.');
+					status.textContent = t('License applied.');
 				} else {
 					var err = document.getElementById('err-dfc-license-key');
-					var msg = (res.body.fields && res.body.fields.license) || res.body.message || t('Invalid key.', 'Ungültiger Schlüssel.');
+					var msg = (res.body.fields && res.body.fields.license) || res.body.message || t('Invalid key.');
 					if (err) { err.textContent = msg; err.hidden = false; }
 					status.textContent = msg;
 				}
@@ -124,9 +126,9 @@
 		api(urls.apiSettings, 'POST', payload).then(function (res) {
 			if (res.body.success) {
 				settings = res.body.settings;
-				status.textContent = t('Saved.', 'Gespeichert.');
+				status.textContent = t('Saved.');
 			} else {
-				status.textContent = res.body.message || t('Could not save.', 'Speichern fehlgeschlagen.');
+				status.textContent = res.body.message || t('Could not save.');
 			}
 		});
 	});
@@ -137,7 +139,7 @@
 			license = res.body.license;
 			render();
 		} else {
-			body.innerHTML = '<p class="dfc-error">' + esc(t('Could not load settings.', 'Einstellungen konnten nicht geladen werden.')) + '</p>';
+			body.innerHTML = '<p class="dfc-error">' + esc(t('Could not load settings.')) + '</p>';
 		}
 	});
 })();

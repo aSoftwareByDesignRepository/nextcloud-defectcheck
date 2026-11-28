@@ -56,6 +56,7 @@ class PageController extends Controller
 		$this->assert();
 		return new TemplateResponse('defectcheck', 'pages/reports', [
 			'ticketcheckAvailable' => $this->ticketcheck->isAvailable(),
+			'isAppAdmin' => $this->access->isAppAdmin($this->uid()),
 		]);
 	}
 

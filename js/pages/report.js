@@ -54,9 +54,8 @@
 		referenceCode: null
 	};
 
-	function t(en, de) {
-		var lang = (navigator.language || 'en').slice(0, 2);
-		return lang === 'de' ? de : en;
+	function t(text) {
+		return typeof window.t === 'function' ? window.t('defectcheck', text) : text;
 	}
 
 	function announce(msg, isError) {
@@ -140,7 +139,7 @@
 	function render(descriptor) {
 		state.descriptor = descriptor;
 		var form = descriptor.form;
-		document.title = form.title || t('Report a defect', 'Mangel melden');
+		document.title = form.title || t('Report a defect');
 		els.title.textContent = form.title || '';
 		els.desc.textContent = form.description || '';
 		els.desc.hidden = !form.description;
@@ -216,7 +215,7 @@
 				input = document.createElement('select');
 				var blank = document.createElement('option');
 				blank.value = '';
-				blank.textContent = t('Choose…', 'Bitte wählen…');
+				blank.textContent = t('Choose…');
 				input.appendChild(blank);
 				(field.options || []).forEach(function (opt) {
 					var o = document.createElement('option');
@@ -341,20 +340,20 @@
 		var btn = document.createElement('button');
 		btn.type = 'button';
 		btn.className = 'dfc-btn dfc-btn--secondary';
-		btn.textContent = t('Use my location', 'Meinen Standort verwenden');
+		btn.textContent = t('Use my location');
 		var readout = document.createElement('p');
 		readout.className = 'dfc-hint';
 		readout.id = id + '-readout';
 		btn.addEventListener('click', function () {
 			btn.disabled = true;
-			readout.textContent = t('Locating…', 'Standort wird ermittelt…');
+			readout.textContent = t('Locating…');
 			navigator.geolocation.getCurrentPosition(function (pos) {
 				hidden.value = pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6);
-				readout.textContent = t('Location captured', 'Standort erfasst') + ' (' +
+				readout.textContent = t('Location captured') + ' (' +
 					pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5) + ')';
 				btn.disabled = false;
 			}, function () {
-				readout.textContent = t('Could not get your location — check browser permission.', 'Standort nicht verfügbar — Browser-Freigabe prüfen.');
+				readout.textContent = t('Could not get your location — check browser permission.');
 				btn.disabled = false;
 			}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
 		});
@@ -374,11 +373,11 @@
 		label.textContent = file.name;
 		var status = document.createElement('span');
 		status.className = 'dfc-photo-tile__status';
-		status.textContent = t('Uploading…', 'Wird hochgeladen…');
+		status.textContent = t('Uploading…');
 		var removeBtn = document.createElement('button');
 		removeBtn.type = 'button';
 		removeBtn.className = 'dfc-photo-tile__remove';
-		removeBtn.textContent = t('Remove', 'Entfernen');
+		removeBtn.textContent = t('Remove');
 		removeBtn.disabled = true;
 		tile.appendChild(label);
 		tile.appendChild(status);
@@ -394,14 +393,14 @@
 				if (res.status >= 200 && res.status < 300 && res.body.success) {
 					state.staged[res.body.tempId] = { token: res.body.uploadToken, fileName: res.body.fileName, fieldKey: fieldKey };
 					tile.dataset.tempId = res.body.tempId;
-					status.textContent = t('Ready', 'Bereit');
+					status.textContent = t('Ready');
 					removeBtn.disabled = false;
 					removeBtn.addEventListener('click', function () {
 						delete state.staged[res.body.tempId];
 						tile.remove();
 					});
 				} else {
-					var msg = (res.body.fields && res.body.fields.file) || res.body.message || t('Upload failed.', 'Upload fehlgeschlagen.');
+					var msg = (res.body.fields && res.body.fields.file) || res.body.message || t('Upload failed.');
 					status.textContent = msg;
 					tile.classList.add('dfc-photo-tile--error');
 					var e = document.getElementById(errId);
@@ -409,7 +408,7 @@
 				}
 			})
 			.catch(function () {
-				status.textContent = t('Upload failed.', 'Upload fehlgeschlagen.');
+				status.textContent = t('Upload failed.');
 				tile.classList.add('dfc-photo-tile--error');
 			});
 	}
@@ -487,7 +486,7 @@
 		els.submit.disabled = true;
 		clearError();
 		clearFieldErrors();
-		announce(t('Sending…', 'Wird gesendet…'));
+		announce(t('Sending…'));
 
 		var payload = {
 			schemaVersion: state.descriptor.form.schemaVersion,
@@ -514,12 +513,12 @@
 				return;
 			}
 			if (res.status === 409 && res.body.error === 'schema_changed') {
-				announce(t('This form was updated — reloading…', 'Das Formular wurde aktualisiert — wird neu geladen…'), true);
+				announce(t('This form was updated — reloading…'), true);
 				loadForm().then(render).catch(showUnavailable);
 				return;
 			}
 			if (res.status === 429) {
-				announce(res.body.message || t('Too many requests — please wait a moment.', 'Zu viele Anfragen — bitte kurz warten.'), true);
+				announce(res.body.message || t('Too many requests — please wait a moment.'), true);
 				return;
 			}
 			if (res.body && res.body.fields) {
@@ -528,11 +527,11 @@
 					fieldError(k, res.body.fields[key]);
 				});
 			}
-			announce((res.body && res.body.message) || t('Something went wrong. Please try again.', 'Etwas ist schiefgelaufen. Bitte erneut versuchen.'), true);
+			announce((res.body && res.body.message) || t('Something went wrong. Please try again.'), true);
 		}).catch(function () {
 			state.submitting = false;
 			els.submit.disabled = false;
-			announce(t('Network error — please check your connection and try again.', 'Netzwerkfehler — Verbindung prüfen und erneut versuchen.'), true);
+			announce(t('Network error — please check your connection and try again.'), true);
 		});
 	});
 
@@ -550,14 +549,14 @@
 		els.trackDetails.hidden = !state.descriptor.form.contactAllowed;
 		els.success.hidden = false;
 		els.success.scrollIntoView({ block: 'start' });
-		announce(t('Your report was sent.', 'Ihre Meldung wurde gesendet.'));
+		announce(t('Your report was sent.'));
 	}
 
 	els.trackBtn.addEventListener('click', function () {
 		var email = els.trackEmail.value.trim();
 		els.trackError.hidden = true;
 		if (email === '' || email.indexOf('@') < 0) {
-			els.trackError.textContent = t('Enter a valid e-mail address.', 'Bitte eine gültige E-Mail-Adresse eingeben.');
+			els.trackError.textContent = t('Enter a valid e-mail address.');
 			els.trackError.hidden = false;
 			els.trackEmail.setAttribute('aria-invalid', 'true');
 			return;
@@ -570,13 +569,13 @@
 				els.trackBtn.hidden = true;
 				els.trackEmail.disabled = true;
 			} else {
-				var msg = (res.body.fields && res.body.fields.email) || res.body.message || t('Could not enable tracking.', 'Statusverfolgung fehlgeschlagen.');
+				var msg = (res.body.fields && res.body.fields.email) || res.body.message || t('Could not enable tracking.');
 				els.trackError.textContent = msg;
 				els.trackError.hidden = false;
 			}
 		}).catch(function () {
 			els.trackBtn.disabled = false;
-			els.trackError.textContent = t('Network error — please try again.', 'Netzwerkfehler — bitte erneut versuchen.');
+			els.trackError.textContent = t('Network error — please try again.');
 			els.trackError.hidden = false;
 		});
 	});

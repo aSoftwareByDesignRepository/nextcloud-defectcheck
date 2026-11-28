@@ -51,7 +51,9 @@ describe('design-system constraints', () => {
 		expect(js).not.toContain('window.confirm');
 		expect(js).not.toContain('window.alert');
 	});
-	it('uses i18n helper instead of hardcoded copy', () => {
-		expect(js).toContain('function t(en, de)');
+	it('routes i18n through the shipped catalogs, not a two-locale helper', () => {
+		expect(js).toContain("window.t('defectcheck', text)");
+		expect(js).not.toMatch(/function t\(en,\s*de\)/);
+		expect(js).not.toContain('navigator.language');
 	});
 });

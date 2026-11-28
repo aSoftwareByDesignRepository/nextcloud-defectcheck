@@ -60,7 +60,7 @@ DefectCheck ergänzt Ihre Nextcloud um eine konfigurierbare öffentliche Meldeob
 - MySQL/MariaDB oder PostgreSQL
 - TicketCheck installiert und aktiviert
 	]]></description>
-	<version>1.0.0</version>
+	<version>1.0.1</version>
 	<licence>agpl</licence>
 	<author mail="info@software-by-design.de" homepage="https://software-by-design.de">Alexander Mäule</author>
 	<namespace>DefectCheck</namespace>

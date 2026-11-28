@@ -320,7 +320,7 @@ OC.L10N.register(
 	"This file was exported from this instance." : "此檔案匯出自本執行個體。",
 	"This form needs JavaScript. Please enable it to send a report." : "此表單需要 JavaScript。請啟用它以傳送報告。",
 	"This form was updated — reloading…" : "此表單已更新 — 正在重新載入…",
-	"This server’s Nextcloud instance ID (for support / sales reference). Licenses are not instance-bound." : "此伺服器的 Nextcloud 執行個體 ID（供支援/銷售參考）。授權不綁定執行個體。",
+	"This server’s Nextcloud instance ID (for support \/ sales reference). Licenses are not instance-bound." : "此伺服器的 Nextcloud 執行個體 ID（供支援\/銷售參考）。授權不綁定執行個體。",
 	"This service is temporarily unavailable. Please try again later." : "此服務暫時無法使用。請稍後重試。",
 	"This token is shown only once. Paste it into the companion app on the device." : "此權杖僅顯示一次。請將其貼上到裝置上的配套應用程式中。",
 	"This will update %1$s and %2$s — nothing is deleted." : "這將更新 %1$s 與 %2$s——不會刪除任何內容。",
@@ -345,7 +345,7 @@ OC.L10N.register(
 	"Unexpected error" : "意外錯誤",
 	"Unknown tables skipped" : "已跳過未知表",
 	"Unpublish" : "取消釋出",
-	"Unresolved users / groups" : "無法解析的使用者/組",
+	"Unresolved users \/ groups" : "無法解析的使用者\/組",
 	"Upload failed." : "上傳失敗。",
 	"Uploading…" : "正在上傳……",
 	"Uploads per IP per hour" : "每 IP 每小時上傳次數",
@@ -375,6 +375,12 @@ OC.L10N.register(
 	"Your license has expired." : "您的授權已過期。",
 	"Your reference code:" : "您的參考代碼：",
 	"Your report was sent." : "您的報告已傳送。",
-	"{{APP_ID}}" : "{{APP_ID}}"
+	"{{APP_ID}}" : "{{APP_ID}}",
+	"Ticket number:" : "工單編號：",
+	"Delete" : "刪除",
+	"Delete form" : "刪除表單",
+	"Delete the form “%s”?" : "刪除表單「%s」？",
+	"Delete the form “%s”? Its %d existing reports are kept but lose their form link — they will show as orphaned." : "刪除表單「%s」？其 %d 筆現有回報將被保留，但會失去與該表單的關聯——將顯示為孤立項目。",
+	"Form deleted." : "表單已刪除。"
 	}
 );

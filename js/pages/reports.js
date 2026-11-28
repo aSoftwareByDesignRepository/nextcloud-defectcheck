@@ -58,7 +58,7 @@
 				'</tr></thead><tbody>' +
 				reports.map(function (r) {
 					return '<tr><td><code>' + esc(r.referenceCode) + '</code></td>' +
-						'<td>' + (r.ticketId ? '#' + r.ticketId : '—') + '</td>' +
+						'<td>' + (r.ticketNumber ? esc(r.ticketNumber) : (r.ticketId ? '#' + r.ticketId : '—')) + '</td>' +
 						'<td>' + (r.attachmentCount || 0) + '</td>' +
 						'<td>' + (r.trackingOptIn ? esc(t('Yes', 'Ja')) : esc(t('No', 'Nein'))) + '</td>' +
 						'<td>' + esc(new Date(r.createdAt * 1000).toLocaleString()) + '</td></tr>';

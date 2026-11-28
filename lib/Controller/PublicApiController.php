@@ -141,12 +141,16 @@ class PublicApiController extends Controller
 		$this->rate->assertUnderLimit(RateLimitService::BUCKET_FORM_READ, $this->ip(), $this->settings->getFormPerIpHour());
 		$form = $this->forms->getPublic($slug);
 		$body = $this->jsonBody();
-		$this->submissions->linkTracking(
+		$result = $this->submissions->linkTracking(
 			$form,
 			(string)($body['referenceCode'] ?? ''),
 			(string)($body['email'] ?? ''),
 		);
-		return new JSONResponse(['success' => true]);
+		return new JSONResponse([
+			'success' => true,
+			'linked' => $result['linked'],
+			'ticketNumber' => $result['ticketNumber'],
+		]);
 	}
 
 	private static function fakeReferenceCode(): string

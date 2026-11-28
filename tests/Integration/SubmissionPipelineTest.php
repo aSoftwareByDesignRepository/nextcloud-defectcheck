@@ -10,9 +10,17 @@ use OCA\DefectCheck\Db\FormFieldMapper;
 use OCA\DefectCheck\Db\FormMapper;
 use OCA\DefectCheck\Db\ReportMapper;
 use OCA\DefectCheck\Exception\SchemaChangedException;
+use OCA\DefectCheck\Exception\TicketcheckMissingException;
 use OCA\DefectCheck\Exception\ValidationException;
+use OCA\DefectCheck\Service\AnswerValidator;
+use OCA\DefectCheck\Service\CanonicalDescriptionBuilder;
+use OCA\DefectCheck\Service\IpHasher;
 use OCA\DefectCheck\Service\LabelI18n;
+use OCA\DefectCheck\Service\ReferenceCodeGenerator;
 use OCA\DefectCheck\Service\SubmissionService;
+use OCA\DefectCheck\Service\TempAttachmentService;
+use OCA\DefectCheck\Service\TicketcheckClient;
+use OCA\Ticketcheck\Public\FacadeResult;
 use Test\TestCase;
 
 /**
@@ -109,7 +117,69 @@ final class SubmissionPipelineTest extends TestCase
 		$second = $this->submissions->submit($this->form, $this->payload($key), '10.0.0.9', 'en');
 		self::assertSame($first['referenceCode'], $second['referenceCode']);
 		self::assertTrue($second['duplicate']);
-		self::assertNull($second['ticketNumber']);
+		self::assertSame($first['ticketNumber'], $second['ticketNumber']);
+		self::assertNotNull($second['ticketNumber'], 'replay of a finished write must surface the stamped ticket number');
+		self::assertCount(1, $this->reports->findByFormId((int)$this->form->getId()));
+	}
+
+	public function testReplayHealsUnfinishedFacadeLeg(): void
+	{
+		// Scripted facade: down for the first attempt, up for the replay.
+		$tc = new class extends TicketcheckClient {
+			public int $calls = 0;
+			public bool $up = false;
+
+			public function __construct()
+			{
+			}
+
+			public function isAvailable(): bool
+			{
+				return $this->up;
+			}
+
+			public function createTicket(array $request): object
+			{
+				$this->calls++;
+				if (!$this->up) {
+					throw new TicketcheckMissingException();
+				}
+				return FacadeResult::success(['ticketId' => 4242, 'ticketNumber' => 'DFC-TEST-0001']);
+			}
+		};
+		$svc = new SubmissionService(
+			$this->fields,
+			$this->reports,
+			\OCP\Server::get(AnswerValidator::class),
+			\OCP\Server::get(CanonicalDescriptionBuilder::class),
+			\OCP\Server::get(ReferenceCodeGenerator::class),
+			\OCP\Server::get(TempAttachmentService::class),
+			$tc,
+			\OCP\Server::get(IpHasher::class),
+		);
+
+		// First attempt dies at the external leg — the report row persists
+		// with ticketId=null (the pre-fix success-lie source).
+		try {
+			$svc->submit($this->form, $this->payload('e2e-heal-key-00000005'), '10.0.0.9', 'en');
+			self::fail('facade-down attempt must surface the honest 503');
+		} catch (TicketcheckMissingException $e) {
+		}
+		$rows = $this->reports->findByFormId((int)$this->form->getId());
+		self::assertCount(1, $rows);
+		self::assertNull($rows[0]->getTicketId());
+
+		// Facade recovers → replay of the same key resumes the leg and
+		// stamps ticket id + number instead of lying "duplicate".
+		$tc->up = true;
+		$out = $svc->submit($this->form, $this->payload('e2e-heal-key-00000005'), '10.0.0.9', 'en');
+		self::assertFalse($out['duplicate']);
+		self::assertSame('DFC-TEST-0001', $out['ticketNumber']);
+		self::assertSame(2, $tc->calls, 'facade must be re-issued, not answered from cache');
+
+		$row = $this->reports->findByFormId((int)$this->form->getId())[0];
+		self::assertSame(4242, $row->getTicketId());
+		self::assertSame('DFC-TEST-0001', $row->getTicketNumber());
 		self::assertCount(1, $this->reports->findByFormId((int)$this->form->getId()));
 	}
 

@@ -71,6 +71,10 @@ script('defectcheck', 'pages/report');
 				<?php p($l->t('Your reference code:')); ?>
 				<strong id="dfc-ref-code"></strong>
 			</p>
+			<p class="dfc-success__ref" id="dfc-ticket-line" hidden>
+				<?php p($l->t('Ticket number:')); ?>
+				<strong id="dfc-ticket-number"></strong>
+			</p>
 			<p id="dfc-success-custom" class="dfc-public-lead"></p>
 			<details id="dfc-track-details" class="dfc-contact-opt" hidden>
 				<summary><?php p($l->t('Want to track this report?')); ?></summary>

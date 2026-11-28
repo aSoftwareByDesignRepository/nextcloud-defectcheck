@@ -405,6 +405,12 @@
 		"Your license has expired.": "Ihre Lizenz ist abgelaufen.",
 		"Your reference code:": "Ihr Referenzcode:",
 		"Your report was sent.": "Ihre Meldung wurde gesendet.",
-		"{{APP_ID}}": "{{APP_ID}}"
+		"{{APP_ID}}": "{{APP_ID}}",
+		"Ticket number:": "Ticketnummer:",
+		"Delete": "Löschen",
+		"Delete form": "Formular löschen",
+		"Delete the form “%s”?": "Formular „%s“ löschen?",
+		"Delete the form “%s”? Its %d existing reports are kept but lose their form link — they will show as orphaned.": "Formular „%s“ löschen? Die %d vorhandenen Meldungen bleiben erhalten, verlieren aber ihre Formular-Verknüpfung — sie werden als verwaist angezeigt.",
+		"Form deleted.": "Formular gelöscht."
 	}
 }

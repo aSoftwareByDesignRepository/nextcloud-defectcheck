@@ -33,6 +33,8 @@
 		success: document.getElementById('dfc-success'),
 		successTitle: document.getElementById('dfc-success-title'),
 		refCode: document.getElementById('dfc-ref-code'),
+		ticketLine: document.getElementById('dfc-ticket-line'),
+		ticketNumber: document.getElementById('dfc-ticket-number'),
 		successCustom: document.getElementById('dfc-success-custom'),
 		trackDetails: document.getElementById('dfc-track-details'),
 		trackEmail: document.getElementById('dfc-track-email'),
@@ -539,6 +541,10 @@
 		clearError();
 		state.referenceCode = body.referenceCode || '';
 		els.refCode.textContent = state.referenceCode;
+		if (body.ticketNumber) {
+			els.ticketNumber.textContent = body.ticketNumber;
+			els.ticketLine.hidden = false;
+		}
 		els.successCustom.textContent = state.descriptor.form.success || '';
 		els.successCustom.hidden = !state.descriptor.form.success;
 		els.trackDetails.hidden = !state.descriptor.form.contactAllowed;

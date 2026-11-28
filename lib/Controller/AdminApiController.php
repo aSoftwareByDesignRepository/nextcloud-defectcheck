@@ -135,6 +135,7 @@ class AdminApiController extends Controller
 				'id' => $r->getId(),
 				'referenceCode' => $r->getReferenceCode(),
 				'ticketId' => $r->getTicketId(),
+				'ticketNumber' => $r->getTicketNumber(),
 				'attachmentCount' => $r->getAttachmentCount(),
 				'trackingOptIn' => $r->getTrackingOptIn(),
 				'createdAt' => $r->getCreatedAt(),

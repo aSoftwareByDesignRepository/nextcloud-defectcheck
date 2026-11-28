@@ -80,12 +80,22 @@
 					'<div class="dfc-list-row__actions">' +
 					'<button type="button" class="dfc-btn dfc-btn--secondary" data-act="edit">' + esc(t('Edit', 'Bearbeiten')) + '</button>' +
 					'<a class="dfc-btn dfc-btn--secondary" target="_blank" rel="noopener" href="' + esc((urls.publicForm || '').replace('__SLUG__', f.slug)) + '">' + esc(t('Open', 'Öffnen')) + '</a>' +
+					'<button type="button" class="dfc-btn dfc-btn--danger" data-act="delete">' + esc(t('Delete', 'Löschen')) + '</button>' +
 					'</div></div>';
 			}).join('');
 			list.querySelectorAll('[data-act="edit"]').forEach(function (btn) {
 				btn.addEventListener('click', function () {
 					var id = parseInt(btn.closest('.dfc-list-row').dataset.formId, 10);
 					openEditor(id);
+				});
+			});
+			list.querySelectorAll('[data-act="delete"]').forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					var row = btn.closest('.dfc-list-row');
+					var id = parseInt(row.dataset.formId, 10);
+					var form = state.forms.filter(function (x) { return x.id === id; })[0];
+					var title = (form && form.title && (form.title.en || Object.values(form.title)[0])) || (form ? form.slug : '');
+					confirmDeleteForm(id, title, form ? form.reportCount : 0);
 				});
 			});
 		}
@@ -101,6 +111,27 @@
 				btn.addEventListener('click', function () { importPreset(btn.dataset.preset); });
 			});
 		}
+	}
+
+	function confirmDeleteForm(id, title, reportCount) {
+		var message = reportCount > 0
+			? t('Delete the form “%s”? Its %d existing reports are kept but lose their form link — they will show as orphaned.', 'Formular „%s“ löschen? Die %d vorhandenen Meldungen bleiben erhalten, verlieren aber ihre Formular-Verknüpfung — sie werden als verwaist angezeigt.')
+				.replace('%s', title).replace('%d', reportCount)
+			: t('Delete the form “%s”?', 'Formular „%s“ löschen?').replace('%s', title);
+		var go = window.DFC && window.DFC.confirmDialog
+			? window.DFC.confirmDialog(t('Delete form', 'Formular löschen'), message, { confirmLabel: t('Delete', 'Löschen'), danger: true })
+			: Promise.resolve(false);
+		go.then(function (ok) {
+			if (!ok) { return; }
+			api(url('apiFormDelete', id), 'DELETE').then(function (res) {
+				if (res.body.success) {
+					notify(t('Form deleted.', 'Formular gelöscht.'));
+					load();
+				} else {
+					showErrors(res.body);
+				}
+			});
+		});
 	}
 
 	function importPreset(presetId) {

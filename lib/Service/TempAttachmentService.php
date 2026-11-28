@@ -176,6 +176,31 @@ class TempAttachmentService
 	}
 
 	/**
+	 * Re-resolve files already consumed by a report — the staged bytes stay
+	 * on disk until the TTL purge, so an idempotent facade retry can
+	 * re-attach them. Files gone from disk are skipped best-effort.
+	 *
+	 * @return list<array{tmpPath:string,originalName:string,size:int,mimeType:string}>
+	 */
+	public function consumedForReport(int $reportId): array
+	{
+		$out = [];
+		foreach ($this->files->findConsumedByReportId($reportId) as $file) {
+			$path = $file->getStoragePath();
+			if ($path === '' || !is_file($path)) {
+				continue;
+			}
+			$out[] = [
+				'tmpPath' => $path,
+				'originalName' => $file->getFileName(),
+				'size' => $file->getFileSize(),
+				'mimeType' => $file->getMimeType(),
+			];
+		}
+		return $out;
+	}
+
+	/**
 	 * Delete expired staged files (cron). Files already consumed stay on
 	 * disk — their bytes were ingested into ticketcheck at consume time;
 	 * we only remove the staged copy.

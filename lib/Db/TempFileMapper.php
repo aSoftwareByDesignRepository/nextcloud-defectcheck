@@ -54,6 +54,19 @@ class TempFileMapper extends QBMapper {
 		return $count;
 	}
 
+	/**
+	 * Files already consumed by a report — staged bytes stay on disk until
+	 * the TTL purge, so a facade retry can re-attach them.
+	 * @return list<TempFile>
+	 */
+	public function findConsumedByReportId(int $reportId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->getTableName())
+			->where($qb->expr()->eq('report_id', $qb->createNamedParameter($reportId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->isNotNull('consumed_at'));
+		return $this->findEntities($qb);
+	}
+
 	/** @return list<TempFile> */
 	public function findExpired(int $now, int $limit = 500): array {
 		$qb = $this->db->getQueryBuilder();

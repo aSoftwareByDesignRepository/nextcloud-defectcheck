@@ -320,7 +320,7 @@ OC.L10N.register(
 	"This file was exported from this instance." : "Bu dosya bu ortamdan dışa aktarıldı.",
 	"This form needs JavaScript. Please enable it to send a report." : "Bu form JavaScript gerektirir. Rapor göndermek için lütfen etkinleştirin.",
 	"This form was updated — reloading…" : "Bu form güncellendi — yeniden yükleniyor…",
-	"This server’s Nextcloud instance ID (for support / sales reference). Licenses are not instance-bound." : "Bu sunucunun Nextcloud örnek kimliği (destek / satış referansı için). Lisanslar örneğe bağlı değildir.",
+	"This server’s Nextcloud instance ID (for support \/ sales reference). Licenses are not instance-bound." : "Bu sunucunun Nextcloud örnek kimliği (destek \/ satış referansı için). Lisanslar örneğe bağlı değildir.",
 	"This service is temporarily unavailable. Please try again later." : "Bu hizmet geçici olarak kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
 	"This token is shown only once. Paste it into the companion app on the device." : "Bu token yalnızca bir kez gösterilir. Cihazdaki eşlik uygulamasına yapıştır.",
 	"This will update %1$s and %2$s — nothing is deleted." : "Bu işlem %1$s ve %2$s güncelleyecek — hiçbir şey silinmeyecek.",
@@ -329,7 +329,7 @@ OC.L10N.register(
 	"Timezone" : "Saat dilimi",
 	"Title (DE)" : "Başlık (DE)",
 	"Title (EN)" : "Başlık (EN)",
-	"Toggle navigation menu" : "Gezinme menüsünü aç/kapat",
+	"Toggle navigation menu" : "Gezinme menüsünü aç\/kapat",
 	"Too many attempts — wait a minute and try again." : "Çok fazla deneme — bir dakika bekleyip yeniden deneyin.",
 	"Too many requests — please wait a moment." : "Çok fazla istek — lütfen biraz bekleyin.",
 	"Too short — at least 12 characters." : "Çok kısa — en az 12 karakter.",
@@ -345,7 +345,7 @@ OC.L10N.register(
 	"Unexpected error" : "Beklenmeyen hata",
 	"Unknown tables skipped" : "Bilinmeyen tablolar atlandı",
 	"Unpublish" : "Yayından kaldır",
-	"Unresolved users / groups" : "Çözümlenemeyen kullanıcılar / gruplar",
+	"Unresolved users \/ groups" : "Çözümlenemeyen kullanıcılar \/ gruplar",
 	"Upload failed." : "Yükleme başarısız oldu.",
 	"Uploading…" : "Yükleniyor…",
 	"Uploads per IP per hour" : "IP başına saatlik yükleme",
@@ -375,6 +375,12 @@ OC.L10N.register(
 	"Your license has expired." : "Lisansınızın süresi doldu.",
 	"Your reference code:" : "Referans kodunuz:",
 	"Your report was sent." : "Raporunuz gönderildi.",
-	"{{APP_ID}}" : "{{APP_ID}}"
+	"{{APP_ID}}" : "{{APP_ID}}",
+	"Ticket number:" : "Talep numarası:",
+	"Delete" : "Sil",
+	"Delete form" : "Formu sil",
+	"Delete the form “%s”?" : "“%s” formu silinsin mi?",
+	"Delete the form “%s”? Its %d existing reports are kept but lose their form link — they will show as orphaned." : "“%s” formu silinsin mi? Mevcut %d bildirim korunur ancak form bağlantısını kaybeder — sahipsiz olarak gösterilir.",
+	"Form deleted." : "Form silindi."
 	}
 );

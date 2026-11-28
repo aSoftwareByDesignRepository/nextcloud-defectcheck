@@ -405,6 +405,12 @@
 		"Your license has expired.": "Your license has expired.",
 		"Your reference code:": "Your reference code:",
 		"Your report was sent.": "Your report was sent.",
-		"{{APP_ID}}": "{{APP_ID}}"
+		"{{APP_ID}}": "{{APP_ID}}",
+		"Ticket number:": "Ticket number:",
+		"Delete": "Delete",
+		"Delete form": "Delete form",
+		"Delete the form “%s”?": "Delete the form “%s”?",
+		"Delete the form “%s”? Its %d existing reports are kept but lose their form link — they will show as orphaned.": "Delete the form “%s”? Its %d existing reports are kept but lose their form link — they will show as orphaned.",
+		"Form deleted.": "Form deleted."
 	}
 }

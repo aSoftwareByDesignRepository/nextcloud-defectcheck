@@ -20,6 +20,8 @@ Submitted defect report — the defectcheck-side record; the operational
  * @method void setIdempotencyKey(string $v)
  * @method int|null getTicketId()
  * @method void setTicketId(?int $v)
+ * @method string|null getTicketNumber()
+ * @method void setTicketNumber(?string $v)
  * @method int getSchemaVersion()
  * @method void setSchemaVersion(int $v)
  * @method string getAnswersJson()
@@ -51,6 +53,7 @@ class Report extends Entity {
 	protected $referenceCode;
 	protected $idempotencyKey;
 	protected $ticketId;
+	protected $ticketNumber;
 	protected $schemaVersion;
 	protected $answersJson;
 	protected $contactEmailHash;

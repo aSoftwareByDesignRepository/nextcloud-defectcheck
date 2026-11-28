@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace OCA\DefectCheck\Service;
 
 use OCA\DefectCheck\Db\Form;
+use OCA\DefectCheck\Db\FormField;
 use OCA\DefectCheck\Db\FormFieldMapper;
 use OCA\DefectCheck\Db\Report;
 use OCA\DefectCheck\Db\ReportMapper;
 use OCA\DefectCheck\Exception\DomainException;
 use OCA\DefectCheck\Exception\SchemaChangedException;
+use OCA\DefectCheck\Exception\TicketcheckMissingException;
 use OCA\DefectCheck\Exception\ValidationException;
 
 /**
@@ -55,9 +57,16 @@ class SubmissionService
 		// ── Idempotent replay: same key → same report, no new ticket ──
 		$existing = $this->reports->findByIdempotencyKey((int)$form->getId(), $idemKey);
 		if ($existing !== null) {
+			if ($existing->getTicketId() === null) {
+				// A prior attempt persisted the row but died at the
+				// external facade leg (503 unavailable / 502 ok=false).
+				// Answering "duplicate" here would be a success-lie for a
+				// write that never finished — resume the facade leg.
+				return $this->resumeFacadeLeg($form, $existing, $input, $locale);
+			}
 			return [
 				'referenceCode' => $existing->getReferenceCode(),
-				'ticketNumber' => null,
+				'ticketNumber' => $existing->getTicketNumber(),
 				'reportId' => (int)$existing->getId(),
 				'duplicate' => true,
 			];
@@ -68,22 +77,7 @@ class SubmissionService
 
 		// Contact (post-submit opt-in lives elsewhere; this is submit-time
 		// voluntary email for the ticket customer fields).
-		$email = null;
-		$displayName = null;
-		if ($form->getContactAllowed() && is_array($input['contact'] ?? null)) {
-			$c = $input['contact'];
-			$em = trim((string)($c['email'] ?? ''));
-			if ($em !== '') {
-				if (filter_var($em, FILTER_VALIDATE_EMAIL) === false || strlen($em) > 320) {
-					throw new ValidationException(['contact.email' => 'Enter a valid e-mail address.']);
-				}
-				$email = $em;
-			}
-			$nm = trim((string)($c['name'] ?? ''));
-			if ($nm !== '') {
-				$displayName = mb_substr($nm, 0, 190);
-			}
-		}
+		[$email, $displayName] = $this->parseContact($form, $input);
 
 		// ── Report row first (FM-02): facade runs against an existing row ──
 		$report = new Report();
@@ -103,9 +97,12 @@ class SubmissionService
 			if ($e->getReason() === \OCP\DB\Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
 				$winner = $this->reports->findByIdempotencyKey((int)$form->getId(), $idemKey);
 				if ($winner !== null) {
+					if ($winner->getTicketId() === null) {
+						return $this->resumeFacadeLeg($form, $winner, $input, $locale);
+					}
 					return [
 						'referenceCode' => $winner->getReferenceCode(),
-						'ticketNumber' => null,
+						'ticketNumber' => $winner->getTicketNumber(),
 						'reportId' => (int)$winner->getId(),
 						'duplicate' => true,
 					];
@@ -139,11 +136,27 @@ class SubmissionService
 		$report->setAttachmentCount(count($staged));
 
 		// ── Facade call (never throws; FacadeResult) ──
+		return $this->runFacadeLeg($form, $report, $fields, $answers, $staged, $email, $displayName, $locale);
+	}
+
+	/**
+	 * External write leg: call the ticketcheck facade, stamp the result on
+	 * the report row, return the submit response shape. Shared by the first
+	 * attempt and the replay heal — the facade dedupes on idempotencyKey
+	 * (FC-DFC-REPORT, dfc_report scope).
+	 *
+	 * @param list<FormField> $fields
+	 * @param array<string,mixed> $answers
+	 * @param list<array{tmpPath:string,originalName:string,size:int,mimeType:string}> $staged
+	 * @return array{referenceCode:string, ticketNumber:?string, reportId:int, duplicate:bool}
+	 */
+	private function runFacadeLeg(Form $form, Report $report, array $fields, array $answers, array $staged, ?string $email, ?string $displayName, string $locale): array
+	{
 		$title = $this->description->buildTitle($form, $fields, $answers, $locale);
 		$bodyHtml = $this->description->build($form, $fields, $answers, $locale);
 		$result = $this->ticketcheck->createTicket([
 			'formSlug' => $form->getSlug(),
-			'idempotencyKey' => $idemKey,
+			'idempotencyKey' => $report->getIdempotencyKey(),
 			'title' => mb_substr($title, 0, 200),
 			'descriptionHtml' => $bodyHtml,
 			'categoryKey' => 'general',
@@ -168,6 +181,7 @@ class SubmissionService
 
 		$data = $result->data ?? [];
 		$report->setTicketId((int)($data['ticketId'] ?? 0) ?: null);
+		$report->setTicketNumber((string)($data['ticketNumber'] ?? '') ?: null);
 		if (isset($data['guestIdentityId']) && $data['guestIdentityId'] !== null) {
 			$report->setGuestIdentityId((int)$data['guestIdentityId']);
 		}
@@ -175,10 +189,66 @@ class SubmissionService
 
 		return [
 			'referenceCode' => $report->getReferenceCode(),
-			'ticketNumber' => (string)($data['ticketNumber'] ?? '') ?: null,
+			'ticketNumber' => $report->getTicketNumber(),
 			'reportId' => (int)$report->getId(),
 			'duplicate' => false,
 		];
+	}
+
+	/**
+	 * Resume the external write leg for a row persisted by an attempt that
+	 * died before the facade answered (ticketId === null). The facade is
+	 * idempotent on the same key (dfc_report scope), so re-issuing
+	 * converges on the same ticket — no duplicate.
+	 *
+	 * Facade still down → the same honest 503 the first attempt produced;
+	 * facade rejection → the same honest 502 — never a success-shaped
+	 * duplicate for an unfinished write.
+	 *
+	 * @param array<string,mixed> $input the retried submit body
+	 * @return array{referenceCode:string, ticketNumber:?string, reportId:int, duplicate:bool}
+	 */
+	private function resumeFacadeLeg(Form $form, Report $report, array $input, string $locale): array
+	{
+		if (!$this->ticketcheck->isAvailable()) {
+			throw new TicketcheckMissingException();
+		}
+		$answers = json_decode($report->getAnswersJson(), true);
+		if (!is_array($answers)) {
+			$answers = [];
+		}
+		[$email, $displayName] = $this->parseContact($form, $input);
+		// Staged bytes stay on disk until the TTL purge — re-attach what
+		// the first attempt consumed.
+		$staged = $this->tempFiles->consumedForReport((int)$report->getId());
+		$fields = $this->fields->findByFormId((int)$form->getId());
+		return $this->runFacadeLeg($form, $report, $fields, $answers, $staged, $email, $displayName, $locale);
+	}
+
+	/**
+	 * Submit-time voluntary contact (email for the ticket customer fields).
+	 * @param array<string,mixed> $input
+	 * @return array{0:?string,1:?string} [email, displayName]
+	 */
+	private function parseContact(Form $form, array $input): array
+	{
+		$email = null;
+		$displayName = null;
+		if ($form->getContactAllowed() && is_array($input['contact'] ?? null)) {
+			$c = $input['contact'];
+			$em = trim((string)($c['email'] ?? ''));
+			if ($em !== '') {
+				if (filter_var($em, FILTER_VALIDATE_EMAIL) === false || strlen($em) > 320) {
+					throw new ValidationException(['contact.email' => 'Enter a valid e-mail address.']);
+				}
+				$email = $em;
+			}
+			$nm = trim((string)($c['name'] ?? ''));
+			if ($nm !== '') {
+				$displayName = mb_substr($nm, 0, 190);
+			}
+		}
+		return [$email, $displayName];
 	}
 
 	private function findTokenFor(array $attachInput, string $tempId): ?string
@@ -195,8 +265,9 @@ class SubmissionService
 	 * Post-submit tracking opt-in: binds reporter email to the ticket via
 	 * the facade (portal invite). Requires the report to exist + carry a
 	 * ticketId; callers prove ownership via referenceCode + email.
+	 * @return array{linked:bool, ticketNumber:?string}
 	 */
-	public function linkTracking(Form $form, string $referenceCode, string $email): void
+	public function linkTracking(Form $form, string $referenceCode, string $email): array
 	{
 		try {
 			$report = $this->reports->findByReferenceCode($referenceCode);
@@ -219,7 +290,8 @@ class SubmissionService
 			throw new DomainException('EMAIL_MISMATCH', 'This e-mail address does not match the report.', 403, ['email' => 'Use the e-mail address you gave when reporting.']);
 		}
 		if ($report->getTrackingOptIn() && $stored !== null) {
-			return; // already linked — idempotent
+			// already linked — idempotent
+			return ['linked' => true, 'ticketNumber' => $report->getTicketNumber()];
 		}
 		$idem = 'link-' . hash('sha256', $report->getIdempotencyKey() . '|' . strtolower($email));
 		$result = $this->ticketcheck->linkReporter($idem, (int)$report->getTicketId(), $email, null);
@@ -232,6 +304,10 @@ class SubmissionService
 			$report->setGuestIdentityId((int)$result->data['guestIdentityId']);
 		}
 		$this->saveReport($report);
+		return [
+			'linked' => (bool)(($result->data ?? [])['linked'] ?? true),
+			'ticketNumber' => $report->getTicketNumber(),
+		];
 	}
 
 	/**

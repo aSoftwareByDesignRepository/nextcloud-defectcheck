@@ -114,6 +114,13 @@
 	font: inherit;
 	min-height: 44px;
 }
+.dfc-public-main select {
+	background-position: right var(--dfc-space-2, 8px) center;
+}
+.dfc-public-main select:dir(rtl) {
+	background-position: left var(--dfc-space-2, 8px) center;
+}
+
 .dfc-field input:focus-visible,
 .dfc-field textarea:focus-visible,
 .dfc-field select:focus-visible,
@@ -179,7 +186,7 @@
 
 .dfc-photo input[type="file"] {
 	padding: var(--dfc-space-3);
-	min-height: 56px;
+	min-height: calc(44px + 2 * var(--dfc-space-3));
 	width: 100%;
 	box-sizing: border-box;
 	border: 2px dashed var(--color-border-dark);

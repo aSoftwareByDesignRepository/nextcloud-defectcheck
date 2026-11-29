@@ -107,6 +107,7 @@
 	min-height: 44px;
 }
 .dfc-inline { display: flex; align-items: center; gap: var(--dfc-space-2); font-weight: 600; }
+.dfc-grid label.dfc-inline { flex-direction: row; align-self: end; min-height: 44px; }
 .dfc-inline input { width: 20px; height: 20px; margin: 0; }
 
 .dfc-editor-field {

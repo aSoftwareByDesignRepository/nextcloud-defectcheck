@@ -183,6 +183,19 @@
 	var FIELD_TYPES = ['text', 'textarea', 'number', 'date', 'select', 'radio', 'checkbox', 'email', 'phone', 'multiselect', 'photo', 'location'];
 	var ADVANCED = { phone: true, multiselect: true, location: true };
 
+	function fieldTypeLabel(ty) {
+		return {
+			text: t('Text'), textarea: t('Long text'), number: t('Number'), date: t('Date'),
+			select: t('Dropdown'), radio: t('Single choice'), checkbox: t('Checkbox'),
+			email: t('Email'), phone: t('Phone'), multiselect: t('Multiple choice'),
+			photo: t('Photo'), location: t('Location')
+		}[ty] || ty;
+	}
+
+	function priorityLabel(p) {
+		return { low: t('Low'), normal: t('Normal'), high: t('High') }[p] || p;
+	}
+
 	function openEditor(id) {
 		var done = function (form) {
 			state.current = form || { slug: '', title: { en: '', de: '' }, fields: [], published: false, enabled: true, contactAllowed: true, attachmentsAllowed: true, locationAllowed: false, defaultPriority: 'normal', categoryId: 0 };
@@ -207,7 +220,7 @@
 				'<label>' + esc(t('Key')) + '<input type="text" data-f="key" value="' + esc(field.key || '') + '" required pattern="[a-z][a-z0-9_]*"></label>' +
 				'<label>' + esc(t('Type')) + '<select data-f="type">' + FIELD_TYPES.map(function (ty) {
 					var dis = ADVANCED[ty] && state.license && !state.license.licensed;
-					return '<option value="' + ty + '"' + (field.type === ty ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + ty + (dis ? ' (DFC2)' : '') + '</option>';
+					return '<option value="' + ty + '"' + (field.type === ty ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + esc(fieldTypeLabel(ty)) + (dis ? ' (DFC2)' : '') + '</option>';
 				}).join('') + '</select></label>' +
 				'<label>' + esc(t('Label (EN)')) + '<input type="text" data-f="label-en" value="' + esc((field.label && field.label.en) || '') + '" required></label>' +
 				'<label>' + esc(t('Label (DE)')) + '<input type="text" data-f="label-de" value="' + esc((field.label && field.label.de) || '') + '"></label>' +
@@ -224,7 +237,7 @@
 			'<label>' + esc(t('Title (DE)')) + '<input type="text" id="dfc-ed-title-de" value="' + esc((f.title && f.title.de) || '') + '"></label>' +
 			'<label>' + esc(t('Category')) + '<select id="dfc-ed-category">' + catOptions + '</select></label>' +
 			'<label>' + esc(t('Priority')) + '<select id="dfc-ed-priority">' +
-				['low', 'normal', 'high'].map(function (p) { return '<option' + (f.defaultPriority === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></label>' +
+				['low', 'normal', 'high'].map(function (p) { return '<option value="' + p + '"' + (f.defaultPriority === p ? ' selected' : '') + '>' + esc(priorityLabel(p)) + '</option>'; }).join('') + '</select></label>' +
 			'<label class="dfc-inline"><input type="checkbox" id="dfc-ed-contact"' + (f.contactAllowed ? ' checked' : '') + '> ' + esc(t('Allow contact opt-in')) + '</label>' +
 			'<label class="dfc-inline"><input type="checkbox" id="dfc-ed-attach"' + (f.attachmentsAllowed ? ' checked' : '') + '> ' + esc(t('Allow attachments')) + '</label>' +
 			'<label class="dfc-inline"><input type="checkbox" id="dfc-ed-location"' + (f.locationAllowed ? ' checked' : '') + '> ' + esc(t('Allow location')) + '</label>' +
@@ -282,8 +295,9 @@
 			onOpen: function (handle) {
 				// Stable ids for e2e + AT wiring on kernel-rendered chrome.
 				handle.dialog.id = 'dfc-form-dialog';
-				var cancel = handle.dialog.querySelector('.dfc-dialog__actions .dfc-btn--secondary');
-				var save = handle.dialog.querySelector('.dfc-dialog__actions .dfc-btn--primary');
+				var foot = handle.dialog.querySelector('.dfc-dialog__form > .dfc-dialog__actions');
+				var cancel = foot && foot.querySelector('.dfc-btn--secondary');
+				var save = foot && foot.querySelector('.dfc-btn--primary');
 				if (cancel) { cancel.id = 'dfc-editor-cancel'; }
 				if (save) { save.id = 'dfc-editor-save'; }
 				wireEditorButtons(handle);

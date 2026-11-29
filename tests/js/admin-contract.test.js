@@ -71,6 +71,17 @@ describe('kernel dialog + toast usage', () => {
 		expect(forms).toContain("'dfc-editor-cancel'");
 		expect(forms).toContain("'dfc-editor-save'");
 	});
+	it('editor id-stamping is footer-scoped (publish id must survive)', () => {
+		// A broad `.dfc-dialog__actions .dfc-btn--secondary` query matched the
+		// body's --top actions row and rewrote #dfc-ed-publish to the cancel id —
+		// wireEditorButtons then never found the publish button (dead on click).
+		expect(forms).toContain(".dfc-dialog__form > .dfc-dialog__actions");
+	});
+	it('enum selects render translated labels with stable values', () => {
+		expect(forms).toContain('fieldTypeLabel(ty)');
+		expect(forms).toContain('priorityLabel(p)');
+		expect(forms).toContain('value="\' + p + \'"');
+	});
 });
 
 describe('access settings: directory pickers (never raw uid typing)', () => {

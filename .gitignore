@@ -3,6 +3,7 @@
 /node_modules/
 
 # Test / build artifacts
+/build/
 .phpunit.result.cache
 /test-results/
 /playwright-report/

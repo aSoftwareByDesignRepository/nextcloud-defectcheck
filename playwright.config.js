@@ -42,6 +42,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium-320',
+      testIgnore: /capture-store-screenshots\.spec\.js/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 320, height: 720 },
@@ -52,6 +53,15 @@ export default defineConfig({
           'Accept-Language': 'en-US,en;q=0.9',
         },
       },
+    },
+    {
+      name: 'chromium-store',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1040 },
+        deviceScaleFactor: 1,
+      },
+      testMatch: /capture-store-screenshots\.spec\.js/,
     },
   ],
 })

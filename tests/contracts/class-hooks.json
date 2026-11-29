@@ -1,3 +1,9 @@
 {
- "dfc-transfer-report": "dialog root marker on styled .dfc-dialog; verdict styled via .dfc-transfer-report__verdict"
+ "dfc-transfer-report": "dialog root marker on styled .dfc-dialog; verdict styled via .dfc-transfer-report__verdict",
+ "dfc-sheet": "standalone print page root — styled inline in templates/sheet.php (blank-rendered QR sheet ships its own isolated <style> block, no app css loaded)",
+ "dfc-sheet__hint": "styled inline in templates/sheet.php <style> block",
+ "dfc-sheet__qr": "styled inline in templates/sheet.php <style> block (+svg child rule)",
+ "dfc-sheet__title": "styled inline in templates/sheet.php <style> block",
+ "dfc-sheet__url": "styled inline in templates/sheet.php <style> block",
+ "dfc-reports-overview": "collapsible section wrapper — surface styled via .dfc-panel (same element), header/actions via .dfc-reports-overview__head in css/geo-map.css; bare class is the id anchor for aria-controls"
 }

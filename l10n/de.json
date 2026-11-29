@@ -144,7 +144,7 @@
 		"Edit": "Bearbeiten",
 		"Edit form": "Formular bearbeiten",
 		"Email": "E-Mail",
-		"Email is best-effort — no reply SLA. Need booked help? Use Support & us.": "E-Mail ohne Antwort-SLA. Nutzen Sie für gebuchte Hilfe „Hilfe & Support“.",
+		"Email is best-effort — no reply SLA. Need booked help? Use Support & us.": "E-Mail ohne Antwort-SLA. Nutzen Sie für gebuchte Hilfe „Hilfe & Unterstützung“.",
 		"Enable": "Aktivieren",
 		"Encryption passphrase": "Verschlüsselungs-Passphrase",
 		"Enter a date.": "Bitte ein Datum eingeben.",
@@ -308,6 +308,7 @@
 		"Options (DE)": "Optionen (DE)",
 		"Options (EN, comma-separated)": "Optionen (EN, kommagetrennt)",
 		"Organisation license": "Organisationslizenz",
+		"Overview": "Übersicht",
 		"Packages and terms:": "Pakete und Konditionen:",
 		"Pair devices from the linked administration area. Each paired device uses one license slot.": "Koppeln Sie Geräte über den verlinkten Verwaltungsbereich. Jedes gekoppelte Gerät belegt einen Lizenzplatz.",
 		"Passphrase generated and copied.": "Passphrase generiert und kopiert.",
@@ -364,6 +365,7 @@
 		"Replace is available to Nextcloud system administrators only.": "Ersetzen ist nur für Nextcloud-Systemadministratoren verfügbar.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Ersetzen braucht Wartungsmodus AN (occ maintenance:mode --on) — zur Bestätigung REPLACE in der Vorschau tippen.",
 		"Replace needs maintenance mode: occ maintenance:mode --on": "Ersetzen braucht den Wartungsmodus: occ maintenance:mode --on",
+		"Report": "Meldung",
 		"Report a defect": "Mangel melden",
 		"Report a problem": "Fehler melden",
 		"Report list": "Meldungsliste",
@@ -435,7 +437,7 @@
 		"Suggest an improvement": "Verbesserung vorschlagen",
 		"Summary": "Zusammenfassung",
 		"Support": "Unterstützung",
-		"Support & us": "Hilfe & Support",
+		"Support & us": "Hilfe & Unterstützung",
 		"Text": "Text",
 		"Thank you — your report was sent.": "Danke — Ihre Meldung wurde gesendet.",
 		"The fields changed while saving — reload the form and try again.": "Die Felder wurden beim Speichern geändert — laden Sie das Formular neu und versuchen Sie es erneut.",
@@ -531,7 +533,10 @@
 		"Your forms": "Ihre Formulare",
 		"Your license expires within 30 days. Contact your vendor to renew.": "Ihre Lizenz läuft innerhalb von 30 Tagen ab. Wenden Sie sich zur Verlängerung an Ihren Anbieter.",
 		"Your license has expired.": "Ihre Lizenz ist abgelaufen.",
-		"Your plan allows %d published form(s). Upgrade to publish more.": "Ihr Plan erlaubt %d veröffentlichte Formulare. Führen Sie ein Upgrade durch, um mehr zu veröffentlichen.",
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Ihr Plan erlaubt %n veröffentlichtes Formular. Führen Sie ein Upgrade durch, um mehr zu veröffentlichen.",
+			"Ihr Plan erlaubt %n veröffentlichte Formulare. Führen Sie ein Upgrade durch, um mehr zu veröffentlichen."
+		],
 		"Your reference code:": "Ihr Referenzcode:",
 		"Your report could not be filed right now. Please try again.": "Ihre Meldung konnte gerade nicht übermittelt werden. Bitte versuchen Sie es erneut.",
 		"Your report was sent.": "Ihre Meldung wurde gesendet.",
@@ -591,6 +596,8 @@
 		"undo via snapshot": "per Snapshot rückgängig machen",
 		"will be skipped": "wird übersprungen",
 		"{n} reports": "{n} Meldungen",
-		"{{APP_ID}}": "{{APP_ID}}"
+		"{{APP_ID}}": "{{APP_ID}}",
+		"Your plan allows %n published form. Upgrade to publish more.": "Ihr Plan erlaubt %n veröffentlichtes Formular. Führen Sie ein Upgrade durch, um mehr zu veröffentlichen.",
+		"Your plan allows %n published forms. Upgrade to publish more.": "Ihr Plan erlaubt %n veröffentlichte Formulare. Führen Sie ein Upgrade durch, um mehr zu veröffentlichen."
 	}
 }

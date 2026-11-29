@@ -4,3 +4,4 @@ avpubliser
 avpublisert
 tokenen
 leverandørsignernøkkelen
+attribuering  # shared — korrekt norsk ord, delt kognat med dansk/svensk

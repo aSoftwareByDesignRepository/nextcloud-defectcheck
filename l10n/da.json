@@ -308,6 +308,7 @@
 		"Options (DE)": "Valgmuligheder (DE)",
 		"Options (EN, comma-separated)": "Valgmuligheder (EN, kommasepareret)",
 		"Organisation license": "Organisationslicens",
+		"Overview": "Oversigt",
 		"Packages and terms:": "Pakker og vilkår:",
 		"Pair devices from the linked administration area. Each paired device uses one license slot.": "Par enheder fra det linkede administrationsområde. Hver parret enhed bruger én licensplads.",
 		"Passphrase generated and copied.": "Adgangssætning genereret og kopieret.",
@@ -364,6 +365,7 @@
 		"Replace is available to Nextcloud system administrators only.": "Erstatning er kun tilgængelig for Nextcloud-systemadministratorer.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Erstatning kræver vedligeholdelsestilstand TIL (occ maintenance:mode --on) — du skriver REPLACE i forhåndsvisningen for at bekræfte.",
 		"Replace needs maintenance mode: occ maintenance:mode --on": "Erstatning kræver vedligeholdelsestilstand: occ maintenance:mode --on",
+		"Report": "Fejlmelding",
 		"Report a defect": "Meld en fejl",
 		"Report a problem": "Rapportér et problem",
 		"Report list": "Rapportliste",
@@ -435,7 +437,7 @@
 		"Suggest an improvement": "Foreslå en forbedring",
 		"Summary": "Resumé",
 		"Support": "Hjælp",
-		"Support & us": "Support og os",
+		"Support & us": "Hjælp og os",
 		"Text": "Tekst",
 		"Thank you — your report was sent.": "Tak – din fejlmelding er sendt.",
 		"The fields changed while saving — reload the form and try again.": "Felterne ændrede sig under gemning — genindlæs formularen og prøv igen.",
@@ -531,7 +533,10 @@
 		"Your forms": "Dine formularer",
 		"Your license expires within 30 days. Contact your vendor to renew.": "Dine licens udløber inden for 30 dage. kontakt din leverandør for at forny.",
 		"Your license has expired.": "Din licens er udløbet.",
-		"Your plan allows %d published form(s). Upgrade to publish more.": "Dit abonnement tillader %d udgivne formularer. Opgrader for at udgive flere.",
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Dit abonnement tillader %n udgivet formular. Opgrader for at udgive flere.",
+			"Dit abonnement tillader %n udgivne formularer. Opgrader for at udgive flere."
+		],
 		"Your reference code:": "Din referencekode:",
 		"Your report could not be filed right now. Please try again.": "Din melding kunne ikke indsendes lige nu. Prøv igen.",
 		"Your report was sent.": "Din fejlmelding blev sendt.",
@@ -591,6 +596,8 @@
 		"undo via snapshot": "fortryd via snapshot",
 		"will be skipped": "springes over",
 		"{n} reports": "{n} meldinger",
-		"{{APP_ID}}": "{{APP_ID}}"
+		"{{APP_ID}}": "{{APP_ID}}",
+		"Your plan allows %n published form. Upgrade to publish more.": "Dit abonnement tillader %n udgivet formular. Opgrader for at udgive flere.",
+		"Your plan allows %n published forms. Upgrade to publish more.": "Dit abonnement tillader %n udgivne formularer. Opgrader for at udgive flere."
 	}
 }

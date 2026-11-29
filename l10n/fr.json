@@ -296,7 +296,7 @@
 		"Number is too small.": "Le nombre est trop petit.",
 		"OK — a longer passphrase is safer.": "OK — une phrase secrète plus longue est plus sûre.",
 		"Official mobile & terminal licenses": "Licences mobiles et terminal officielles",
-		"Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.": "Seules des photos (JPEG, PNG, WebP, HEIC) peuvent être téléversées.",
+		"Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.": "Seules les photos aux formats JPEG, PNG, WebP ou HEIC peuvent être téléversées.",
 		"Only used to send you a link where you can follow the status.": "Utilisée uniquement pour vous envoyer un lien permettant de suivre l’état.",
 		"Open": "Ouvert",
 		"Open GitHub Issues": "Ouvrir GitHub Issues",
@@ -308,6 +308,7 @@
 		"Options (DE)": "Options (DE)",
 		"Options (EN, comma-separated)": "Options (EN, séparées par des virgules)",
 		"Organisation license": "Licence d'organisation",
+		"Overview": "Vue d'ensemble",
 		"Packages and terms:": "Forfaits et conditions :",
 		"Pair devices from the linked administration area. Each paired device uses one license slot.": "Associez les appareils depuis la zone d’administration liée. Chaque appareil associé utilise un emplacement de licence.",
 		"Passphrase generated and copied.": "Phrase secrète générée et copiée.",
@@ -364,6 +365,7 @@
 		"Replace is available to Nextcloud system administrators only.": "Le remplacement est réservé aux administrateurs système Nextcloud.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Le remplacement exige le mode maintenance activé (occ maintenance:mode --on) — vous taperez REPLACE dans l’aperçu pour confirmer.",
 		"Replace needs maintenance mode: occ maintenance:mode --on": "Le remplacement exige le mode maintenance : occ maintenance:mode --on",
+		"Report": "Signalement",
 		"Report a defect": "Signaler une anomalie",
 		"Report a problem": "Signaler un problème",
 		"Report list": "Liste des signalements",
@@ -531,7 +533,10 @@
 		"Your forms": "Vos formulaires",
 		"Your license expires within 30 days. Contact your vendor to renew.": "Votre licence expire dans les 30 jours. Contactez votre fournisseur pour renouveler.",
 		"Your license has expired.": "Votre licence a expiré.",
-		"Your plan allows %d published form(s). Upgrade to publish more.": "Votre offre autorise %d formulaire(s) publié(s). Passez à une offre supérieure pour en publier davantage.",
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Votre offre autorise %n formulaire publié. Passez à une offre supérieure pour en publier davantage.",
+			"Votre offre autorise %n formulaires publiés. Passez à une offre supérieure pour en publier davantage."
+		],
 		"Your reference code:": "Votre code de référence :",
 		"Your report could not be filed right now. Please try again.": "Votre signalement n'a pas pu être envoyé pour le moment. Veuillez réessayer.",
 		"Your report was sent.": "Votre rapport a été envoyé.",
@@ -591,6 +596,8 @@
 		"undo via snapshot": "annuler via un instantané",
 		"will be skipped": "sera ignoré",
 		"{n} reports": "{n} rapports",
-		"{{APP_ID}}": "{{APP_ID}}"
+		"{{APP_ID}}": "{{APP_ID}}",
+		"Your plan allows %n published form. Upgrade to publish more.": "Votre offre autorise %n formulaire publié. Passez à une offre supérieure pour en publier davantage.",
+		"Your plan allows %n published forms. Upgrade to publish more.": "Votre offre autorise %n formulaires publiés. Passez à une offre supérieure pour en publier davantage."
 	}
 }

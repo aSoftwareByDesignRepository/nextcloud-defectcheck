@@ -308,6 +308,7 @@
 		"Options (DE)": "Options (DE)",
 		"Options (EN, comma-separated)": "Options (EN, comma-separated)",
 		"Organisation license": "Organisation license",
+		"Overview": "Overview",
 		"Packages and terms:": "Packages and terms:",
 		"Pair devices from the linked administration area. Each paired device uses one license slot.": "Pair devices from the linked administration area. Each paired device uses one license slot.",
 		"Passphrase generated and copied.": "Passphrase generated and copied.",
@@ -364,6 +365,7 @@
 		"Replace is available to Nextcloud system administrators only.": "Replace is available to Nextcloud system administrators only.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.",
 		"Replace needs maintenance mode: occ maintenance:mode --on": "Replace needs maintenance mode: occ maintenance:mode --on",
+		"Report": "Report",
 		"Report a defect": "Report a defect",
 		"Report a problem": "Report a problem",
 		"Report list": "Report list",
@@ -531,7 +533,10 @@
 		"Your forms": "Your forms",
 		"Your license expires within 30 days. Contact your vendor to renew.": "Your license expires within 30 days. Contact your vendor to renew.",
 		"Your license has expired.": "Your license has expired.",
-		"Your plan allows %d published form(s). Upgrade to publish more.": "Your plan allows %d published form(s). Upgrade to publish more.",
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Your plan allows %n published form. Upgrade to publish more.",
+			"Your plan allows %n published forms. Upgrade to publish more."
+		],
 		"Your reference code:": "Your reference code:",
 		"Your report could not be filed right now. Please try again.": "Your report could not be filed right now. Please try again.",
 		"Your report was sent.": "Your report was sent.",
@@ -591,6 +596,8 @@
 		"undo via snapshot": "undo via snapshot",
 		"will be skipped": "will be skipped",
 		"{n} reports": "{n} reports",
-		"{{APP_ID}}": "{{APP_ID}}"
+		"{{APP_ID}}": "{{APP_ID}}",
+		"Your plan allows %n published form. Upgrade to publish more.": "Your plan allows %n published form. Upgrade to publish more.",
+		"Your plan allows %n published forms. Upgrade to publish more.": "Your plan allows %n published forms. Upgrade to publish more."
 	}
 }

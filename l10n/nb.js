@@ -308,6 +308,7 @@ OC.L10N.register(
 	"Options (DE)" : "Alternativer (DE)",
 	"Options (EN, comma-separated)" : "Alternativer (EN, kommaseparert)",
 	"Organisation license" : "Organisasjonslisens",
+	"Overview" : "Oversikt",
 	"Packages and terms:" : "Pakker og vilkår:",
 	"Pair devices from the linked administration area. Each paired device uses one license slot." : "Par enheter fra det lenkede administrasjonsområdet. Hver paret enhet bruker én lisensplass.",
 	"Passphrase generated and copied." : "Passordfrase generert og kopiert.",
@@ -364,6 +365,7 @@ OC.L10N.register(
 	"Replace is available to Nextcloud system administrators only." : "Erstatning er kun tilgjengelig for Nextcloud-systemadministratorer.",
 	"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm." : "Erstatning krever vedlikeholdsmodus PÅ (occ maintenance:mode --on) — du skriver REPLACE i forhåndsvisningen for å bekrefte.",
 	"Replace needs maintenance mode: occ maintenance:mode --on" : "Erstatning krever vedlikeholdsmodus: occ maintenance:mode --on",
+	"Report" : "Feilmelding",
 	"Report a defect" : "Meld en feil",
 	"Report a problem" : "Rapporter et problem",
 	"Report list" : "Rapportliste",
@@ -531,7 +533,7 @@ OC.L10N.register(
 	"Your forms" : "Dine skjemaer",
 	"Your license expires within 30 days. Contact your vendor to renew." : "Lisensen din utløper innen 30 dager. Kontakt leverandøren for å fornye.",
 	"Your license has expired." : "Lisensen din er utløpt.",
-	"Your plan allows %d published form(s). Upgrade to publish more." : "Abonnementet ditt tillater %d publiserte skjemaer. Oppgrader for å publisere flere.",
+	"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._" : ["Abonnementet ditt tillater %n publisert skjema. Oppgrader for å publisere flere.","Abonnementet ditt tillater %n publiserte skjemaer. Oppgrader for å publisere flere."],
 	"Your reference code:" : "Referansekoden din:",
 	"Your report could not be filed right now. Please try again." : "Meldingen din kunne ikke sendes nå. Prøv igjen.",
 	"Your report was sent." : "Feilmeldingen din ble sendt.",
@@ -561,6 +563,8 @@ OC.L10N.register(
 	"undo via snapshot" : "angre via øyeblikksbilde",
 	"will be skipped" : "hoppes over",
 	"{n} reports" : "{n} rapporter",
-	"{{APP_ID}}" : "{{APP_ID}}"
+	"{{APP_ID}}" : "{{APP_ID}}",
+	"Your plan allows %n published form. Upgrade to publish more." : "Abonnementet ditt tillater %n publisert skjema. Oppgrader for å publisere flere.",
+	"Your plan allows %n published forms. Upgrade to publish more." : "Abonnementet ditt tillater %n publiserte skjemaer. Oppgrader for å publisere flere."
 	}
 );

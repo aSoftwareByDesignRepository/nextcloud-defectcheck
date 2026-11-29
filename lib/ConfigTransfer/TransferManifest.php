@@ -64,7 +64,17 @@ final class TransferManifest extends AbstractTransferManifest
 			'honeypot_field' => ['class' => 'plain', 'security' => true, 'section' => 'spam'],
 			'abuse_log_days' => ['class' => 'plain', 'section' => 'spam'],
 
+			// ── map (Settings → Map) ──
+			'map_tile_url' => ['class' => 'plain', 'section' => 'map'],
+			'map_tile_attribution' => ['class' => 'plain', 'section' => 'map'],
+			'map_center_lat' => ['class' => 'plain', 'section' => 'map'],
+			'map_center_lng' => ['class' => 'plain', 'section' => 'map'],
+			'map_zoom' => ['class' => 'plain', 'section' => 'map'],
+
 			// ── internal bookkeeping — never transferred ──
+			// per-install HMAC fallback salt, minted by IpHasher only when the
+			// system secret is empty — env-bound, emptied on import.
+			'ip_hash_fallback_salt' => 'env',
 			'uninstall_repair_pass' => 'internal',
 			'upgrade_backup_max_snapshots' => 'internal',
 			'upgrade_backup_last_snapshot_id' => 'internal',

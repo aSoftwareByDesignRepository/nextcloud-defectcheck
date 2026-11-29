@@ -1,3 +1,4 @@
 # reviewed — korrekta svenska IT-termer som saknas i ordboken (ej donorord)
 avpublicera
 avpublicerat
+standardvy  # shared — korrekt svenskt sammansatt ord (standard+vy), delt kognat med dansk

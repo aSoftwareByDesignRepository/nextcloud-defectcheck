@@ -308,6 +308,7 @@
 		"Options (DE)": "Seçenekler (DE)",
 		"Options (EN, comma-separated)": "Seçenekler (EN, virgülle ayrılmış)",
 		"Organisation license": "Kurum lisansı",
+		"Overview": "Genel bakış",
 		"Packages and terms:": "Paketler ve koşullar:",
 		"Pair devices from the linked administration area. Each paired device uses one license slot.": "Bağlantılı yönetim alanından cihazları eşleştir. Eşleştirilen her cihaz bir lisans yuvası kullanır.",
 		"Passphrase generated and copied.": "Parola oluşturuldu ve kopyalandı.",
@@ -364,6 +365,7 @@
 		"Replace is available to Nextcloud system administrators only.": "Değiştirme yalnızca Nextcloud sistem yöneticilerine açıktır.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Değiştirme için bakım modu AÇIK olmalı (occ maintenance:mode --on) — onaylamak için önizlemede REPLACE yazacaksınız.",
 		"Replace needs maintenance mode: occ maintenance:mode --on": "Değiştirme bakım modu gerektirir: occ maintenance:mode --on",
+		"Report": "Rapor",
 		"Report a defect": "Arıza bildir",
 		"Report a problem": "Sorun bildir",
 		"Report list": "Rapor listesi",
@@ -465,7 +467,7 @@
 		"This token is shown only once. Paste it into the companion app on the device.": "Bu token yalnızca bir kez gösterilir. Cihazdaki eşlik uygulamasına yapıştır.",
 		"This will update %1$s and %2$s — nothing is deleted.": "Bu işlem %1$s ve %2$s güncelleyecek — hiçbir şey silinmeyecek.",
 		"Ticket": "Talep",
-		"Ticket linked": "Ticket bağlı",
+		"Ticket linked": "Talep bağlı",
 		"Ticket number:": "Talep numarası:",
 		"TicketCheck is not enabled. DefectCheck requires it — install or enable TicketCheck, then reload.": "TicketCheck etkin değil. DefectCheck bunu gerektirir — TicketCheck’i kurun veya etkinleştirin, sonra yeniden yükleyin.",
 		"Tile attribution": "Döşeme atfı",
@@ -531,7 +533,9 @@
 		"Your forms": "Formlarınız",
 		"Your license expires within 30 days. Contact your vendor to renew.": "Lisansınız 30 gün içinde sona eriyor. Yenilemek için tedarikçinize başvurun.",
 		"Your license has expired.": "Lisansınızın süresi doldu.",
-		"Your plan allows %d published form(s). Upgrade to publish more.": "Planınız %d yayınlanmış forma izin veriyor. Daha fazlası için yükseltin.",
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Planınız %n yayınlanmış forma izin veriyor. Daha fazlası için yükseltin."
+		],
 		"Your reference code:": "Referans kodunuz:",
 		"Your report could not be filed right now. Please try again.": "Raporunuz şu anda gönderilemedi. Lütfen tekrar deneyin.",
 		"Your report was sent.": "Raporunuz gönderildi.",
@@ -581,6 +585,8 @@
 		"undo via snapshot": "anlık görüntüyle geri al",
 		"will be skipped": "atlanacak",
 		"{n} reports": "{n} rapor",
-		"{{APP_ID}}": "{{APP_ID}}"
+		"{{APP_ID}}": "{{APP_ID}}",
+		"Your plan allows %n published form. Upgrade to publish more.": "Planınız %n yayınlanmış forma izin veriyor. Daha fazlası için yükseltin.",
+		"Your plan allows %n published forms. Upgrade to publish more.": "Planınız %n yayınlanmış forma izin veriyor. Daha fazlası için yükseltin."
 	}
 }

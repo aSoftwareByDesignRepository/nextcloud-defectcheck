@@ -67,6 +67,9 @@
 	--dfc-touch: 44px;
 	--dfc-touch-lg: 48px;
 
+	/* Default pin hue — DFCGeoMap.pinHue overrides per category inline */
+	--dfc-pin-hue: 210;
+
 	/*
 	 * QR / barcode canvas must stay light for scannability in every theme.
 	 * This is the only intentional non-theme surface in DefectCheck feature CSS.

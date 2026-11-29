@@ -308,6 +308,7 @@
 		"Options (DE)": "Opties (DE)",
 		"Options (EN, comma-separated)": "Opties (EN, komma-gescheiden)",
 		"Organisation license": "Organisatielicentie",
+		"Overview": "Overzicht",
 		"Packages and terms:": "Pakketten en voorwaarden:",
 		"Pair devices from the linked administration area. Each paired device uses one license slot.": "Koppel apparaten vanuit het gekoppelde beheergebied. Elk gekoppeld apparaat gebruikt één licentieplaats.",
 		"Passphrase generated and copied.": "Wachtwoordzin gegenereerd en gekopieerd.",
@@ -364,6 +365,7 @@
 		"Replace is available to Nextcloud system administrators only.": "Vervangen is alleen beschikbaar voor Nextcloud-systeembeheerders.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Vervangen vereist onderhoudsmodus AAN (occ maintenance:mode --on) — u typt REPLACE in het voorbeeld om te bevestigen.",
 		"Replace needs maintenance mode: occ maintenance:mode --on": "Vervangen vereist de onderhoudsmodus: occ maintenance:mode --on",
+		"Report": "Melding",
 		"Report a defect": "Defect melden",
 		"Report a problem": "Probleem melden",
 		"Report list": "Meldingslijst",
@@ -531,7 +533,10 @@
 		"Your forms": "Je formulieren",
 		"Your license expires within 30 days. Contact your vendor to renew.": "Uw licentie verloopt binnen 30 dagen. Neem contact op met uw leverancier om te verlengen.",
 		"Your license has expired.": "Uw licentie is verlopen.",
-		"Your plan allows %d published form(s). Upgrade to publish more.": "Uw abonnement staat %d gepubliceerde formulieren toe. Upgrade om meer te publiceren.",
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Uw abonnement staat %n gepubliceerd formulier toe. Upgrade om meer te publiceren.",
+			"Uw abonnement staat %n gepubliceerde formulieren toe. Upgrade om meer te publiceren."
+		],
 		"Your reference code:": "Je referentiecode:",
 		"Your report could not be filed right now. Please try again.": "Uw melding kon nu niet worden verzonden. Probeer het opnieuw.",
 		"Your report was sent.": "Uw melding is verzonden.",
@@ -591,6 +596,8 @@
 		"undo via snapshot": "ongedaan maken via momentopname",
 		"will be skipped": "wordt overgeslagen",
 		"{n} reports": "{n} meldingen",
-		"{{APP_ID}}": "{{APP_ID}}"
+		"{{APP_ID}}": "{{APP_ID}}",
+		"Your plan allows %n published form. Upgrade to publish more.": "Uw abonnement staat %n gepubliceerd formulier toe. Upgrade om meer te publiceren.",
+		"Your plan allows %n published forms. Upgrade to publish more.": "Uw abonnement staat %n gepubliceerde formulieren toe. Upgrade om meer te publiceren."
 	}
 }

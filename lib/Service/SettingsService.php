@@ -127,7 +127,7 @@ class SettingsService
 	public function getMapTileAttribution(): string
 	{
 		$v = trim((string)$this->config->getAppValue(self::APP_ID, self::KEY_MAP_TILE_ATTR, self::DEFAULT_MAP_TILE_ATTR));
-		return $v !== '' ? $v : self::DEFAULT_MAP_TILE_ATTR;
+		return $this->sanitizeAttribution($v !== '' ? $v : self::DEFAULT_MAP_TILE_ATTR);
 	}
 
 	public function getMapCenterLat(): float
@@ -201,6 +201,7 @@ class SettingsService
 		$l10n = $this->l10nFactory->get(self::APP_ID);
 		if (array_key_exists('mapTileAttribution', $in)) {
 			$v = is_string($in['mapTileAttribution']) ? trim($in['mapTileAttribution']) : '';
+			$v = $this->sanitizeAttribution($v);
 			if ($v === '' || mb_strlen($v) > 500) {
 				throw new ValidationException(['mapTileAttribution' => $l10n->t('Attribution is required (max 500 characters).')]);
 			}
@@ -265,5 +266,61 @@ class SettingsService
 		}
 		$i = (int)$v;
 		return $i > 0 ? $i : $default;
+	}
+
+	/**
+	 * The tile attribution is the sole HTML channel on the public report
+	 * form — Leaflet renders it via innerHTML for anonymous visitors, so
+	 * any stored markup would be a stored-injection surface. The value is
+	 * rebuilt from parsed nodes: http(s) anchors and inline emphasis pass,
+	 * every other tag loses its markup (text is kept). Anchors are
+	 * re-emitted from scratch so no attribute survives besides a
+	 * scheme-checked href.
+	 */
+	private function sanitizeAttribution(string $html): string
+	{
+		$prev = libxml_use_internal_errors(true);
+		$doc = new \DOMDocument('1.0', 'UTF-8');
+		$doc->loadHTML('<?xml encoding="UTF-8"?>' . $html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+		libxml_clear_errors();
+		libxml_use_internal_errors($prev);
+		$out = '';
+		foreach ($doc->childNodes as $node) {
+			$out .= $this->attributionNode($node);
+		}
+		return trim($out);
+	}
+
+	private function attributionNode(\DOMNode $node): string
+	{
+		if ($node instanceof \DOMText) {
+			return htmlspecialchars($node->data, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+		}
+		if (!$node instanceof \DOMElement) {
+			return '';
+		}
+		$inner = '';
+		foreach ($node->childNodes as $child) {
+			$inner .= $this->attributionNode($child);
+		}
+		$tag = strtolower($node->tagName);
+		if ($tag === 'a') {
+			$href = $node->getAttribute('href');
+			if (is_string($href) && preg_match('/^https?:\/\/\S+$/i', $href) === 1) {
+				return '<a href="' . htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+					. '" target="_blank" rel="noopener noreferrer">' . $inner . '</a>';
+			}
+			return $inner === '' ? '' : ' ' . $inner . ' ';
+		}
+		if ($tag === 'br') {
+			return '<br>';
+		}
+		if (in_array($tag, ['b', 'i', 'em', 'strong', 'small'], true)) {
+			return '<' . $tag . '>' . $inner . '</' . $tag . '>';
+		}
+		// Dropped element: pad so surviving text never visually merges with
+		// neighbouring fragments (the parser discards inter-element
+		// whitespace-only text nodes).
+		return $inner === '' ? '' : ' ' . $inner . ' ';
 	}
 }

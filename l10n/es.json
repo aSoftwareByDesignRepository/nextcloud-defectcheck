@@ -308,6 +308,7 @@
 		"Options (DE)": "Opciones (DE)",
 		"Options (EN, comma-separated)": "Opciones (EN, separadas por comas)",
 		"Organisation license": "Licencia de organización",
+		"Overview": "Vista general",
 		"Packages and terms:": "Paquetes y condiciones:",
 		"Pair devices from the linked administration area. Each paired device uses one license slot.": "Empareje dispositivos desde el área de administración vinculada. Cada dispositivo emparejado usa un espacio de licencia.",
 		"Passphrase generated and copied.": "Frase de contraseña generada y copiada.",
@@ -364,6 +365,7 @@
 		"Replace is available to Nextcloud system administrators only.": "Reemplazar solo está disponible para administradores de sistema de Nextcloud.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Reemplazar requiere el modo de mantenimiento activado (occ maintenance:mode --on) — escriba REPLACE en la vista previa para confirmar.",
 		"Replace needs maintenance mode: occ maintenance:mode --on": "Reemplazar requiere el modo de mantenimiento: occ maintenance:mode --on",
+		"Report": "Incidencia",
 		"Report a defect": "Notificar una incidencia",
 		"Report a problem": "Notificar un problema",
 		"Report list": "Lista de informes",
@@ -531,7 +533,10 @@
 		"Your forms": "Sus formularios",
 		"Your license expires within 30 days. Contact your vendor to renew.": "Su licencia caduca en 30 días. Contacte con su proveedor para renovarla.",
 		"Your license has expired.": "Su licencia ha caducado.",
-		"Your plan allows %d published form(s). Upgrade to publish more.": "Su plan permite %d formulario(s) publicado(s). Actualice para publicar más.",
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Su plan permite %n formulario publicado. Actualice para publicar más.",
+			"Su plan permite %n formularios publicados. Actualice para publicar más."
+		],
 		"Your reference code:": "Su código de referencia:",
 		"Your report could not be filed right now. Please try again.": "No se pudo enviar su informe ahora. Inténtelo de nuevo.",
 		"Your report was sent.": "Su incidencia fue enviada.",
@@ -591,6 +596,8 @@
 		"undo via snapshot": "deshacer mediante instantánea",
 		"will be skipped": "se omitirá",
 		"{n} reports": "{n} informes",
-		"{{APP_ID}}": "{{APP_ID}}"
+		"{{APP_ID}}": "{{APP_ID}}",
+		"Your plan allows %n published form. Upgrade to publish more.": "Su plan permite %n formulario publicado. Actualice para publicar más.",
+		"Your plan allows %n published forms. Upgrade to publish more.": "Su plan permite %n formularios publicados. Actualice para publicar más."
 	}
 }

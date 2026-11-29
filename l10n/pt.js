@@ -308,6 +308,7 @@ OC.L10N.register(
 	"Options (DE)" : "Opções (DE)",
 	"Options (EN, comma-separated)" : "Opções (EN, separadas por vírgulas)",
 	"Organisation license" : "Licença da organização",
+	"Overview" : "Visão geral",
 	"Packages and terms:" : "Pacotes e condições:",
 	"Pair devices from the linked administration area. Each paired device uses one license slot." : "Emparelhe dispositivos a partir da área de administração ligada. Cada dispositivo emparelhado usa um lugar de licença.",
 	"Passphrase generated and copied." : "Frase-passe gerada e copiada.",
@@ -364,6 +365,7 @@ OC.L10N.register(
 	"Replace is available to Nextcloud system administrators only." : "A substituição está disponível apenas para administradores de sistema do Nextcloud.",
 	"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm." : "A substituição exige o modo de manutenção ligado (occ maintenance:mode --on) — escreverá REPLACE na pré-visualização para confirmar.",
 	"Replace needs maintenance mode: occ maintenance:mode --on" : "A substituição exige o modo de manutenção: occ maintenance:mode --on",
+	"Report" : "Ocorrência",
 	"Report a defect" : "Reportar uma anomalia",
 	"Report a problem" : "Reportar um problema",
 	"Report list" : "Lista de relatórios",
@@ -531,7 +533,7 @@ OC.L10N.register(
 	"Your forms" : "Os seus formulários",
 	"Your license expires within 30 days. Contact your vendor to renew." : "A sua licença expira em 30 dias. Entre em contacto com seu fornecedor para renovar.",
 	"Your license has expired." : "A sua licença expirou.",
-	"Your plan allows %d published form(s). Upgrade to publish more." : "O seu plano permite %d formulário(s) publicado(s). Atualize para publicar mais.",
+	"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._" : ["O seu plano permite %n formulário publicado. Atualize para publicar mais.","O seu plano permite %n formulários publicados. Atualize para publicar mais."],
 	"Your reference code:" : "O seu código de referência:",
 	"Your report could not be filed right now. Please try again." : "O seu relatório não pôde ser enviado agora. Tente novamente.",
 	"Your report was sent." : "A sua ocorrência foi enviada.",
@@ -561,6 +563,8 @@ OC.L10N.register(
 	"undo via snapshot" : "anular via instantâneo",
 	"will be skipped" : "será ignorado",
 	"{n} reports" : "{n} relatórios",
-	"{{APP_ID}}" : "{{APP_ID}}"
+	"{{APP_ID}}" : "{{APP_ID}}",
+	"Your plan allows %n published form. Upgrade to publish more." : "O seu plano permite %n formulário publicado. Atualize para publicar mais.",
+	"Your plan allows %n published forms. Upgrade to publish more." : "O seu plano permite %n formulários publicados. Atualize para publicar mais."
 	}
 );

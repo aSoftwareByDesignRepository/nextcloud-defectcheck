@@ -124,7 +124,7 @@ class FormService
 			throw new ValidationException(['fields' => $l10n->t('Add at least one field before publishing.')]);
 		}
 		if (!$form->getIsPublished() && $this->forms->countPublished() >= $this->license->maxForms()) {
-			throw new DomainException('LICENSE_LIMIT', $l10n->t('Your plan allows %d published form(s). Upgrade to publish more.', [$this->license->maxForms()]), 402);
+			throw new DomainException('LICENSE_LIMIT', $l10n->n('Your plan allows %n published form. Upgrade to publish more.', 'Your plan allows %n published forms. Upgrade to publish more.', $this->license->maxForms()), 402);
 		}
 		$form->setIsPublished(true);
 		$form->setSchemaVersion($form->getSchemaVersion() + 1);

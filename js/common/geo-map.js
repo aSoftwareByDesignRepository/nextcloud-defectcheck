@@ -43,6 +43,21 @@
 		return typeof window.L !== 'undefined' && window.L && window.L.map;
 	}
 
+	/**
+	 * Parse a coordinate from a DOM input value or descriptor config.
+	 * Empty/whitespace strings and null/undefined mean "unset" — never 0:
+	 * Number('') === 0 would fabricate a Null-Island draft and satisfy a
+	 * required location field without any user action (phantom pin).
+	 * @param {*} value
+	 * @returns {number|null} finite number, or null when unset/invalid
+	 */
+	function parseCoordinate(value) {
+		if (value === null || value === undefined) return null;
+		if (typeof value === 'string' && value.trim() === '') return null;
+		const n = Number(value);
+		return Number.isFinite(n) ? n : null;
+	}
+
 	function markerIconBase() {
 		return (window.OC && typeof window.OC.filePath === 'function')
 			? window.OC.filePath('defectcheck', 'img', 'leaflet')
@@ -98,9 +113,9 @@
 			return {
 				destroy() { host.textContent = ''; },
 				getDraft() {
-					const lat = Number(latInput.value);
-					const lng = Number(lngInput.value);
-					if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+					const lat = parseCoordinate(latInput.value);
+					const lng = parseCoordinate(lngInput.value);
+					if (lat === null || lng === null) return null;
 					return { lat, lng };
 				},
 				setDraft(lat, lng) {
@@ -118,12 +133,12 @@
 		host.tabIndex = 0;
 
 		const existing = Array.isArray(o.pins) ? o.pins.filter((p) =>
-			p && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng))) : [];
+			p && parseCoordinate(p.lat) !== null && parseCoordinate(p.lng) !== null) : [];
 
-		let startLat = Number(latInput.value);
-		let startLng = Number(lngInput.value);
+		let startLat = parseCoordinate(latInput.value);
+		let startLng = parseCoordinate(lngInput.value);
 		let startZoom = DRAFT_ZOOM;
-		if (!Number.isFinite(startLat) || !Number.isFinite(startLng)) {
+		if (startLat === null || startLng === null) {
 			if (existing.length === 1) {
 				startLat = Number(existing[0].lat);
 				startLng = Number(existing[0].lng);
@@ -138,12 +153,15 @@
 			}
 		}
 
-		if (Number.isFinite(Number(o.centerLat)) && Number.isFinite(Number(o.centerLng))) {
-			startLat = Number(o.centerLat);
-			startLng = Number(o.centerLng);
+		const cfgLat = parseCoordinate(o.centerLat);
+		const cfgLng = parseCoordinate(o.centerLng);
+		if (cfgLat !== null && cfgLng !== null) {
+			startLat = cfgLat;
+			startLng = cfgLng;
 		}
-		if (Number.isFinite(Number(o.zoom))) {
-			startZoom = Math.min(19, Math.max(1, Number(o.zoom)));
+		const cfgZoom = parseCoordinate(o.zoom);
+		if (cfgZoom !== null) {
+			startZoom = Math.min(19, Math.max(1, cfgZoom));
 		}
 
 		const map = window.L.map(host, {
@@ -225,17 +243,19 @@
 
 		function readInputsToDraft() {
 			if (syncing) return;
-			const lat = Number(latInput.value);
-			const lng = Number(lngInput.value);
-			if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+			const lat = parseCoordinate(latInput.value);
+			const lng = parseCoordinate(lngInput.value);
+			if (lat === null || lng === null) return;
 			placeDraft(lat, lng, true);
 		}
 
 		latInput.addEventListener('change', readInputsToDraft);
 		lngInput.addEventListener('change', readInputsToDraft);
 
-		if (Number.isFinite(Number(latInput.value)) && Number.isFinite(Number(lngInput.value))) {
-			placeDraft(Number(latInput.value), Number(lngInput.value), false);
+		const seedLat = parseCoordinate(latInput.value);
+		const seedLng = parseCoordinate(lngInput.value);
+		if (seedLat !== null && seedLng !== null) {
+			placeDraft(seedLat, seedLng, false);
 		}
 
 		// Leaflet needs a size after dialog layout settles.
@@ -258,13 +278,16 @@
 					const ll = draftMarker.getLatLng();
 					return { lat: ll.lat, lng: ll.lng };
 				}
-				const lat = Number(latInput.value);
-				const lng = Number(lngInput.value);
-				if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+				const lat = parseCoordinate(latInput.value);
+				const lng = parseCoordinate(lngInput.value);
+				if (lat === null || lng === null) return null;
 				return { lat, lng };
 			},
 			setDraft(lat, lng) {
-				placeDraft(Number(lat), Number(lng), true);
+				const plat = parseCoordinate(lat);
+				const plng = parseCoordinate(lng);
+				if (plat === null || plng === null) return;
+				placeDraft(plat, plng, true);
 			},
 			invalidate,
 		};
@@ -333,9 +356,12 @@
 		const reducedMotion = typeof window.matchMedia === 'function'
 			&& window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-		let startLat = Number.isFinite(Number(o.centerLat)) ? Number(o.centerLat) : DEFAULT_CENTER[0];
-		let startLng = Number.isFinite(Number(o.centerLng)) ? Number(o.centerLng) : DEFAULT_CENTER[1];
-		let startZoom = Number.isFinite(Number(o.zoom)) ? Math.min(19, Math.max(1, Number(o.zoom))) : DEFAULT_ZOOM;
+		const ovLat = parseCoordinate(o.centerLat);
+		const ovLng = parseCoordinate(o.centerLng);
+		const ovZoom = parseCoordinate(o.zoom);
+		let startLat = ovLat !== null ? ovLat : DEFAULT_CENTER[0];
+		let startLng = ovLng !== null ? ovLng : DEFAULT_CENTER[1];
+		let startZoom = ovZoom !== null ? Math.min(19, Math.max(1, ovZoom)) : DEFAULT_ZOOM;
 
 		const map = window.L.map(host, {
 			zoomControl: true,
@@ -360,7 +386,7 @@
 			layer.clearLayers();
 			Object.keys(markers).forEach(function (k) { delete markers[k]; });
 			const valid = (Array.isArray(pins) ? pins : []).filter(function (p) {
-				return p && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng));
+				return p && parseCoordinate(p.lat) !== null && parseCoordinate(p.lng) !== null;
 			});
 			valid.forEach(function (p) {
 				const m = window.L.marker([Number(p.lat), Number(p.lng)], {
@@ -425,9 +451,9 @@
 	function mountPinViewer(opts) {
 		const o = opts || {};
 		const host = o.host;
-		const lat = Number(o.lat);
-		const lng = Number(o.lng);
-		if (!host || !leafletReady() || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+		const lat = parseCoordinate(o.lat);
+		const lng = parseCoordinate(o.lng);
+		if (!host || !leafletReady() || lat === null || lng === null) {
 			return { destroy() { if (host) host.textContent = ''; } };
 		}
 		ensureDefaultIcon();
@@ -446,7 +472,7 @@
 			keyboard: false,
 			tap: false,
 			touchZoom: false,
-		}).setView([lat, lng], Number.isFinite(Number(o.zoom)) ? Math.min(19, Math.max(1, Number(o.zoom))) : 16);
+		}).setView([lat, lng], parseCoordinate(o.zoom) !== null ? Math.min(19, Math.max(1, parseCoordinate(o.zoom))) : 16);
 		const tileUrl = typeof o.tileUrl === 'string' && /^https:\/\//.test(o.tileUrl)
 			? o.tileUrl
 			: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';

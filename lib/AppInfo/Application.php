@@ -40,6 +40,20 @@ use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use OCP\IServerContainer;
 use Psr\Log\LoggerInterface;
 
+// Bundled splitbrain/phpQRCode lives under lib/Vendor — Nextcloud only
+// autoloads OCA\* classes, so map the vendored prefix here (appended —
+// never shadows OCP/OC; same pattern as tourcheck).
+spl_autoload_register(static function (string $class): void {
+	$prefix = 'splitbrain\\phpQRCode\\';
+	if (str_starts_with($class, $prefix)) {
+		$file = __DIR__ . '/../Vendor/splitbrain/phpQRCode/'
+			. str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+		if (is_file($file)) {
+			require_once $file;
+		}
+	}
+}, true, false);
+
 class Application extends App implements IBootstrap
 {
 	public const APP_ID = 'defectcheck';

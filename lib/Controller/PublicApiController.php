@@ -17,6 +17,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\L10N\IFactory;
 
 /**
  * Public REST v1 — the anonymous reporter surface. Defense order per
@@ -34,6 +35,7 @@ class PublicApiController extends Controller
 		private readonly RateLimitService $rate,
 		private readonly AbuseService $abuse,
 		private readonly SettingsService $settings,
+		private readonly IFactory $l10nFactory,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -82,13 +84,19 @@ class PublicApiController extends Controller
 		}
 
 		$result = $this->submissions->submit($form, $body, $this->ip(), $this->locale());
-		return new JSONResponse([
+		$out = [
 			'success' => true,
 			'referenceCode' => $result['referenceCode'],
 			'ticketNumber' => $result['ticketNumber'],
 			'duplicate' => $result['duplicate'],
 			'contactAllowed' => $form->getContactAllowed(),
-		]);
+		];
+		// Bearer token for the anonymous tracking opt-in — present only on
+		// responses that minted or rotated it; never on the admin surface.
+		if (isset($result['trackingToken'])) {
+			$out['trackingToken'] = $result['trackingToken'];
+		}
+		return new JSONResponse($out);
 	}
 
 	/**
@@ -102,12 +110,13 @@ class PublicApiController extends Controller
 		$this->rate->assertUnderLimit(RateLimitService::BUCKET_UPLOAD, $this->ip(), $this->settings->getUploadPerIpHour());
 		$form = $this->forms->getPublic($slug);
 
+		$l10n = $this->l10nFactory->get('defectcheck', $this->locale());
 		$upload = $this->request->getUploadedFile('file');
 		if (!is_array($upload) || !isset($upload['tmp_name']) || !is_string($upload['tmp_name']) || $upload['tmp_name'] === '') {
-			throw new ValidationException(['file' => 'Choose a file to upload.']);
+			throw new ValidationException(['file' => $l10n->t('Choose a file to upload.')]);
 		}
 		if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-			throw new ValidationException(['file' => 'The upload failed. Please try again.']);
+			throw new ValidationException(['file' => $l10n->t('The upload failed. Please try again.')]);
 		}
 		$fieldKey = $this->request->getParam('fieldKey');
 		$result = $this->tempFiles->stage(
@@ -117,6 +126,7 @@ class PublicApiController extends Controller
 			(string)($upload['type'] ?? ''),
 			is_string($fieldKey) ? $fieldKey : null,
 			$this->ip(),
+			$l10n,
 		);
 		return new JSONResponse([
 			'success' => true,
@@ -145,6 +155,8 @@ class PublicApiController extends Controller
 			$form,
 			(string)($body['referenceCode'] ?? ''),
 			(string)($body['email'] ?? ''),
+			is_string($body['trackingToken'] ?? null) ? (string)$body['trackingToken'] : null,
+			$this->locale(),
 		);
 		return new JSONResponse([
 			'success' => true,

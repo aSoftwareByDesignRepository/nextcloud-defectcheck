@@ -9,6 +9,8 @@ use OCA\DefectCheck\Db\FormField;
 use OCA\DefectCheck\Db\FormFieldMapper;
 use OCA\DefectCheck\Db\FormMapper;
 use OCA\DefectCheck\Db\ReportMapper;
+use OCA\DefectCheck\Exception\DomainException;
+use OCA\DefectCheck\Exception\NotFoundException;
 use OCA\DefectCheck\Exception\SchemaChangedException;
 use OCA\DefectCheck\Exception\TicketcheckMissingException;
 use OCA\DefectCheck\Exception\ValidationException;
@@ -58,7 +60,7 @@ final class SubmissionPipelineTest extends TestCase
 		$form->setUpdatedAt(time());
 		$this->form = $this->forms->insert($form);
 
-		foreach ([['what', 'select', true, ['en' => ['A', 'B'], 'de' => ['AA', 'BB']]], ['details', 'textarea', true, []]] as $i => [$k, $t, $req, $opts]) {
+		foreach ([['what', 'select', true, ['en' => ['A', 'B'], 'de' => ['AA', 'BB']]], ['details', 'textarea', true, []], ['items', 'multiselect', false, ['en' => ['X', 'Y']]]] as $i => [$k, $t, $req, $opts]) {
 			$f = new FormField();
 			$f->setFormId((int)$this->form->getId());
 			$f->setFieldKey($k);
@@ -110,6 +112,73 @@ final class SubmissionPipelineTest extends TestCase
 		self::assertNotNull($rows[0]->getSubmitIpHash());
 	}
 
+	public function testAnonymousLinkTrackingRequiresBearerToken(): void
+	{
+		// MQC-1: referenceCode is a display identifier, not a credential —
+		// every app admin can read it in the reports list. Without the
+		// submit-time bearer token, ANY email bound to the ticket and the
+		// facade issued a portal identity to whoever held the ref.
+		$p = $this->payload('e2e-link-key-00000007');
+		unset($p['contact']); // anonymous report → no stored email hash
+		$out = $this->submissions->submit($this->form, $p, '10.0.0.9', 'en');
+		self::assertNotEmpty($out['trackingToken']);
+		self::assertMatchesRegularExpression('/^[A-Za-z0-9_-]{43}$/', $out['trackingToken']);
+
+		$ref = $out['referenceCode'];
+		foreach ([null, 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'] as $bad) {
+			try {
+				$this->submissions->linkTracking($this->form, $ref, 'attacker@example.org', $bad, 'en');
+				self::fail('token ' . var_export($bad, true) . ' must not bind');
+			} catch (NotFoundException) {
+				// uniform 404 — same shape as an unknown reference, no oracle
+			}
+		}
+
+		$res = $this->submissions->linkTracking($this->form, $ref, 'reporter@example.org', $out['trackingToken'], 'en');
+		self::assertTrue($res['linked']);
+
+		// Once bound, the stored email governs — a wrong email is refused,
+		// the right one idempotently re-links (no token needed anymore).
+		try {
+			$this->submissions->linkTracking($this->form, $ref, 'other@example.org', null, 'en');
+			self::fail('wrong email must be refused after bind');
+		} catch (DomainException $e) {
+			self::assertSame('EMAIL_MISMATCH', $e->getErrorCode());
+			self::assertSame(403, $e->getHttpStatus());
+		}
+		$again = $this->submissions->linkTracking($this->form, $ref, 'reporter@example.org', null, 'en');
+		self::assertTrue($again['linked']);
+	}
+
+	public function testStoredEmailLinkTrackingStillWorksWithoutToken(): void
+	{
+		// Non-anonymous reports keep the email-match flow: the submit-time
+		// contact email is itself the proof, no bearer token required.
+		$out = $this->submissions->submit($this->form, $this->payload('e2e-link-key-00000008'), '10.0.0.9', 'en');
+		$res = $this->submissions->linkTracking($this->form, $out['referenceCode'], 'e2e@example.org', null, 'en');
+		self::assertTrue($res['linked']);
+	}
+
+	public function testMultiselectAnswerIsNotMistakenForPhotoTempIds(): void
+	{
+		// Regression (2026-11-29): the staged-attachment collector treated
+		// ANY array-of-strings answer as photo tempIds — a multiselect value
+		// was resolved against dfc_temp_files and submit 400'd with
+		// "attachment no longer available". Only photo-typed fields may feed
+		// the consume list.
+		$key = 'e2e-pipe-key-multi001';
+		$out = $this->submissions->submit($this->form, $this->payload($key, [
+			'what' => 'A',
+			'details' => 'hole',
+			'items' => ['X', 'Y'],
+		]), '10.0.0.9', 'en');
+		self::assertNotEmpty($out['referenceCode']);
+
+		$report = $this->reports->findByIdempotencyKey((int)$this->form->getId(), $key);
+		self::assertNotNull($report);
+		self::assertSame(['X', 'Y'], json_decode($report->getAnswersJson(), true)['items']);
+	}
+
 	public function testIdempotentReplayConvergesWithoutSecondTicket(): void
 	{
 		$key = 'e2e-idem-key-00000002';
@@ -156,6 +225,7 @@ final class SubmissionPipelineTest extends TestCase
 			\OCP\Server::get(TempAttachmentService::class),
 			$tc,
 			\OCP\Server::get(IpHasher::class),
+			\OCP\Server::get(\OCP\L10N\IFactory::class),
 		);
 
 		// First attempt dies at the external leg — the report row persists
@@ -181,6 +251,82 @@ final class SubmissionPipelineTest extends TestCase
 		self::assertSame(4242, $row->getTicketId());
 		self::assertSame('DFC-TEST-0001', $row->getTicketNumber());
 		self::assertCount(1, $this->reports->findByFormId((int)$this->form->getId()));
+	}
+
+	public function testResumeLegConsumesFreshlySuppliedAttachments(): void
+	{
+		// MQC-2: a submit that persisted the row but died at the facade leg
+		// must still honour attachments supplied on the retry. The previous
+		// resume leg only re-resolved files already consumed by the report —
+		// a reporter re-uploading after the failed attempt had their files
+		// silently dropped from the minted ticket.
+		$this->form->setAttachmentsAllowed(true);
+		$this->form = $this->forms->update($this->form);
+
+		// Facade down for the first attempt — row persists, ticketId null.
+		$tc = new class extends TicketcheckClient {
+			public int $calls = 0;
+			public bool $up = false;
+			public array $lastStaged = [];
+
+			public function __construct()
+			{
+			}
+
+			public function isAvailable(): bool
+			{
+				return $this->up;
+			}
+
+			public function createTicket(array $request): object
+			{
+				$this->calls++;
+				if (!$this->up) {
+					throw new TicketcheckMissingException();
+				}
+				$this->lastStaged = $request['stagedFiles'] ?? [];
+				return FacadeResult::success(['ticketId' => 4243, 'ticketNumber' => 'DFC-TEST-0002']);
+			}
+		};
+		$svc = new SubmissionService(
+			$this->fields,
+			$this->reports,
+			\OCP\Server::get(AnswerValidator::class),
+			\OCP\Server::get(CanonicalDescriptionBuilder::class),
+			\OCP\Server::get(ReferenceCodeGenerator::class),
+			\OCP\Server::get(TempAttachmentService::class),
+			$tc,
+			\OCP\Server::get(IpHasher::class),
+			\OCP\Server::get(\OCP\L10N\IFactory::class),
+		);
+
+		$key = 'e2e-attach-key-0000006';
+		try {
+			$svc->submit($this->form, $this->payload($key), '10.0.0.9', 'en');
+			self::fail('facade-down attempt must surface the honest 503');
+		} catch (TicketcheckMissingException $e) {
+		}
+
+		// Between attempts the reporter stages a photo and resubmits with it.
+		$png = tempnam(sys_get_temp_dir(), 'mqc-att-');
+		file_put_contents($png, hex2bin('89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de0000000c49444154789c626001000000ffff03000006000557bfabd40000000049454e44ae426082'));
+		$tempFiles = \OCP\Server::get(TempAttachmentService::class);
+		$staged = $tempFiles->stage($this->form, $png, 'photo.png', 'image/png', null, '10.0.0.9');
+
+		$tc->up = true;
+		$payload = $this->payload($key);
+		$payload['attachments'] = [['tempId' => $staged['tempId'], 'token' => $staged['uploadToken']]];
+		$out = $svc->submit($this->form, $payload, '10.0.0.9', 'en');
+
+		self::assertSame('DFC-TEST-0002', $out['ticketNumber']);
+		self::assertCount(
+			1,
+			$tc->lastStaged,
+			'retry must carry the freshly supplied attachment into the facade request'
+		);
+		$row = $this->reports->findByIdempotencyKey((int)$this->form->getId(), $key);
+		self::assertNotNull($row);
+		self::assertSame(1, $row->getAttachmentCount());
 	}
 
 	public function testSchemaVersionMismatchRejected(): void

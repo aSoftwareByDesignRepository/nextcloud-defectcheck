@@ -10,16 +10,20 @@ use OCA\DefectCheck\Service\FormService;
 use OCA\DefectCheck\Service\LabelI18n;
 use OCA\DefectCheck\Service\LicenseService;
 use OCA\DefectCheck\Service\PresetCatalog;
+use OCA\DefectCheck\Service\ReportConsolidationService;
+use OCA\DefectCheck\Service\FieldTypeRegistry;
 use OCA\DefectCheck\Service\SettingsService;
 use OCA\DefectCheck\Service\TicketcheckClient;
 use OCA\DefectCheck\Db\FormFieldMapper;
 use OCA\DefectCheck\Db\ReportMapper;
+use OCA\DefectCheck\Db\TempFileMapper;
 use OCP\IURLGenerator;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\L10N\IFactory;
 
 /**
  * Admin REST — every route asserts app-admin (the builder is the crown
@@ -41,9 +45,12 @@ class AdminApiController extends Controller
 		private readonly TicketcheckClient $ticketcheck,
 		private readonly ReportMapper $reports,
 		private readonly FormFieldMapper $fields,
+		private readonly TempFileMapper $tempFiles,
 		private readonly IUserSession $userSession,
 		private readonly IURLGenerator $url,
+		private readonly ReportConsolidationService $consolidation,
 		private readonly DirectoryOptionsService $directory,
+		private readonly IFactory $l10nFactory,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -64,7 +71,7 @@ class AdminApiController extends Controller
 				'reportCount' => $this->reports->countByFormId((int)$f->getId()),
 			];
 		}
-		return $this->ok(['forms' => $out, 'license' => $this->license->state(), 'presets' => PresetCatalog::list()]);
+		return $this->ok(['forms' => $out, 'license' => $this->license->state(), 'presets' => PresetCatalog::list($this->l10nFactory->get('defectcheck'))]);
 	}
 
 	#[NoAdminRequired]
@@ -142,19 +149,49 @@ class AdminApiController extends Controller
 	{
 		$this->assertAdmin();
 		$form = $this->forms->get($id);
-		$out = [];
-		foreach ($this->reports->findByFormId((int)$form->getId(), 200) as $r) {
-			$out[] = [
-				'id' => $r->getId(),
-				'referenceCode' => $r->getReferenceCode(),
-				'ticketId' => $r->getTicketId(),
-				'ticketNumber' => $r->getTicketNumber(),
-				'attachmentCount' => $r->getAttachmentCount(),
-				'trackingOptIn' => $r->getTrackingOptIn(),
-				'createdAt' => $r->getCreatedAt(),
-			];
+		$qParam = $this->request->getParam('q', '');
+		$q = is_string($qParam) ? $qParam : '';
+		$categoryParam = $this->request->getParam('category');
+		$category = is_string($categoryParam) ? $categoryParam : null;
+		$unlinkedParam = $this->request->getParam('unlinked');
+		$unlinked = $unlinkedParam === '1' || $unlinkedParam === 'true' || $unlinkedParam === 1 || $unlinkedParam === true;
+		$limit = (int)$this->request->getParam('limit', ReportConsolidationService::LIST_DEFAULT_LIMIT);
+		$payload = $this->consolidation->listRows($form, $q, $category, $unlinked, $limit);
+		return $this->ok(['reports' => $payload['rows'], 'totalMatching' => $payload['totalMatching']]);
+	}
+
+	// Geo overview: extracted pins (≤500 newest) + full-set stats +
+	// category legend. Only the extracted keys leave the server — raw
+	// answers_json never ships (spec NN-04).
+	#[NoAdminRequired]
+	public function reportsGeo(int $id): JSONResponse
+	{
+		$this->assertAdmin();
+		$form = $this->forms->get($id);
+		$qParam = $this->request->getParam('q');
+		$categoryParam = $this->request->getParam('category');
+		$unlinkedParam = $this->request->getParam('unlinked');
+		$unlinked = $unlinkedParam === '1' || $unlinkedParam === 'true' || $unlinkedParam === 1 || $unlinkedParam === true;
+		return $this->ok($this->consolidation->geoPayload(
+			$form,
+			is_string($qParam) ? $qParam : '',
+			is_string($categoryParam) ? $categoryParam : null,
+			$unlinked,
+		));
+	}
+
+	// By-ref resolver for the ?ref= deep link + pin-popup expansion:
+	// normalized compare both sides, 404 on unknown/empty (uniform-404
+	// per api-security-patterns — never an existence oracle).
+	#[NoAdminRequired]
+	public function reportByRef(string $ref): JSONResponse
+	{
+		$this->assertAdmin();
+		$hit = $this->consolidation->resolveReference($ref);
+		if ($hit === null) {
+			throw new \OCA\DefectCheck\Exception\NotFoundException();
 		}
-		return $this->ok(['reports' => $out]);
+		return $this->ok($hit);
 	}
 
 	#[NoAdminRequired]
@@ -164,13 +201,34 @@ class AdminApiController extends Controller
 		$report = $this->reports->findById($id);
 		$fields = [];
 		foreach ($this->fields->findByFormId((int)$report->getFormId()) as $f) {
-			$fields[] = [
+			$entry = [
 				'key' => $f->getFieldKey(),
 				'type' => $f->getType(),
 				'label' => LabelI18n::decode($f->getLabelI18n()),
 			];
+			// Choice types carry the raw options i18n so the detail view can
+			// resolve stored wire values back to human labels.
+			if (FieldTypeRegistry::hasOptions($f->getType())) {
+				$options = json_decode($f->getOptionsI18n() ?? '', true);
+				if (is_array($options)) {
+					$entry['options'] = $options;
+				}
+			}
+			$fields[] = $entry;
 		}
 		$answers = json_decode($report->getAnswersJson(), true);
+		// Photo-field answers store staged tempIds — expose the consumed
+		// file metadata so the UI can show filenames instead of tokens.
+		$attachments = [];
+		foreach ($this->tempFiles->findConsumedByReportId((int)$report->getId()) as $a) {
+			$attachments[] = [
+				'tempId' => $a->getTempId(),
+				'fieldKey' => $a->getFieldKey(),
+				'name' => $a->getFileName(),
+				'size' => $a->getFileSize(),
+				'mimeType' => $a->getMimeType(),
+			];
+		}
 		return $this->ok(['report' => [
 			'id' => $report->getId(),
 			'formId' => $report->getFormId(),
@@ -182,6 +240,7 @@ class AdminApiController extends Controller
 			'createdAt' => $report->getCreatedAt(),
 			'answers' => is_array($answers) ? $answers : [],
 			'fields' => $fields,
+			'attachments' => $attachments,
 		]]);
 	}
 

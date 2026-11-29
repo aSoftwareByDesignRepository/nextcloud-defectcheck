@@ -19,3 +19,7 @@ css/public.css:dfc-field-error
 css/public.css:dfc-btn
 css/public.css:dfc-actions
 css/public.css:dfc-sr-only
+# categorical map-pin palette (geo-maps 2026-12): hue is per-pin data via
+# --dfc-pin-hue (set by DFCGeoMap.pinHue); the S/L literals define the palette,
+# not theme chrome — dark variants retune lightness for tile contrast.
+css/geo-map.css:literal color

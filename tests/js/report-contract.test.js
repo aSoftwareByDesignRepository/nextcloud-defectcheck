@@ -11,6 +11,8 @@ import { describe, expect, it } from 'vitest';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const js = readFileSync(join(root, 'js/pages/report.js'), 'utf8');
+const css = readFileSync(join(root, 'css/public.css'), 'utf8');
+const tpl = readFileSync(join(root, 'templates/public/report.php'), 'utf8');
 
 describe('submit payload contract', () => {
 	it('sends the descriptor schemaVersion', () => {
@@ -26,6 +28,12 @@ describe('submit payload contract', () => {
 	});
 	it('writes the honeypot value under the descriptor-provided field name', () => {
 		expect(js).toContain('state.descriptor.honeypotField');
+	});
+	it('keeps the canonical field id on the location hidden input', () => {
+		// The widget wrapper must not shadow 'dfc-field-{key}' — a duplicate id
+		// made collectAnswers read the div and submit location as null.
+		expect(js).toContain("box.id = id + '-widget'");
+		expect(js).toContain('hidden.id = id');
 	});
 });
 
@@ -55,5 +63,34 @@ describe('design-system constraints', () => {
 		expect(js).toContain("window.t('defectcheck', text)");
 		expect(js).not.toMatch(/function t\(en,\s*de\)/);
 		expect(js).not.toContain('navigator.language');
+	});
+});
+
+describe('guest-layout contract (NC core leakage)', () => {
+	it('does not duplicate NC core id="content" on the template root', () => {
+		// A second #content inherited core rules (flex, margin-top, fixed,
+		// overflow clip): dead gap, flex-shrink squash, clipped content.
+		expect(tpl).not.toMatch(/<div\s+id="content"/);
+	});
+	it('owns scrolling on .dfc-public — guest #content is overflow:clip', () => {
+		expect(css).toMatch(/\.dfc-public\s*\{[^}]*overflow-y:\s*auto/);
+	});
+	it('resets the pinned guest footer completely, not just position', () => {
+		// `#body-public footer` uses fixed + left:50% + translateX(-50%) + 90vw;
+		// transform/width survive `position: static` — all must be reset.
+		const block = css.match(/#body-public\s+\.dfc-public-footer\s*\{[^}]*\}/);
+		expect(block).not.toBeNull();
+		['position: static', 'transform: none', 'width: auto'].forEach((needle) =>
+			expect(block[0]).toContain(needle));
+	});
+	it('guards .dfc-btn variants against the core button:not() repaint', () => {
+		// NC core `button:not(.button-vue)` (0-1-1) repaints every <button> with
+		// pale --color-primary-element-light; single-class variant rules (0-1-0)
+		// lose, so the primary CTA collapses to the same tint as secondary.
+		// Guard = #content scope + !important (shared shell pack pattern).
+		const block = css.match(/#content\.app-defectcheck\s+\.dfc-btn--primary\s*\{[^}]*\}/);
+		expect(block).not.toBeNull();
+		expect(block[0]).toContain('var(--color-primary)');
+		expect(block[0]).toContain('!important');
 	});
 });

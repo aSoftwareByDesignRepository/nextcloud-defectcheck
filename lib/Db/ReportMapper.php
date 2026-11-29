@@ -71,6 +71,49 @@ class ReportMapper extends QBMapper {
 		return $this->findEntities($qb);
 	}
 
+	/**
+	 * List-page prefilter: q (case-insensitive reference-code substring,
+	 * LIKE-wildcards escaped — searching "50%" must not match everything)
+	 * and unlinked (ticket_id IS NULL) both run in SQL BEFORE the cap;
+	 * category filters further in PHP because it lives in answers_json.
+	 *
+	 * @return list<Report>
+	 */
+	public function findFiltered(int $formId, ?string $q, bool $unlinkedOnly, int $limit, int $offset): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->getTableName())
+			->where($qb->expr()->eq('form_id', $qb->createNamedParameter($formId, IQueryBuilder::PARAM_INT)));
+		if ($q !== null && $q !== '') {
+			$qb->andWhere($qb->expr()->iLike(
+				'reference_code',
+				$qb->createNamedParameter('%' . $this->db->escapeLikeParameter($q) . '%')
+			));
+		}
+		if ($unlinkedOnly) {
+			$qb->andWhere($qb->expr()->isNull('ticket_id'));
+		}
+		$qb->orderBy('id', 'DESC')
+			->setMaxResults($limit)
+			->setFirstResult($offset);
+		return $this->findEntities($qb);
+	}
+
+	/**
+	 * Normalized reference lookup for the by-ref resolver: strips dashes
+	 * and case-folds both sides (DFC-AB12-CD34 ≡ dfcab12cd34).
+	 */
+	public function findByNormalizedRef(string $normalized): ?Report {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->getTableName())
+			->where($qb->expr()->eq(
+				$qb->createFunction("LOWER(REPLACE(reference_code, '-', ''))"),
+				$qb->createNamedParameter($normalized)
+			))
+			->setMaxResults(1);
+		$entities = $this->findEntities($qb);
+		return $entities[0] ?? null;
+	}
+
 	public function countByFormId(int $formId): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->createFunction('COUNT(*)'), 'c')->from($this->getTableName())

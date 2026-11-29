@@ -9,7 +9,7 @@ style('defectcheck', 'public');
 script('defectcheck', 'common/geo-map');
 script('defectcheck', 'pages/report');
 ?>
-<div id="content" class="dfc-public" data-dfc-page="report"
+<div class="dfc-public" data-dfc-page="report"
 	data-slug="<?php p((string)($_['slug'] ?? '')); ?>"
 	data-api-form="<?php p((string)($_['apiBase'] ?? '')); ?>"
 	data-api-submit="<?php p((string)($_['submitUrl'] ?? '')); ?>"

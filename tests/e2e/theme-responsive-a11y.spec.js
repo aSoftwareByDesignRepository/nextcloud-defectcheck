@@ -124,7 +124,7 @@ async function assertNoHorizontalOverflow(page, rootSelector) {
  */
 async function assertThemeTokensResolved(page) {
 	const tokens = await page.evaluate(() => {
-		const el = document.querySelector('#app-content.dfc-app, #content.dfc-public') || document.body
+		const el = document.querySelector('#app-content.dfc-app, .dfc-public') || document.body
 		const cs = getComputedStyle(el)
 		const bodyCs = getComputedStyle(document.body)
 		return {
@@ -278,7 +278,7 @@ test.describe('DefectCheck public report page', () => {
 			await page.waitForSelector('#dfc-report-form, .dfc-public-main', { timeout: 30_000 })
 			await applyTheme(page, theme.id)
 			await assertThemeTokensResolved(page)
-			await runAxe(page, '#content.dfc-public')
+			await runAxe(page, '.dfc-public')
 		})
 	}
 
@@ -288,7 +288,7 @@ test.describe('DefectCheck public report page', () => {
 			const res = await page.goto(`${BASE}/apps/defectcheck/f/municipal`, { waitUntil: 'domcontentloaded' })
 			test.skip(!res || res.status() !== 200, 'Seeded form /f/municipal unavailable')
 			await page.waitForSelector('#dfc-report-form, .dfc-public-main', { timeout: 30_000 })
-			await assertNoHorizontalOverflow(page, '#content.dfc-public')
+			await assertNoHorizontalOverflow(page, '.dfc-public')
 		})
 	}
 })

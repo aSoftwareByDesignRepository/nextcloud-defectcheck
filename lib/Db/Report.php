@@ -38,6 +38,8 @@ Submitted defect report — the defectcheck-side record; the operational
  * @method void setSubmitIpHash(?string $v)
  * @method int getCreatedAt()
  * @method void setCreatedAt(int $v)
+ * @method string|null getLinkTokenHash()
+ * @method void setLinkTokenHash(?string $v)
  */
 class Report extends Entity {
 	public function __construct() {
@@ -62,4 +64,5 @@ class Report extends Entity {
 	protected $attachmentCount;
 	protected $submitIpHash;
 	protected $createdAt;
+	protected $linkTokenHash;
 }

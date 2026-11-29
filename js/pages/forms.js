@@ -99,6 +99,10 @@
 					'<button type="button" class="dfc-btn dfc-btn--secondary" data-act="edit">' + esc(t('Edit')) + '</button>' +
 					'<a class="dfc-btn dfc-btn--secondary" target="_blank" rel="noopener" href="' + esc((urls.publicForm || '').replace('__SLUG__', f.slug)) + '">' +
 						esc(t('Open')) + '<span class="dfc-sr-only"> ' + esc(t('(opens in a new tab)')) + '</span></a>' +
+					(f.published
+						? '<a class="dfc-btn dfc-btn--secondary" target="_blank" rel="noopener" href="' + esc((urls.qrSheet || '').replace('__ID__', String(f.id))) + '">' +
+							esc(t('Print QR')) + '<span class="dfc-sr-only"> ' + esc(t('(opens in a new tab)')) + '</span></a>'
+						: '') +
 					'<button type="button" class="dfc-btn dfc-btn--danger" data-act="delete">' + esc(t('Delete')) + '</button>' +
 					'</div></div>';
 			}).join('');

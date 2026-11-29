@@ -37,7 +37,7 @@ script('defectcheck', 'pages/forms');
 <section id="dfc-presets" class="dfc-panel" hidden aria-labelledby="dfc-presets-heading">
 	<h3 id="dfc-presets-heading"><?php p($l->t('Start from a preset')); ?></h3>
 	<?php
-	foreach (\OCA\DefectCheck\Service\PresetCatalog::list() as $dfcPreset):
+	foreach (\OCA\DefectCheck\Service\PresetCatalog::list($l) as $dfcPreset):
 		if (empty($dfcPreset['icon'])) continue;
 	?>
 		<template data-dfc-icon="<?php p($dfcPreset['icon']); ?>"><?php print_unescaped(\OCA\DefectCheck\Service\IconCatalog::render($dfcPreset['icon'], 'dfc-card--preset__svg')); ?></template>

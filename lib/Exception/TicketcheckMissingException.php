@@ -10,8 +10,8 @@ namespace OCA\DefectCheck\Exception;
  */
 class TicketcheckMissingException extends DomainException
 {
-	public function __construct()
+	public function __construct(?string $message = null)
 	{
-		parent::__construct('TICKETCHECK_UNAVAILABLE', 'The ticket system is currently unavailable.', 503);
+		parent::__construct('TICKETCHECK_UNAVAILABLE', $message ?? 'The ticket system is currently unavailable.', 503);
 	}
 }

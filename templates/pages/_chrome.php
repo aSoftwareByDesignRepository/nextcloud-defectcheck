@@ -83,7 +83,10 @@ $_['urls'] = array_merge([
 	'apiFormUnpublish' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.unpublishForm', 'id', '__ID__'),
 	'apiFormEnabled' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.setEnabled', 'id', '__ID__'),
 	'apiFormReports' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.listReports', 'id', '__ID__'),
+	'apiFormReportsGeo' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.reportsGeo', 'id', '__ID__'),
+	'apiReportByRef' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.reportByRef', 'ref', '__REF__'),
 	'apiReport' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.getReport', 'id', '__ID__'),
+	'qrSheet' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.page.qrSheet', 'id', '__ID__'),
 	'ticketShow' => \OC::$server->get(\OCP\App\IAppManager::class)->isEnabledForUser('ticketcheck')
 		? RouteUrlTemplate::for($urlGenerator, 'ticketcheck.ticket.show', 'id', '__ID__')
 		: null,

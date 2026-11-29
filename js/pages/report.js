@@ -51,7 +51,8 @@
 		// flat attachments list from this registry.
 		staged: {},
 		submitting: false,
-		referenceCode: null
+		referenceCode: null,
+		trackingToken: ''
 	};
 
 	function t(text) {
@@ -334,6 +335,10 @@
 	function renderLocationField(field, id) {
 		var box = document.createElement('div');
 		box.className = 'dfc-location';
+		// Own id — otherwise the caller stamps the canonical field id on this
+		// wrapper too, it shadows the hidden input inside (duplicate id) and
+		// collectAnswers reads the div → location always submits as null.
+		box.id = id + '-widget';
 		var mapCfg = state.descriptor && state.descriptor.form ? state.descriptor.form.map : null;
 
 		var hidden = document.createElement('input');
@@ -404,15 +409,22 @@
 				inp.addEventListener('change', syncHidden);
 				coords.appendChild(inp);
 			});
+			var manual = document.createElement('details');
+			manual.className = 'dfc-location__manual';
+			var manualSummary = document.createElement('summary');
+			manualSummary.textContent = t('Enter coordinates manually');
+			manual.appendChild(manualSummary);
+			manual.appendChild(coords);
 			box.appendChild(hint);
 			box.appendChild(host);
 			box.appendChild(btn);
-			box.appendChild(coords);
+			box.appendChild(manual);
 			box.appendChild(readout);
 			if (window.DFCGeoMap) {
 				window.DFCGeoMap.loadLeaflet().then(function (ok) {
 					if (!ok || !host.isConnected) {
 						host.textContent = ok ? '' : t('Map could not load — enter the coordinates below.');
+						if (!ok) { manual.open = true; }
 						return;
 					}
 					picker = window.DFCGeoMap.mountPinPicker({
@@ -613,6 +625,7 @@
 		els.form.hidden = true;
 		clearError();
 		state.referenceCode = body.referenceCode || '';
+		state.trackingToken = body.trackingToken || '';
 		els.refCode.textContent = state.referenceCode;
 		if (body.ticketNumber) {
 			els.ticketNumber.textContent = body.ticketNumber;
@@ -636,7 +649,7 @@
 			return;
 		}
 		els.trackBtn.disabled = true;
-		postJson(API.tracking, { referenceCode: state.referenceCode, email: email }).then(function (res) {
+		postJson(API.tracking, { referenceCode: state.referenceCode, email: email, trackingToken: state.trackingToken }).then(function (res) {
 			els.trackBtn.disabled = false;
 			if (res.status === 200 && res.body.success) {
 				els.trackDone.hidden = false;

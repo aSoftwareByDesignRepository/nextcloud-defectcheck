@@ -45,6 +45,7 @@ class SettingsService
 
 	public function __construct(
 		private readonly IConfig $config,
+		private readonly \OCP\L10N\IFactory $l10nFactory,
 	) {
 	}
 
@@ -197,10 +198,11 @@ class SettingsService
 			}
 			$this->config->setAppValue(self::APP_ID, self::KEY_MAP_TILE_URL, $v);
 		}
+		$l10n = $this->l10nFactory->get(self::APP_ID);
 		if (array_key_exists('mapTileAttribution', $in)) {
 			$v = is_string($in['mapTileAttribution']) ? trim($in['mapTileAttribution']) : '';
 			if ($v === '' || mb_strlen($v) > 500) {
-				throw new ValidationException(['mapTileAttribution' => 'Attribution is required (max 500 characters).']);
+				throw new ValidationException(['mapTileAttribution' => $l10n->t('Attribution is required (max 500 characters).')]);
 			}
 			$this->config->setAppValue(self::APP_ID, self::KEY_MAP_TILE_ATTR, $v);
 		}
@@ -208,7 +210,7 @@ class SettingsService
 			if (array_key_exists($k, $in)) {
 				$v = is_numeric($in[$k]) ? (float)$in[$k] : null;
 				if ($v === null || $v < $min || $v > $max) {
-					throw new ValidationException([$k => 'Value out of range (' . $min . ' to ' . $max . ').']);
+					throw new ValidationException([$k => $l10n->t('Value out of range (%s to %s).', [(string)$min, (string)$max])]);
 				}
 				$this->config->setAppValue(self::APP_ID, $key, (string)$v);
 			}
@@ -216,7 +218,7 @@ class SettingsService
 		if (array_key_exists('mapZoom', $in)) {
 			$v = is_numeric($in['mapZoom']) ? (int)$in['mapZoom'] : null;
 			if ($v === null || $v < 1 || $v > 19) {
-				throw new ValidationException(['mapZoom' => 'Zoom must be between 1 and 19.']);
+				throw new ValidationException(['mapZoom' => $l10n->t('Zoom must be between 1 and 19.')]);
 			}
 			$this->config->setAppValue(self::APP_ID, self::KEY_MAP_ZOOM, (string)$v);
 		}

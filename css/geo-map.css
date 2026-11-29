@@ -30,7 +30,9 @@
 	text-align: center;
 }
 
-.dfc-geo-map--viewer { height: 180px; min-height: 160px; }
+.dfc-geo-map--viewer { height: 260px; min-height: 200px; }
+
+.dfc-geo-map--overview { height: 400px; min-height: 280px; }
 
 .dfc-map-preview { margin-top: var(--dfc-space-2); }
 
@@ -52,16 +54,129 @@
 	background: var(--color-background-hover);
 	color: var(--color-main-text);
 }
-.dfc-geo-map .leaflet-control-attribution {
+/* .leaflet-container doubles up with .dfc-geo-map on the host — the extra
+ * class is required: vendored `.leaflet-container .leaflet-control-attribution`
+ * ties at (0,2,0) and wins on load order otherwise (axe: white-on-white). */
+.dfc-geo-map.leaflet-container .leaflet-control-attribution {
 	background: var(--color-main-background);
 	color: var(--color-text-maxcontrast);
 	font-size: 0.72rem;
-	opacity: 0.9;
 }
-.dfc-geo-map .leaflet-control-attribution a { color: var(--color-text-maxcontrast); }
+.dfc-geo-map.leaflet-container .leaflet-control-attribution a { color: var(--color-text-maxcontrast); }
+
+/* Popups/tooltips ship hardcoded white + gray in vendored Leaflet —
+ * retune to the NC palette so dark + high-contrast themes stay readable. */
+.dfc-geo-map .leaflet-popup-content-wrapper,
+.dfc-geo-map .leaflet-popup-tip {
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	border: 1px solid var(--color-border);
+	box-shadow: 0 2px 12px var(--color-box-shadow);
+}
+.dfc-geo-map .leaflet-popup-content { color: var(--color-main-text); line-height: 1.45; }
+.dfc-geo-map .leaflet-popup-content a { color: var(--color-primary-element-text, var(--color-primary-element)); }
+.dfc-geo-map a.leaflet-popup-close-button {
+	background: var(--color-main-background);
+	color: var(--color-text-maxcontrast);
+}
+.dfc-geo-map a.leaflet-popup-close-button:hover,
+.dfc-geo-map a.leaflet-popup-close-button:focus-visible {
+	color: var(--color-main-text);
+}
+.dfc-geo-map .leaflet-tooltip {
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	border: 1px solid var(--color-border);
+}
+.dfc-geo-map .leaflet-tooltip-top::before { border-top-color: var(--color-border); }
+.dfc-geo-map .leaflet-tooltip-bottom::before { border-bottom-color: var(--color-border); }
+
+/* Categorical divIcon pin — hue comes from --dfc-pin-hue (DFCGeoMap.pinHue),
+ * lightness retunes per theme so pins stay visible on dark tiles. */
+.dfc-pin { background: none; border: none; }
+.dfc-pin__dot {
+	display: block;
+	width: 26px;
+	height: 30px;
+	box-sizing: border-box;
+	background: hsl(var(--dfc-pin-hue, 210) 72% 42%);
+	border: 2px solid var(--color-main-background);
+	border-radius: 50% 50% 50% 0;
+	transform: rotate(-45deg);
+	box-shadow: 0 1px 4px var(--color-box-shadow);
+}
+body[data-theme-dark] .dfc-pin__dot,
+body[data-theme-dark-highcontrast] .dfc-pin__dot {
+	background: hsl(var(--dfc-pin-hue, 210) 80% 55%);
+}
+@media (forced-colors: active) {
+	.dfc-pin__dot { background: Highlight; border-color: Canvas; forced-color-adjust: none; }
+}
+
+/* Overview panel: legend chips + pin popup body */
+.dfc-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--dfc-space-2, 8px);
+	margin-top: var(--dfc-space-3, 12px);
+}
+.dfc-legend__chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--dfc-space-1, 4px);
+	padding: var(--dfc-space-1, 4px) var(--dfc-space-2, 8px);
+	border: 1px solid var(--color-border);
+	border-radius: var(--dfc-radius-pill, 999px);
+	font-size: var(--dfc-fs-sm, 0.9rem);
+	color: var(--color-main-text);
+}
+.dfc-legend__dot {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: hsl(var(--dfc-pin-hue, 210) 72% 42%);
+	border: 1px solid var(--color-border);
+}
+body[data-theme-dark] .dfc-legend__dot,
+body[data-theme-dark-highcontrast] .dfc-legend__dot {
+	background: hsl(var(--dfc-pin-hue, 210) 80% 55%);
+}
+
+.dfc-pin-popup { display: flex; flex-direction: column; gap: 4px; min-width: 160px; }
+.dfc-pin-popup__ref { font-weight: 700; }
+.dfc-pin-popup__meta { color: var(--color-text-maxcontrast); font-size: 0.85em; }
+.dfc-pin-popup__link {
+	align-self: flex-start;
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	padding: 0 var(--dfc-space-2, 8px);
+	border: 1px solid var(--color-border);
+	border-radius: var(--dfc-radius-md, 12px);
+	background: var(--color-main-background);
+	color: var(--color-primary-element-text, var(--color-primary-element));
+	cursor: pointer;
+	font: inherit;
+}
+.dfc-pin-popup__link:hover { background: var(--color-background-hover); }
+.dfc-pin-popup__link:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 2px;
+}
+
+.dfc-reports-overview__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--dfc-space-3, 12px);
+	margin-bottom: var(--dfc-space-3, 12px);
+}
+.dfc-reports-overview__head h2 { margin: 0; }
 
 @media (max-width: 480px) {
 	.dfc-geo-map { height: 220px; }
+	.dfc-geo-map--viewer { height: 200px; }
+	.dfc-geo-map--overview { height: 300px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

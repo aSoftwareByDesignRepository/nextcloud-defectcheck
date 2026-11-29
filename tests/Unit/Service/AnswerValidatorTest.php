@@ -164,4 +164,28 @@ final class AnswerValidatorTest extends TestCase
 			self::assertArrayHasKey('b', $e->getFields());
 		}
 	}
+
+	public function testRequiredErrorUsesLocaleLabelAndL10n(): void
+	{
+		$f = new FormField();
+		$f->setFieldKey('title');
+		$f->setType('text');
+		$f->setRequired(true);
+		$f->setLabelI18n(LabelI18n::encode(['en' => 'Title', 'de' => 'Titel']));
+
+		$l10n = $this->createMock(\OCP\IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $params = []): string => (string)vsprintf(
+				$text === 'Required field: %s' ? 'Pflichtfeld: %s' : $text,
+				$params,
+			)
+		);
+
+		try {
+			$this->validator()->validate([$f], [], 'de', $l10n);
+			self::fail();
+		} catch (ValidationException $e) {
+			self::assertSame(['title' => 'Pflichtfeld: Titel'], $e->getFields());
+		}
+	}
 }

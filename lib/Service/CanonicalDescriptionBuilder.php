@@ -8,9 +8,11 @@ use OCA\DefectCheck\Db\Form;
 use OCA\DefectCheck\Db\FormField;
 
 /**
- * Builds the canonical ticket description from a defect report —
- * sanitized HTML, one labeled row per answer. This is the only place
- * reporter content reaches the ticket body (NN-05).
+ * Builds the canonical ticket description from a defect report — escaped
+ * plain text, one labeled line per answer. This is the only place reporter
+ * content reaches the ticket body (NN-05). Values stay entity-escaped
+ * because the wire leg is the facade's descriptionHtml channel; the
+ * receiving side flattens to text and decodes entities back (MailToText).
  */
 class CanonicalDescriptionBuilder
 {
@@ -33,12 +35,11 @@ class CanonicalDescriptionBuilder
 			if ($rendered === null || $rendered === '') {
 				continue;
 			}
-			$rows[] = '<p><strong>' . $esc($label) . ':</strong> ' . $rendered . '</p>';
+			$rows[] = $esc($label) . ': ' . $rendered;
 		}
 
 		$formTitle = LabelI18n::resolve($form->getTitleI18n(), $locale) ?: $form->getSlug();
-		$body = '<h3>' . $esc($formTitle) . '</h3>' . implode('', $rows);
-		return $body;
+		return $esc($formTitle) . "\n\n" . implode("\n\n", $rows);
 	}
 
 	private function renderValue(FormField $field, mixed $value, string $locale): ?string
@@ -51,7 +52,7 @@ class CanonicalDescriptionBuilder
 			case FieldTypeRegistry::PHONE:
 				return $value === '' ? null : $esc((string)$value);
 			case FieldTypeRegistry::TEXTAREA:
-				return $value === '' ? null : nl2br($esc((string)$value));
+				return $value === '' ? null : $esc((string)$value);
 			case FieldTypeRegistry::NUMBER:
 				return $value === null ? null : $esc((string)$value);
 			case FieldTypeRegistry::DATE:
@@ -79,7 +80,7 @@ class CanonicalDescriptionBuilder
 				$lat = number_format((float)$value['lat'], 6);
 				$lng = number_format((float)$value['lng'], 6);
 				$url = 'https://www.openstreetmap.org/?mlat=' . $lat . '&mlon=' . $lng . '#map=18/' . $lat . '/' . $lng;
-				return '<a href="' . $esc($url) . '" rel="noopener noreferrer">' . $esc($lat . ', ' . $lng) . '</a>';
+				return $esc($lat . ', ' . $lng . ' (' . $url . ')');
 			case FieldTypeRegistry::PHOTO:
 				// Photos land as ticket attachments, not inline text.
 				return null;

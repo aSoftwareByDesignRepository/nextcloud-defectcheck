@@ -12,6 +12,7 @@ use OCA\DefectCheck\Db\ReportMapper;
 use OCA\DefectCheck\Exception\DomainException;
 use OCA\DefectCheck\Exception\NotFoundException;
 use OCA\DefectCheck\Exception\ValidationException;
+use OCP\L10N\IFactory;
 
 /**
  * Form CRUD + publish lifecycle. All admin-write paths validate here;
@@ -27,6 +28,7 @@ class FormService
 		private readonly ReportMapper $reports,
 		private readonly LicenseService $license,
 		private readonly SettingsService $settings,
+		private readonly IFactory $l10nFactory,
 	) {
 	}
 
@@ -44,7 +46,7 @@ class FormService
 		try {
 			return $this->forms->findById($id);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
-			throw new NotFoundException('Form not found.');
+			throw new NotFoundException($this->l10nFactory->get('defectcheck')->t('Form not found.'));
 		}
 	}
 
@@ -117,11 +119,12 @@ class FormService
 
 	public function publish(Form $form): Form
 	{
+		$l10n = $this->l10nFactory->get('defectcheck');
 		if ($this->fields->findByFormId((int)$form->getId()) === []) {
-			throw new ValidationException(['fields' => 'Add at least one field before publishing.']);
+			throw new ValidationException(['fields' => $l10n->t('Add at least one field before publishing.')]);
 		}
 		if (!$form->getIsPublished() && $this->forms->countPublished() >= $this->license->maxForms()) {
-			throw new DomainException('LICENSE_LIMIT', 'Your plan allows ' . $this->license->maxForms() . ' published form(s). Upgrade to publish more.', 402);
+			throw new DomainException('LICENSE_LIMIT', $l10n->t('Your plan allows %d published form(s). Upgrade to publish more.', [$this->license->maxForms()]), 402);
 		}
 		$form->setIsPublished(true);
 		$form->setSchemaVersion($form->getSchemaVersion() + 1);

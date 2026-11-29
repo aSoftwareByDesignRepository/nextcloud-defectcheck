@@ -10,8 +10,10 @@ use OCA\DefectCheck\Db\FormMapper;
 use OCA\DefectCheck\Service\AccessService;
 use OCA\DefectCheck\Service\DirectoryOptionsService;
 use OCA\DefectCheck\Service\LicenseService;
+use OCA\DefectCheck\Service\QrSheetService;
 use OCA\DefectCheck\Service\SettingsService;
 use OCA\DefectCheck\Service\TicketcheckClient;
+use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IConfig;
 use OCP\IGroupManager;
@@ -71,6 +73,7 @@ final class PageControllerRoleParamTest extends TestCase
 			$settings,
 			$this->createMock(LicenseService::class),
 			$this->createMock(FormMapper::class),
+			new QrSheetService(),
 		);
 	}
 
@@ -81,11 +84,13 @@ final class PageControllerRoleParamTest extends TestCase
 		self::assertTrue($res->getParams()['isAppAdmin'] ?? null);
 	}
 
-	public function testReportsPassesIsAppAdminFalseForMember(): void
+	public function testReportsRedirectsMemberWithoutAdminRole(): void
 	{
+		// Spec actor for the reports surface is App Admin — a member with
+		// app access but no admin role gets the calm in-app redirect, not
+		// a dead shell whose every API call would 403.
 		$res = $this->controller(false)->reports();
-		self::assertInstanceOf(TemplateResponse::class, $res);
-		self::assertFalse($res->getParams()['isAppAdmin'] ?? null);
+		self::assertInstanceOf(RedirectResponse::class, $res);
 	}
 
 	public function testIndexAndSettingsAlsoPassIsAppAdmin(): void
@@ -97,6 +102,34 @@ final class PageControllerRoleParamTest extends TestCase
 		$settings = $this->controller(true)->settings('access');
 		self::assertInstanceOf(TemplateResponse::class, $settings);
 		self::assertTrue($settings->getParams()['isAppAdmin'] ?? null);
+	}
+
+	public function testDeniedAccessRedirectsInsteadOfThrowing500(): void
+	{
+		// Page routes have no exception middleware — a DomainException
+		// reaching the dispatcher renders as a bare 500. Denied users must
+		// get the calm redirect to the Nextcloud home page instead.
+		$controller = $this->controller(false);
+		$this->access->method('assertAccess')
+			->willThrowException(new \OCA\DefectCheck\Exception\DomainException('PERMISSION_DENIED', 'Access denied.', 403));
+
+		self::assertInstanceOf(RedirectResponse::class, $controller->index());
+		self::assertInstanceOf(RedirectResponse::class, $controller->reports());
+		self::assertInstanceOf(RedirectResponse::class, $controller->settings('access'));
+	}
+
+	public function testQrSheetReturns404ForNonAdmin(): void
+	{
+		// Uniform-404 for a role-gated page route — the QR sheet must not
+		// exist for non-admins, and the denied DomainException must never
+		// surface as HTTP 500.
+		$controller = $this->controller(false);
+		$this->access->method('assertAppAdmin')
+			->willThrowException(new \OCA\DefectCheck\Exception\DomainException('PERMISSION_DENIED', 'App admin required.', 403));
+
+		$res = $controller->qrSheet(1);
+		self::assertInstanceOf(TemplateResponse::class, $res);
+		self::assertSame(404, $res->getStatus());
 	}
 
 	/**

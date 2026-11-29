@@ -30,7 +30,7 @@ class AbuseLogPurgeJob extends TimedJob
 
 	protected function run($argument): void
 	{
-		$settings = new SettingsService($this->config);
+		$settings = new SettingsService($this->config, \OCP\Server::get(\OCP\L10N\IFactory::class));
 		(new AbuseLogMapper($this->db))->deleteOlderThan(time() - $settings->getAbuseLogRetentionDays() * 86400);
 		(new RateHitMapper($this->db))->deleteOlderThan(time() - 7200);
 	}

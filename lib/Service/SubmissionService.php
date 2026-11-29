@@ -13,6 +13,8 @@ use OCA\DefectCheck\Exception\DomainException;
 use OCA\DefectCheck\Exception\SchemaChangedException;
 use OCA\DefectCheck\Exception\TicketcheckMissingException;
 use OCA\DefectCheck\Exception\ValidationException;
+use OCP\IL10N;
+use OCP\L10N\IFactory;
 
 /**
  * The submit pipeline: validate → create report row → consume staged
@@ -32,26 +34,28 @@ class SubmissionService
 		private readonly TempAttachmentService $tempFiles,
 		private readonly TicketcheckClient $ticketcheck,
 		private readonly IpHasher $ipHasher,
+		private readonly IFactory $l10nFactory,
 	) {
 	}
 
 	/**
 	 * @param array<string,mixed> $input raw request body
-	 * @return array{referenceCode:string, ticketNumber:?string, reportId:int, duplicate:bool}
+	 * @return array{referenceCode:string, ticketNumber:?string, reportId:int, duplicate:bool, trackingToken?:string}
 	 */
 	public function submit(Form $form, array $input, ?string $ip, string $locale = 'en'): array
 	{
+		$l10n = $this->l10nFactory->get('defectcheck', $locale);
 		// ── Contract checks (schemaVersion, idempotencyKey) ──
 		$schemaVersion = $input['schemaVersion'] ?? null;
 		if (!is_int($schemaVersion) && !(is_string($schemaVersion) && preg_match('/^\d+$/', $schemaVersion))) {
-			throw new ValidationException(['schemaVersion' => 'Missing schema version — reload the form.']);
+			throw new ValidationException(['schemaVersion' => $l10n->t('Missing schema version — reload the form.')]);
 		}
 		if ((int)$schemaVersion !== $form->getSchemaVersion()) {
 			throw new SchemaChangedException();
 		}
 		$idemKey = trim((string)($input['idempotencyKey'] ?? ''));
 		if (preg_match('/^[A-Za-z0-9_-]{16,80}$/', $idemKey) !== 1) {
-			throw new ValidationException(['idempotencyKey' => 'Missing idempotency key — reload the form.']);
+			throw new ValidationException(['idempotencyKey' => $l10n->t('Missing idempotency key — reload the form.')]);
 		}
 
 		// ── Idempotent replay: same key → same report, no new ticket ──
@@ -62,7 +66,7 @@ class SubmissionService
 				// external facade leg (503 unavailable / 502 ok=false).
 				// Answering "duplicate" here would be a success-lie for a
 				// write that never finished — resume the facade leg.
-				return $this->resumeFacadeLeg($form, $existing, $input, $locale);
+				return $this->resumeFacadeLeg($form, $existing, $input, $locale, $l10n);
 			}
 			return [
 				'referenceCode' => $existing->getReferenceCode(),
@@ -73,11 +77,11 @@ class SubmissionService
 		}
 
 		$fields = $this->fields->findByFormId((int)$form->getId());
-		$answers = $this->validator->validate($fields, is_array($input['answers'] ?? null) ? $input['answers'] : []);
+		$answers = $this->validator->validate($fields, is_array($input['answers'] ?? null) ? $input['answers'] : [], $locale, $l10n);
 
 		// Contact (post-submit opt-in lives elsewhere; this is submit-time
 		// voluntary email for the ticket customer fields).
-		[$email, $displayName] = $this->parseContact($form, $input);
+		[$email, $displayName] = $this->parseContact($form, $input, $l10n);
 
 		// ── Report row first (FM-02): facade runs against an existing row ──
 		$report = new Report();
@@ -87,6 +91,11 @@ class SubmissionService
 		$report->setSchemaVersion($form->getSchemaVersion());
 		$report->setAnswersJson(json_encode($answers, JSON_UNESCAPED_UNICODE) ?: '{}');
 		$report->setContactEmailHash($email !== null ? hash('sha256', strtolower($email)) : null);
+		// Bearer link token: proves the tracker was the original submitter.
+		// Minted here, stored hashed, returned once in the submit response —
+		// the reference code alone is a display identifier, not a credential.
+		$linkToken = self::newLinkToken();
+		$report->setLinkTokenHash(hash('sha256', $linkToken));
 		$report->setSubmitIpHash($this->ipHasher->hash($ip));
 		$report->setCreatedAt(time());
 		try {
@@ -98,7 +107,7 @@ class SubmissionService
 				$winner = $this->reports->findByIdempotencyKey((int)$form->getId(), $idemKey);
 				if ($winner !== null) {
 					if ($winner->getTicketId() === null) {
-						return $this->resumeFacadeLeg($form, $winner, $input, $locale);
+						return $this->resumeFacadeLeg($form, $winner, $input, $locale, $l10n);
 					}
 					return [
 						'referenceCode' => $winner->getReferenceCode(),
@@ -121,22 +130,32 @@ class SubmissionService
 				$tokens[] = (string)$a['token'];
 			}
 		}
-		// Photo-field tempIds also count toward the consume list.
+		// Photo-field tempIds also count toward the consume list — keyed by
+		// field type, not "any array answer": a multiselect value is also a
+		// list of strings and must never reach attachment resolution.
+		$photoKeys = [];
+		foreach ($fields as $f) {
+			if ($f->getType() === FieldTypeRegistry::PHOTO) {
+				$photoKeys[$f->getFieldKey()] = true;
+			}
+		}
 		foreach ($answers as $key => $v) {
-			if (is_array($v) && $v !== [] && isset($v[0]) && is_string($v[0])) {
-				foreach ($v as $tid) {
-					if (!in_array($tid, $tempIds, true)) {
-						$tempIds[] = $tid;
-						$tokens[] = (string)($this->findTokenFor($attachInput, $tid) ?? '');
-					}
+			if (!isset($photoKeys[$key])) {
+				continue;
+			}
+			foreach ((array)$v as $tid) {
+				if (is_string($tid) && !in_array($tid, $tempIds, true)) {
+					$tempIds[] = $tid;
+					$tokens[] = (string)($this->findTokenFor($attachInput, $tid) ?? '');
 				}
 			}
 		}
-		$staged = $tempIds === [] ? [] : $this->tempFiles->consumeForReport($form, $tempIds, $tokens, (int)$report->getId());
+		$staged = $tempIds === [] ? [] : $this->tempFiles->consumeForReport($form, $tempIds, $tokens, (int)$report->getId(), $l10n);
 		$report->setAttachmentCount(count($staged));
 
 		// ── Facade call (never throws; FacadeResult) ──
-		return $this->runFacadeLeg($form, $report, $fields, $answers, $staged, $email, $displayName, $locale);
+		return $this->runFacadeLeg($form, $report, $fields, $answers, $staged, $email, $displayName, $locale, $l10n)
+			+ ['trackingToken' => $linkToken];
 	}
 
 	/**
@@ -148,33 +167,39 @@ class SubmissionService
 	 * @param list<FormField> $fields
 	 * @param array<string,mixed> $answers
 	 * @param list<array{tmpPath:string,originalName:string,size:int,mimeType:string}> $staged
-	 * @return array{referenceCode:string, ticketNumber:?string, reportId:int, duplicate:bool}
+	 * @return array{referenceCode:string, ticketNumber:?string, reportId:int, duplicate:bool, trackingToken?:string}
 	 */
-	private function runFacadeLeg(Form $form, Report $report, array $fields, array $answers, array $staged, ?string $email, ?string $displayName, string $locale): array
+	private function runFacadeLeg(Form $form, Report $report, array $fields, array $answers, array $staged, ?string $email, ?string $displayName, string $locale, IL10N $l10n): array
 	{
 		$title = $this->description->buildTitle($form, $fields, $answers, $locale);
-		$bodyHtml = $this->description->build($form, $fields, $answers, $locale);
+		$body = $this->description->build($form, $fields, $answers, $locale);
+		$geo = $this->firstLocationAnswer($fields, $answers);
 		$result = $this->ticketcheck->createTicket([
 			'formSlug' => $form->getSlug(),
 			'idempotencyKey' => $report->getIdempotencyKey(),
 			'title' => mb_substr($title, 0, 200),
-			'descriptionHtml' => $bodyHtml,
+			'descriptionHtml' => $body,
 			'categoryKey' => 'general',
 			'reporterDisplayName' => $displayName,
 			'reporterEmail' => $email,
 			'stagedFiles' => $staged,
 			'internalReportRef' => $report->getReferenceCode(),
 			'reporterLocale' => $locale,
+			// Optional geo pair — absent key on old ticketcheck versions is
+			// ignored by DefectReportWriteRequest::fromArray, so legacy
+			// interop stays intact both directions.
+			'geoLat' => $geo['lat'] ?? null,
+			'geoLng' => $geo['lng'] ?? null,
 		]);
 
 		if (!$result->ok) {
 			// The facade contract promises never to throw, but a failure code
 			// still reaches here (e.g. validation_failed). Surface as domain
 			// error — the report row stays for audit; no ticket was minted.
-			$this->saveReport($report);
+			$this->saveReport($report, $l10n);
 			throw new DomainException(
 				'SUBMISSION_FAILED',
-				'Your report could not be filed right now. Please try again.',
+				$l10n->t('Your report could not be filed right now. Please try again.'),
 				502,
 			);
 		}
@@ -185,7 +210,7 @@ class SubmissionService
 		if (isset($data['guestIdentityId']) && $data['guestIdentityId'] !== null) {
 			$report->setGuestIdentityId((int)$data['guestIdentityId']);
 		}
-		$this->saveReport($report);
+		$this->saveReport($report, $l10n);
 
 		return [
 			'referenceCode' => $report->getReferenceCode(),
@@ -206,23 +231,49 @@ class SubmissionService
 	 * duplicate for an unfinished write.
 	 *
 	 * @param array<string,mixed> $input the retried submit body
-	 * @return array{referenceCode:string, ticketNumber:?string, reportId:int, duplicate:bool}
+	 * @return array{referenceCode:string, ticketNumber:?string, reportId:int, duplicate:bool, trackingToken?:string}
 	 */
-	private function resumeFacadeLeg(Form $form, Report $report, array $input, string $locale): array
+	private function resumeFacadeLeg(Form $form, Report $report, array $input, string $locale, IL10N $l10n): array
 	{
 		if (!$this->ticketcheck->isAvailable()) {
-			throw new TicketcheckMissingException();
+			throw new TicketcheckMissingException($l10n->t('The ticket system is currently unavailable.'));
 		}
 		$answers = json_decode($report->getAnswersJson(), true);
 		if (!is_array($answers)) {
 			$answers = [];
 		}
-		[$email, $displayName] = $this->parseContact($form, $input);
+		[$email, $displayName] = $this->parseContact($form, $input, $l10n);
 		// Staged bytes stay on disk until the TTL purge — re-attach what
 		// the first attempt consumed.
 		$staged = $this->tempFiles->consumedForReport((int)$report->getId());
+		// Honour attachments supplied on the retry itself — the first
+		// attempt may have died mid-consume before binding any file, and
+		// the client re-uploads + resends the token descriptors. Without
+		// this the reporter's files are silently dropped from the ticket.
+		$attachInput = is_array($input['attachments'] ?? null) ? $input['attachments'] : [];
+		$tempIds = [];
+		$tokens = [];
+		foreach ($attachInput as $a) {
+			if (is_array($a) && isset($a['tempId'], $a['token'])) {
+				$tempIds[] = (string)$a['tempId'];
+				$tokens[] = (string)$a['token'];
+			}
+		}
+		if ($tempIds !== []) {
+			$staged = array_merge(
+				$staged,
+				$this->tempFiles->consumeForReport($form, $tempIds, $tokens, (int)$report->getId(), $l10n),
+			);
+			$report->setAttachmentCount(count($staged));
+		}
 		$fields = $this->fields->findByFormId((int)$form->getId());
-		return $this->runFacadeLeg($form, $report, $fields, $answers, $staged, $email, $displayName, $locale);
+		// The first attempt's response (with the original link token) never
+		// reached the client — rotate so the retry response carries a valid
+		// token. The hash rides along on the save inside runFacadeLeg.
+		$linkToken = self::newLinkToken();
+		$report->setLinkTokenHash(hash('sha256', $linkToken));
+		return $this->runFacadeLeg($form, $report, $fields, $answers, $staged, $email, $displayName, $locale, $l10n)
+			+ ['trackingToken' => $linkToken];
 	}
 
 	/**
@@ -230,7 +281,7 @@ class SubmissionService
 	 * @param array<string,mixed> $input
 	 * @return array{0:?string,1:?string} [email, displayName]
 	 */
-	private function parseContact(Form $form, array $input): array
+	private function parseContact(Form $form, array $input, IL10N $l10n): array
 	{
 		$email = null;
 		$displayName = null;
@@ -239,7 +290,7 @@ class SubmissionService
 			$em = trim((string)($c['email'] ?? ''));
 			if ($em !== '') {
 				if (filter_var($em, FILTER_VALIDATE_EMAIL) === false || strlen($em) > 320) {
-					throw new ValidationException(['contact.email' => 'Enter a valid e-mail address.']);
+					throw new ValidationException(['contact.email' => $l10n->t('Enter a valid e-mail address.')]);
 				}
 				$email = $em;
 			}
@@ -249,6 +300,42 @@ class SubmissionService
 			}
 		}
 		return [$email, $displayName];
+	}
+
+	/**
+	 * First location-type answer in form-field order — the wire contract
+	 * sends the pair to ticketcheck for the map block (F2). Malformed or
+	 * out-of-range values are skipped rather than failing the submission;
+	 * the AnswerValidator already gated them on the happy path, this is
+	 * defense for replayed/stale answers_json rows.
+	 *
+	 * @param list<FormField> $fields
+	 * @param array<string,mixed> $answers
+	 * @return ?array{lat:float,lng:float}
+	 */
+	private function firstLocationAnswer(array $fields, array $answers): ?array
+	{
+		foreach ($fields as $field) {
+			if ($field->getType() !== FieldTypeRegistry::LOCATION) {
+				continue;
+			}
+			$v = $answers[$field->getFieldKey()] ?? null;
+			if (!is_array($v)) {
+				continue;
+			}
+			$lat = $v['lat'] ?? null;
+			$lng = $v['lng'] ?? null;
+			if (!is_numeric($lat) || !is_numeric($lng)) {
+				continue;
+			}
+			$flat = (float)$lat;
+			$flng = (float)$lng;
+			if ($flat < -90.0 || $flat > 90.0 || $flng < -180.0 || $flng > 180.0) {
+				continue;
+			}
+			return ['lat' => $flat, 'lng' => $flng];
+		}
+		return null;
 	}
 
 	private function findTokenFor(array $attachInput, string $tempId): ?string
@@ -267,8 +354,9 @@ class SubmissionService
 	 * ticketId; callers prove ownership via referenceCode + email.
 	 * @return array{linked:bool, ticketNumber:?string}
 	 */
-	public function linkTracking(Form $form, string $referenceCode, string $email): array
+	public function linkTracking(Form $form, string $referenceCode, string $email, ?string $trackingToken = null, string $locale = 'en'): array
 	{
+		$l10n = $this->l10nFactory->get('defectcheck', $locale);
 		try {
 			$report = $this->reports->findByReferenceCode($referenceCode);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
@@ -279,15 +367,26 @@ class SubmissionService
 		}
 		$email = trim($email);
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			throw new ValidationException(['email' => 'Enter a valid e-mail address.']);
+			throw new ValidationException(['email' => $l10n->t('Enter a valid e-mail address.')]);
 		}
 		// Bind only when the stored contact email matches — prevents anyone
 		// who learned a reference code from hijacking tracking to their own
-		// mailbox. Anonymous reports (no stored email) are linkable once:
-		// the first valid email wins, later changes are refused.
+		// mailbox. Anonymous reports (no stored email) require the bearer
+		// link token returned once at submit; without it ANY email would
+		// bind and the facade would issue a portal identity to an attacker
+		// who merely saw the reference code (admin API, screenshots).
+		// Mismatch collapses to the same NotFoundException as a bad ref —
+		// no token-validity oracle. Reports that predate the token column
+		// stay un-linkable on the anonymous path.
 		$stored = $report->getContactEmailHash();
-		if ($stored !== null && !hash_equals($stored, hash('sha256', strtolower($email)))) {
-			throw new DomainException('EMAIL_MISMATCH', 'This e-mail address does not match the report.', 403, ['email' => 'Use the e-mail address you gave when reporting.']);
+		if ($stored === null) {
+			$tokenHash = $report->getLinkTokenHash();
+			if ($tokenHash === null || !is_string($trackingToken)
+				|| !hash_equals($tokenHash, hash('sha256', $trackingToken))) {
+				throw new \OCA\DefectCheck\Exception\NotFoundException();
+			}
+		} elseif (!hash_equals($stored, hash('sha256', strtolower($email)))) {
+			throw new DomainException('EMAIL_MISMATCH', $l10n->t('This e-mail address does not match the report.'), 403, ['email' => $l10n->t('Use the e-mail address you gave when reporting.')]);
 		}
 		if ($report->getTrackingOptIn() && $stored !== null) {
 			// already linked — idempotent
@@ -296,18 +395,26 @@ class SubmissionService
 		$idem = 'link-' . hash('sha256', $report->getIdempotencyKey() . '|' . strtolower($email));
 		$result = $this->ticketcheck->linkReporter($idem, (int)$report->getTicketId(), $email, null);
 		if (!$result->ok) {
-			throw new DomainException('TRACKING_FAILED', 'Tracking could not be enabled right now. Please try again.', 502);
+			throw new DomainException('TRACKING_FAILED', $l10n->t('Tracking could not be enabled right now. Please try again.'), 502);
 		}
 		$report->setTrackingOptIn(true);
 		$report->setContactEmailHash(hash('sha256', strtolower($email)));
 		if (isset(($result->data ?? [])['guestIdentityId'])) {
 			$report->setGuestIdentityId((int)$result->data['guestIdentityId']);
 		}
-		$this->saveReport($report);
+		$this->saveReport($report, $l10n);
 		return [
 			'linked' => (bool)(($result->data ?? [])['linked'] ?? true),
 			'ticketNumber' => $report->getTicketNumber(),
 		];
+	}
+
+	/**
+	 * URL-safe 256-bit bearer token for the anonymous tracking opt-in.
+	 */
+	private static function newLinkToken(): string
+	{
+		return rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
 	}
 
 	/**
@@ -316,13 +423,13 @@ class SubmissionService
 	 * The catch stays anyway: a raw \OCP\DB\Exception must never surface
 	 * as an opaque 500 on the public surface.
 	 */
-	private function saveReport(Report $report): void
+	private function saveReport(Report $report, ?IL10N $l10n = null): void
 	{
 		try {
 			$this->reports->update($report);
 		} catch (\OCP\DB\Exception $e) {
 			if ($e->getReason() === \OCP\DB\Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
-				throw new DomainException('CONCURRENT_MODIFICATION', 'The report changed while saving — please try again.', 409);
+				throw new DomainException('CONCURRENT_MODIFICATION', ($l10n !== null ? $l10n->t('The report changed while saving — please try again.') : 'The report changed while saving — please try again.'), 409);
 			}
 			throw $e;
 		}

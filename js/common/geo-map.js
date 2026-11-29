@@ -43,25 +43,25 @@
 		return typeof window.L !== 'undefined' && window.L && window.L.map;
 	}
 
-	function markerIconUrls() {
-		const base = (window.OC && typeof window.OC.filePath === 'function')
+	function markerIconBase() {
+		return (window.OC && typeof window.OC.filePath === 'function')
 			? window.OC.filePath('defectcheck', 'img', 'leaflet')
 			: (((window.OC && typeof OC.getRootPath === 'function') ? OC.getRootPath() : '') + '/apps/defectcheck/img/leaflet');
-		return {
-			iconUrl: base + '/marker-icon.png',
-			iconRetinaUrl: base + '/marker-icon-2x.png',
-			shadowUrl: base + '/marker-shadow.png',
-			iconSize: [25, 41],
-			iconAnchor: [12, 41],
-			popupAnchor: [1, -34],
-			shadowSize: [41, 41],
-		};
 	}
 
 	function ensureDefaultIcon() {
 		if (!leafletReady()) return;
 		try {
-			window.L.Icon.Default.mergeOptions(markerIconUrls());
+			// Leaflet resolves default icons as imagePath + 'marker-icon.png'
+			// — passing absolute icon*Url options gets prefixed by the
+			// detected imagePath anyway and 404s. Set the directory instead.
+			window.L.Icon.Default.mergeOptions({
+				imagePath: markerIconBase() + '/',
+				iconSize: [25, 41],
+				iconAnchor: [12, 41],
+				popupAnchor: [1, -34],
+				shadowSize: [41, 41],
+			});
 		} catch (_) { /* ignore */ }
 	}
 
@@ -167,7 +167,11 @@
 				title: p.label || t('Pin'),
 				keyboard: true,
 			});
-			m.bindPopup(String(p.label || t('Pin')));
+			// bindPopup(string) treats the label as HTML — a stored label
+			// would be stored XSS. A textContent node is always inert.
+			const popupLabel = document.createElement('span');
+			popupLabel.textContent = String(p.label || t('Pin'));
+			m.bindPopup(popupLabel);
 			m.on('click', () => {
 				if (typeof o.onExistingClick === 'function') o.onExistingClick(p);
 			});
@@ -267,6 +271,154 @@
 	}
 
 	/**
+	 * Deterministic categorical pin hue — fixed 8-hue rotation hashed by
+	 * the category wire value (spec MH-05c). Returns the HUE only; the
+	 * lightness/saturation live in geo-map.css so dark/high-contrast
+	 * themes retune one place and legend dots can never disagree with
+	 * map pins (same function, same --dfc-pin-hue custom property).
+	 *
+	 * @param {string|null} key category wire value
+	 * @returns {number} 0–359
+	 */
+	var PIN_HUES = [210, 25, 150, 265, 45, 190, 330, 95];
+	function pinHue(key) {
+		var k = String(key === null || key === undefined ? '' : key);
+		var h = 0;
+		for (var i = 0; i < k.length; i++) {
+			h = ((h << 5) - h + k.charCodeAt(i)) | 0;
+		}
+		return PIN_HUES[Math.abs(h) % PIN_HUES.length];
+	}
+
+	function categoryDivIcon(key) {
+		return window.L.divIcon({
+			className: 'dfc-pin',
+			html: '<span class="dfc-pin__dot" style="--dfc-pin-hue:' + pinHue(key) + '" aria-hidden="true"></span>',
+			iconSize: [26, 30],
+			iconAnchor: [13, 30],
+			popupAnchor: [0, -28],
+		});
+	}
+
+	/**
+	 * Read-only overview map — one pin per located report, fit-bounds.
+	 * Popups are DOM nodes built by the caller (NN-05: never innerHTML
+	 * with stored data — the popup builder uses textContent).
+	 *
+	 * @param {object} opts
+	 * @param {HTMLElement} opts.host
+	 * @param {string} [opts.tileUrl]
+	 * @param {string} [opts.attribution]
+	 * @param {number} [opts.centerLat]
+	 * @param {number} [opts.centerLng]
+	 * @param {number} [opts.zoom]
+	 * @param {(pin: object) => Node} [opts.popupFor] — returns popup DOM
+	 * @param {string} [opts.unavailableText]
+	 * @returns {{ destroy: () => void, setPins: (pins: object[]) => void, invalidate: () => void, openPinFor: (id: number) => void }}
+	 */
+	function mountOverview(opts) {
+		const o = opts || {};
+		const host = o.host;
+		if (!host || !leafletReady()) {
+			if (host) {
+				host.className = (host.className + ' dfc-geo-map--unavailable').trim();
+				host.setAttribute('role', 'status');
+				host.textContent = o.unavailableText || t('Map could not load.');
+			}
+			return { destroy() { if (host) host.textContent = ''; }, setPins() {}, invalidate() {}, openPinFor() {} };
+		}
+		ensureDefaultIcon();
+		host.className = (host.className + ' dfc-geo-map').trim();
+
+		const reducedMotion = typeof window.matchMedia === 'function'
+			&& window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		let startLat = Number.isFinite(Number(o.centerLat)) ? Number(o.centerLat) : DEFAULT_CENTER[0];
+		let startLng = Number.isFinite(Number(o.centerLng)) ? Number(o.centerLng) : DEFAULT_CENTER[1];
+		let startZoom = Number.isFinite(Number(o.zoom)) ? Math.min(19, Math.max(1, Number(o.zoom))) : DEFAULT_ZOOM;
+
+		const map = window.L.map(host, {
+			zoomControl: true,
+			attributionControl: true,
+		}).setView([startLat, startLng], startZoom);
+
+		const tileUrl = typeof o.tileUrl === 'string' && /^https:\/\//.test(o.tileUrl)
+			? o.tileUrl
+			: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+		window.L.tileLayer(tileUrl, {
+			maxZoom: 19,
+			attribution: typeof o.attribution === 'string' && o.attribution !== ''
+				? o.attribution
+				: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+		}).addTo(map);
+
+		const layer = window.L.layerGroup().addTo(map);
+		const markers = {};
+		let fitted = false;
+
+		function setPins(pins) {
+			layer.clearLayers();
+			Object.keys(markers).forEach(function (k) { delete markers[k]; });
+			const valid = (Array.isArray(pins) ? pins : []).filter(function (p) {
+				return p && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng));
+			});
+			valid.forEach(function (p) {
+				const m = window.L.marker([Number(p.lat), Number(p.lng)], {
+					icon: categoryDivIcon(p.category),
+					keyboard: true,
+					title: typeof p.referenceCode === 'string' ? p.referenceCode : t('Report'),
+				});
+				if (typeof o.popupFor === 'function') {
+					const node = o.popupFor(p);
+					if (node instanceof Node) { m.bindPopup(node); }
+				}
+				m.__dfcReportId = Number(p.id);
+				markers[Number(p.id)] = m;
+				layer.addLayer(m);
+			});
+			if (valid.length > 0 && !fitted) {
+				fitted = true;
+				try {
+					const b = layer.getBounds();
+					if (b && b.isValid()) {
+						if (reducedMotion) { map.fitBounds(b.pad(0.15), { animate: false }); }
+						else { map.fitBounds(b.pad(0.15)); }
+					}
+				} catch (_) { /* ignore */ }
+			}
+		}
+
+		function openPinFor(id) {
+			const m = markers[Number(id)];
+			if (!m) { return; }
+			try {
+				if (reducedMotion) { map.setView(m.getLatLng(), Math.max(map.getZoom(), 13), { animate: false }); }
+				else { map.setView(m.getLatLng(), Math.max(map.getZoom(), 13)); }
+				m.openPopup();
+			} catch (_) { /* ignore */ }
+		}
+
+		const invalidate = () => {
+			try { map.invalidateSize(true); } catch (_) { /* ignore */ }
+		};
+		requestAnimationFrame(() => {
+			invalidate();
+			setTimeout(invalidate, 50);
+			setTimeout(invalidate, 200);
+		});
+
+		return {
+			destroy() {
+				try { map.remove(); } catch (_) { /* ignore */ }
+				host.textContent = '';
+			},
+			setPins,
+			invalidate,
+			openPinFor,
+		};
+	}
+
+	/**
 	 * Read-only map for the admin report detail — shows an existing pin,
 	 * no click/drag. Returns destroy().
 	 */
@@ -280,6 +432,10 @@
 		}
 		ensureDefaultIcon();
 		host.className = (host.className + ' dfc-geo-map dfc-geo-map--viewer').trim();
+		if (typeof o.ariaLabel === 'string' && o.ariaLabel !== '') {
+			host.setAttribute('role', 'region');
+			host.setAttribute('aria-label', o.ariaLabel);
+		}
 		const map = window.L.map(host, {
 			zoomControl: false,
 			attributionControl: true,
@@ -290,7 +446,7 @@
 			keyboard: false,
 			tap: false,
 			touchZoom: false,
-		}).setView([lat, lng], 16);
+		}).setView([lat, lng], Number.isFinite(Number(o.zoom)) ? Math.min(19, Math.max(1, Number(o.zoom))) : 16);
 		const tileUrl = typeof o.tileUrl === 'string' && /^https:\/\//.test(o.tileUrl)
 			? o.tileUrl
 			: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -301,9 +457,13 @@
 				: '&copy; OpenStreetMap',
 		}).addTo(map);
 		window.L.marker([lat, lng], { keyboard: false }).addTo(map);
-		requestAnimationFrame(() => { try { map.invalidateSize(true); } catch (_) { /* ignore */ } });
+		const invalidate = () => {
+			try { map.invalidateSize(true); } catch (_) { /* ignore */ }
+		};
+		requestAnimationFrame(() => { invalidate(); setTimeout(invalidate, 50); });
 		return {
 			destroy() { try { map.remove(); } catch (_) { /* ignore */ } host.textContent = ''; },
+			invalidate,
 		};
 	}
 
@@ -311,6 +471,8 @@
 		loadLeaflet,
 		mountPinPicker,
 		mountPinViewer,
+		mountOverview,
+		pinHue,
 		leafletReady,
 	};
 })();

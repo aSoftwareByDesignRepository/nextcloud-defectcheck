@@ -6,6 +6,7 @@ namespace OCA\DefectCheck\Service;
 
 use OCA\DefectCheck\Db\FormField;
 use OCA\DefectCheck\Exception\ValidationException;
+use OCP\IL10N;
 
 /**
  * Server-side answer validation against a form's field definitions.
@@ -25,22 +26,22 @@ class AnswerValidator
 	 * @return array<string,mixed> normalized answers keyed by field_key
 	 * @throws ValidationException
 	 */
-	public function validate(array $fields, array $answers): array
+	public function validate(array $fields, array $answers, string $locale = 'en', ?IL10N $l10n = null): array
 	{
 		$errors = [];
 		$normalized = [];
 		foreach ($fields as $field) {
 			$key = $field->getFieldKey();
 			$raw = $answers[$key] ?? null;
-			$label = LabelI18n::resolve($field->getLabelI18n(), 'en') ?: $key;
+			$label = LabelI18n::resolve($field->getLabelI18n(), $locale) ?: $key;
 			try {
-				$value = $this->validateField($field, $raw);
+				$value = $this->validateField($field, $raw, $l10n);
 			} catch (ValidationException $e) {
 				$errors = array_merge($errors, $e->getFields());
 				continue;
 			}
 			if ($field->getRequired() && $this->isEmpty($field->getType(), $value)) {
-				$errors[$key] = $label . ' is required.';
+				$errors[$key] = self::say($l10n, 'Required field: %s', [$label]);
 				continue;
 			}
 			$normalized[$key] = $value;
@@ -54,7 +55,7 @@ class AnswerValidator
 	/**
 	 * @throws ValidationException single-field
 	 */
-	private function validateField(FormField $field, mixed $raw): mixed
+	private function validateField(FormField $field, mixed $raw, ?IL10N $l10n): mixed
 	{
 		$key = $field->getFieldKey();
 		$type = $field->getType();
@@ -70,11 +71,11 @@ class AnswerValidator
 					return '';
 				}
 				if (!is_string($raw)) {
-					throw new ValidationException([$key => 'Enter text.']);
+					throw new ValidationException([$key => self::say($l10n, 'Enter text.')]);
 				}
 				$v = trim(mb_substr($raw, 0, self::MAX_TEXT));
 				if ($type === FieldTypeRegistry::PHONE && $v !== '' && preg_match('/^[+0-9 ()\/-]{5,30}$/', $v) !== 1) {
-					throw new ValidationException([$key => 'Enter a valid phone number.']);
+					throw new ValidationException([$key => self::say($l10n, 'Enter a valid phone number.')]);
 				}
 				return $v;
 
@@ -83,11 +84,11 @@ class AnswerValidator
 					return '';
 				}
 				if (!is_string($raw)) {
-					throw new ValidationException([$key => 'Enter an e-mail address.']);
+					throw new ValidationException([$key => self::say($l10n, 'Enter an e-mail address.')]);
 				}
 				$v = trim(mb_substr($raw, 0, 320));
 				if ($v !== '' && filter_var($v, FILTER_VALIDATE_EMAIL) === false) {
-					throw new ValidationException([$key => 'Enter a valid e-mail address.']);
+					throw new ValidationException([$key => self::say($l10n, 'Enter a valid e-mail address.')]);
 				}
 				return $v;
 
@@ -96,7 +97,7 @@ class AnswerValidator
 					return '';
 				}
 				if (!is_string($raw)) {
-					throw new ValidationException([$key => 'Enter text.']);
+					throw new ValidationException([$key => self::say($l10n, 'Enter text.')]);
 				}
 				return trim(mb_substr($raw, 0, self::MAX_TEXTAREA));
 
@@ -105,14 +106,14 @@ class AnswerValidator
 					return null;
 				}
 				if (!is_numeric($raw)) {
-					throw new ValidationException([$key => 'Enter a number.']);
+					throw new ValidationException([$key => self::say($l10n, 'Enter a number.')]);
 				}
 				$v = $raw + 0;
 				if (isset($config['min']) && is_numeric($config['min']) && $v < $config['min']) {
-					throw new ValidationException([$key => 'Number is too small.']);
+					throw new ValidationException([$key => self::say($l10n, 'Number is too small.')]);
 				}
 				if (isset($config['max']) && is_numeric($config['max']) && $v > $config['max']) {
-					throw new ValidationException([$key => 'Number is too large.']);
+					throw new ValidationException([$key => self::say($l10n, 'Number is too large.')]);
 				}
 				return $v;
 
@@ -121,11 +122,11 @@ class AnswerValidator
 					return null;
 				}
 				if (!is_string($raw)) {
-					throw new ValidationException([$key => 'Enter a date.']);
+					throw new ValidationException([$key => self::say($l10n, 'Enter a date.')]);
 				}
 				$dt = \DateTimeImmutable::createFromFormat('Y-m-d', $raw);
 				if ($dt === false || $dt->format('Y-m-d') !== $raw) {
-					throw new ValidationException([$key => 'Enter a valid date (YYYY-MM-DD).']);
+					throw new ValidationException([$key => self::say($l10n, 'Enter a valid date (YYYY-MM-DD).')]);
 				}
 				return $raw;
 
@@ -136,7 +137,7 @@ class AnswerValidator
 					return null;
 				}
 				if (!is_string($raw) || !in_array($raw, $options, true)) {
-					throw new ValidationException([$key => 'Choose a valid option.']);
+					throw new ValidationException([$key => self::say($l10n, 'Choose a valid option.')]);
 				}
 				return $raw;
 
@@ -146,12 +147,12 @@ class AnswerValidator
 					return [];
 				}
 				if (!is_array($raw) || count($raw) > self::MAX_MULTISELECT) {
-					throw new ValidationException([$key => 'Choose valid options.']);
+					throw new ValidationException([$key => self::say($l10n, 'Choose valid options.')]);
 				}
 				$out = [];
 				foreach ($raw as $v) {
 					if (!is_string($v) || !in_array($v, $options, true)) {
-						throw new ValidationException([$key => 'Choose valid options.']);
+						throw new ValidationException([$key => self::say($l10n, 'Choose valid options.')]);
 					}
 					if (!in_array($v, $out, true)) {
 						$out[] = $v;
@@ -172,7 +173,7 @@ class AnswerValidator
 				if ($raw === 'false' || $raw === '0' || $raw === 0) {
 					return false;
 				}
-				throw new ValidationException([$key => 'Invalid value.']);
+				throw new ValidationException([$key => self::say($l10n, 'Invalid value.')]);
 
 			case FieldTypeRegistry::PHOTO:
 				// Answers carry the list of staged tempIds; presence is
@@ -181,12 +182,12 @@ class AnswerValidator
 					return [];
 				}
 				if (!is_array($raw)) {
-					throw new ValidationException([$key => 'Invalid attachment list.']);
+					throw new ValidationException([$key => self::say($l10n, 'Invalid attachment list.')]);
 				}
 				$ids = [];
 				foreach ($raw as $v) {
 					if (!is_string($v) || !preg_match('/^[A-Za-z0-9_-]{16,64}$/', $v)) {
-						throw new ValidationException([$key => 'Invalid attachment reference.']);
+						throw new ValidationException([$key => self::say($l10n, 'Invalid attachment reference.')]);
 					}
 					$ids[] = $v;
 				}
@@ -197,22 +198,22 @@ class AnswerValidator
 					return null;
 				}
 				if (!is_array($raw)) {
-					throw new ValidationException([$key => 'Invalid location.']);
+					throw new ValidationException([$key => self::say($l10n, 'Invalid location.')]);
 				}
 				$lat = $raw['lat'] ?? null;
 				$lng = $raw['lng'] ?? null;
 				if (!is_numeric($lat) || !is_numeric($lng)) {
-					throw new ValidationException([$key => 'Invalid location.']);
+					throw new ValidationException([$key => self::say($l10n, 'Invalid location.')]);
 				}
 				$flat = (float)$lat;
 				$flng = (float)$lng;
 				if ($flat < -90 || $flat > 90 || $flng < -180 || $flng > 180) {
-					throw new ValidationException([$key => 'Invalid location.']);
+					throw new ValidationException([$key => self::say($l10n, 'Invalid location.')]);
 				}
 				return ['lat' => round($flat, 6), 'lng' => round($flng, 6)];
 
 			default:
-				throw new ValidationException([$key => 'Unknown field type.']);
+				throw new ValidationException([$key => self::say($l10n, 'Unknown field type.')]);
 		}
 	}
 
@@ -281,5 +282,18 @@ class AnswerValidator
 			$out[(string)$val] = (string)($loc[$i] ?? $val);
 		}
 		return $out;
+	}
+	/**
+	 * User-facing validation message — translated when the request carries
+	 * an IL10N (public submit), English literal otherwise (admin contexts
+	 * constructing the validator without a request locale).
+	 * @param list<string> $params
+	 */
+	private static function say(?IL10N $l10n, string $en, array $params = []): string
+	{
+		if ($l10n !== null) {
+			return $l10n->t($en, $params);
+		}
+		return $params === [] ? $en : (string)vsprintf($en, $params);
 	}
 }

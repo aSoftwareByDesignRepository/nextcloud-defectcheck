@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\DefectCheck\Service;
 
 use OCA\DefectCheck\Db\Form;
+use OCP\IL10N;
 
 /**
  * Starter form presets (US-010): facility, construction, municipal.
@@ -13,12 +14,12 @@ use OCA\DefectCheck\Db\Form;
 class PresetCatalog
 {
 	/** @return list<array{id:string,label:string,description:string,icon:string}> */
-	public static function list(): array
+	public static function list(IL10N $l10n): array
 	{
 		return [
-			['id' => 'facility', 'label' => 'Facility management', 'description' => 'Building defects: lighting, heating, doors, sanitary.', 'icon' => 'home'],
-			['id' => 'construction', 'label' => 'Construction site', 'description' => 'Site defects: safety, damage, missing work.', 'icon' => 'alert-triangle'],
-			['id' => 'municipal', 'label' => 'Municipal (Mängelmelder)', 'description' => 'Public space: potholes, litter, broken signs, playground damage.', 'icon' => 'map-pin'],
+			['id' => 'facility', 'label' => $l10n->t('Facility management'), 'description' => $l10n->t('Building defects: lighting, heating, doors, sanitary.'), 'icon' => 'home'],
+			['id' => 'construction', 'label' => $l10n->t('Construction site'), 'description' => $l10n->t('Site defects: safety, damage, missing work.'), 'icon' => 'alert-triangle'],
+			['id' => 'municipal', 'label' => $l10n->t('Municipal (Mängelmelder)'), 'description' => $l10n->t('Public space: potholes, litter, broken signs, playground damage.'), 'icon' => 'map-pin'],
 		];
 	}
 

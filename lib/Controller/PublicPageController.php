@@ -45,13 +45,23 @@ class PublicPageController extends Controller
 			return new NotFoundResponse();
 		}
 
+		// Locale pinning for embeds: ?locale= (or NC's ?forceLanguage=, which
+		// already drives template l10n) is forwarded into the API URLs the JS
+		// submits against, so label-i18n matches the rendered chrome.
+		$locale = $this->request->getParam('locale');
+		if (!is_string($locale) || preg_match('/^[a-zA-Z-]{2,8}$/', $locale) !== 1) {
+			$locale = $this->request->getParam('forceLanguage');
+		}
+		$localeQ = is_string($locale) && preg_match('/^[a-zA-Z-]{2,8}$/', $locale) === 1
+			? '?locale=' . rawurlencode($locale) : '';
+
 		$response = new TemplateResponse('defectcheck', 'public/report', [
 			'slug' => $form->getSlug(),
 			'ticketcheckAvailable' => $this->ticketcheck->isAvailable(),
-			'apiBase' => $this->url->linkToRoute('defectcheck.publicApi.getForm', ['slug' => $form->getSlug()]),
-			'attachmentsUrl' => $this->url->linkToRoute('defectcheck.publicApi.stageAttachment', ['slug' => $form->getSlug()]),
-			'submitUrl' => $this->url->linkToRoute('defectcheck.publicApi.submit', ['slug' => $form->getSlug()]),
-			'trackingUrl' => $this->url->linkToRoute('defectcheck.publicApi.linkTracking', ['slug' => $form->getSlug()]),
+			'apiBase' => $this->url->linkToRoute('defectcheck.publicApi.getForm', ['slug' => $form->getSlug()]) . $localeQ,
+			'attachmentsUrl' => $this->url->linkToRoute('defectcheck.publicApi.stageAttachment', ['slug' => $form->getSlug()]) . $localeQ,
+			'submitUrl' => $this->url->linkToRoute('defectcheck.publicApi.submit', ['slug' => $form->getSlug()]) . $localeQ,
+			'trackingUrl' => $this->url->linkToRoute('defectcheck.publicApi.linkTracking', ['slug' => $form->getSlug()]) . $localeQ,
 		], 'public');
 		// Self-contained public page: no external origins needed — except
 		// map tiles when this form actually renders a location pin picker.

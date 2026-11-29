@@ -12,6 +12,7 @@ use OCA\DefectCheck\Exception\ValidationException;
 use OCP\Files\AppData\IAppDataFactory;
 use OCP\Files\NotFoundException;
 use OCP\IConfig;
+use OCP\IL10N;
 
 /**
  * Staged attachment lifecycle: bound to (form, upload token), TTL 24h,
@@ -49,34 +50,34 @@ class TempAttachmentService
 	 * @return array{tempId:string, uploadToken:string, fileName:string, fileSize:int, mimeType:string}
 	 * @throws DomainException|ValidationException
 	 */
-	public function stage(Form $form, string $tmpPath, string $clientName, string $declaredMime, ?string $fieldKey, ?string $ip): array
+	public function stage(Form $form, string $tmpPath, string $clientName, string $declaredMime, ?string $fieldKey, ?string $ip, ?IL10N $l10n = null): array
 	{
 		if (!$form->getAttachmentsAllowed()) {
-			throw new DomainException('ATTACHMENTS_DISABLED', 'Attachments are not allowed on this form.', 403);
+			throw new DomainException('ATTACHMENTS_DISABLED', self::say($l10n, 'Attachments are not allowed on this form.'), 403);
 		}
 		$ipHash = $this->ipHasher->hash($ip);
 		if ($ipHash !== null) {
 			$recent = $this->files->countRecentByIpHash($ipHash, time() - 3600);
 			if ($recent >= $this->settings->getUploadPerIpHour()) {
 				$this->abuse->record(AbuseService::EVENT_UPLOAD_CAP, (int)$form->getId(), $ip);
-				throw new \OCA\DefectCheck\Exception\RateLimitedException('Upload limit reached. Please try again later.');
+				throw new \OCA\DefectCheck\Exception\RateLimitedException(self::say($l10n, 'Upload limit reached. Please try again later.'));
 			}
 		}
 
 		$size = filesize($tmpPath);
 		if ($size === false || $size === 0) {
-			throw new ValidationException(['file' => 'The uploaded file is empty.']);
+			throw new ValidationException(['file' => self::say($l10n, 'The uploaded file is empty.')]);
 		}
 		$maxBytes = $this->settings->getUploadMaxMb() * 1024 * 1024;
 		if ($size > $maxBytes) {
-			throw new ValidationException(['file' => 'The file is too large (max ' . $this->settings->getUploadMaxMb() . ' MB).']);
+			throw new ValidationException(['file' => self::say($l10n, 'The file is too large (max %s MB).', [(string)$this->settings->getUploadMaxMb()])]);
 		}
 
 		// Server-side sniffing — declared MIME is advisory only.
 		$sniffed = (new \finfo(FILEINFO_MIME_TYPE))->file($tmpPath) ?: '';
 		if (!isset(self::ALLOWED_MIMES[$sniffed])) {
 			$this->abuse->record(AbuseService::EVENT_INVALID_ATTACHMENT, (int)$form->getId(), $ip, ['mime' => $sniffed]);
-			throw new ValidationException(['file' => 'Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.']);
+			throw new ValidationException(['file' => self::say($l10n, 'Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.')]);
 		}
 
 		$token = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
@@ -137,13 +138,13 @@ class TempAttachmentService
 	 * @return list<array{tmpPath:string,originalName:string,size:int,mimeType:string}>
 	 * @throws ValidationException on any invalid reference
 	 */
-	public function consumeForReport(Form $form, array $tempIds, array $tokens, int $reportId): array
+	public function consumeForReport(Form $form, array $tempIds, array $tokens, int $reportId, ?IL10N $l10n = null): array
 	{
 		if (count($tempIds) !== count($tokens)) {
-			throw new ValidationException(['attachments' => 'Attachment tokens are missing.']);
+			throw new ValidationException(['attachments' => self::say($l10n, 'Attachment tokens are missing.')]);
 		}
 		if (count($tempIds) > self::MAX_PER_SUBMISSION) {
-			throw new ValidationException(['attachments' => 'Too many attachments (max ' . self::MAX_PER_SUBMISSION . ').']);
+			throw new ValidationException(['attachments' => self::say($l10n, 'Too many attachments (max %d).', [self::MAX_PER_SUBMISSION])]);
 		}
 		$out = [];
 		$now = time();
@@ -153,17 +154,17 @@ class TempAttachmentService
 				|| (int)$file->getFormId() !== (int)$form->getId()
 				|| $file->getExpiresAt() < $now
 				|| $file->getConsumedAt() !== null) {
-				throw new ValidationException(['attachments' => 'An attachment is no longer available. Please upload it again.']);
+				throw new ValidationException(['attachments' => self::say($l10n, 'An attachment is no longer available. Please upload it again.')]);
 			}
 			if (!hash_equals($file->getUploadTokenHash(), hash('sha256', (string)($tokens[$i] ?? '')))) {
 				$this->abuse->record(AbuseService::EVENT_INVALID_TOKEN, (int)$form->getId(), null, ['tempId' => $tempId]);
-				throw new ValidationException(['attachments' => 'An attachment is no longer available. Please upload it again.']);
+				throw new ValidationException(['attachments' => self::say($l10n, 'An attachment is no longer available. Please upload it again.')]);
 			}
 			if (!is_file($file->getStoragePath())) {
-				throw new ValidationException(['attachments' => 'An attachment is no longer available. Please upload it again.']);
+				throw new ValidationException(['attachments' => self::say($l10n, 'An attachment is no longer available. Please upload it again.')]);
 			}
 			if (!$this->files->markConsumed((int)$file->getId(), $reportId, $now)) {
-				throw new ValidationException(['attachments' => 'An attachment is no longer available. Please upload it again.']);
+				throw new ValidationException(['attachments' => self::say($l10n, 'An attachment is no longer available. Please upload it again.')]);
 			}
 			$out[] = [
 				'tmpPath' => $file->getStoragePath(),
@@ -281,5 +282,13 @@ class TempAttachmentService
 			$base = substr($base, 0, 200) ?: 'file';
 		}
 		return $base;
+	}
+	/** @param list<string|int> $params */
+	private static function say(?IL10N $l10n, string $en, array $params = []): string
+	{
+		if ($l10n !== null) {
+			return $l10n->t($en, $params);
+		}
+		return $params === [] ? $en : (string)vsprintf($en, $params);
 	}
 }

@@ -11,21 +11,21 @@
 	<description><![CDATA[
 # DefectCheck: structured defect reports from anyone, straight into TicketCheck
 
-DefectCheck adds a configurable public intake to your Nextcloud: admins define forms (fields, categories, privacy text), reporters file defects anonymously from any phone, and every report lands as a ticket in TicketCheck — no accounts, no email ping-pong, no spreadsheet.
+DefectCheck adds a configurable public intake to your Nextcloud: admins define forms (fields, categories, privacy text), reporters file defects anonymously from any phone, and every report lands as a ticket in TicketCheck. No accounts, no email ping-pong, no spreadsheet.
 
 ## Why teams install it
 
-- **Anonymous public reporting**: citizens, tenants and customers report defects in under two minutes — no Nextcloud account
-- **Admin-defined forms**: text, textarea, number, date, select, multiselect, checkbox, photo upload, location — mapped to TicketCheck categories
+- **Anonymous public reporting**: citizens, tenants and customers report defects in under two minutes, no Nextcloud account needed
+- **Admin-defined forms**: text, textarea, number, date, select, multiselect, checkbox, photo upload, location, mapped to TicketCheck categories
 - **Reference codes**: every report gets an unguessable reference; optional e-mail tracking through the TicketCheck guest portal
 - **Abuse-hardened**: per-IP rate limits, honeypot, staged-attachment caps, per-form kill switch
-- **TicketCheck native**: reports become normal tickets — agents work where they already work
+- **TicketCheck native**: reports become normal tickets; agents work where they already work
 
 ## Clear limits
 
-- Requires TicketCheck (hard dependency — the app cannot run without it).
+- Requires TicketCheck (hard dependency: the app cannot run without it).
 - Reporter tracking without an e-mail address is not possible by design.
-- Free tier: 1 published form. Multi-form, external embeds and advanced fields are DFC2-licensed.
+- Free tier: 1 published form. Multi-form, external embeds and advanced fields require a licence key.
 
 ## Requirements
 
@@ -37,21 +37,21 @@ DefectCheck adds a configurable public intake to your Nextcloud: admins define f
 	<description lang="de"><![CDATA[
 # DefectCheck: strukturierte Mängelmeldungen von jedem, direkt in TicketCheck
 
-DefectCheck ergänzt Ihre Nextcloud um eine konfigurierbare öffentliche Meldeoberfläche: Admins definieren Formulare (Felder, Kategorien, Datenschutztext), Meldende erfassen Mängel anonym vom Telefon, und jede Meldung landet als Ticket in TicketCheck — keine Konten, kein E-Mail-Ping-Pong, keine Tabelle.
+DefectCheck ergänzt Ihre Nextcloud um eine konfigurierbare öffentliche Meldeoberfläche: Admins definieren Formulare (Felder, Kategorien, Datenschutztext), Meldende erfassen Mängel anonym vom Telefon, und jede Meldung landet als Ticket in TicketCheck. Keine Konten, kein E-Mail-Ping-Pong, keine Tabelle.
 
 ## Warum Teams es installieren
 
-- **Anonyme öffentliche Meldung**: Bürger:innen, Mieter:innen und Kund:innen melden Mängel in unter zwei Minuten — ohne Nextcloud-Konto
-- **Admin-definierbare Formulare**: Text, Textarea, Zahl, Datum, Auswahl, Mehrfachauswahl, Checkbox, Foto-Upload, Standort — zugeordnet zu TicketCheck-Kategorien
+- **Anonyme öffentliche Meldung**: Bürger:innen, Mieter:innen und Kund:innen melden Mängel in unter zwei Minuten, ohne Nextcloud-Konto
+- **Admin-definierbare Formulare**: Text, Textarea, Zahl, Datum, Auswahl, Mehrfachauswahl, Checkbox, Foto-Upload, Standort, zugeordnet zu TicketCheck-Kategorien
 - **Referenzcodes**: jede Meldung erhält einen nicht erratbaren Code; optionale E-Mail-Verfolgung über das TicketCheck-Gästeportal
 - **Missbrauchsgehärtet**: IP-Ratenlimits, Honeypot, Upload-Limits, Abschalter pro Formular
-- **TicketCheck-nativ**: Meldungen werden normale Tickets — Agent:innen arbeiten dort, wo sie schon arbeiten
+- **TicketCheck-nativ**: Meldungen werden normale Tickets; Agent:innen arbeiten dort, wo sie schon arbeiten
 
 ## Klare Grenzen
 
-- Erfordert TicketCheck (harte Abhängigkeit — ohne TicketCheck läuft die App nicht).
+- Erfordert TicketCheck (harte Abhängigkeit: ohne TicketCheck läuft die App nicht).
 - Statusverfolgung ohne E-Mail-Adresse ist bewusst nicht möglich.
-- Free-Tier: 1 veröffentlichtes Formular. Mehrfachformulare, externe Einbettungen und erweiterte Felder sind DFC2-lizenziert.
+- Free-Tier: 1 veröffentlichtes Formular. Mehrfachformulare, externe Einbettungen und erweiterte Felder erfordern einen Lizenzschlüssel.
 
 ## Voraussetzungen
 

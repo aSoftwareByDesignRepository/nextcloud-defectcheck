@@ -24,7 +24,10 @@ import { login, credsFromEnv } from './helpers/auth.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const BASE = (process.env.NC_BASE_URL || 'http://localhost:8081').replace(/\/$/, '')
 const APP = `${BASE}/apps/defectcheck`
-const outDir = path.resolve(__dirname, '../../screenshots')
+const SHOT_LANG = (process.env.DFC_SHOT_LANG || 'en').replace(/[^a-z]/gi, '') || 'en'
+const outDir = SHOT_LANG === 'en'
+	? path.resolve(__dirname, '../../screenshots')
+	: path.resolve(__dirname, `../../screenshots-${SHOT_LANG}`)
 const DEMO_SLUG = 'municipal'
 const KEEP_SLUGS = new Set(['municipal', 'maengel'])
 
@@ -107,8 +110,8 @@ test.describe('App Store screenshots', () => {
 		await page.waitForTimeout(1500)
 		await shot(page, '01-musterstadt-embed.png')
 
-		// 02 — Public report form standalone (anonymous, English locale)
-		await page.goto(`${APP}/f/${DEMO_SLUG}?forceLanguage=en`, { waitUntil: 'domcontentloaded' })
+		// 02 — Public report form standalone (anonymous, capture locale)
+		await page.goto(`${APP}/f/${DEMO_SLUG}?forceLanguage=${SHOT_LANG}`, { waitUntil: 'domcontentloaded' })
 		await page.locator('.dfc-public-main, main').first().waitFor({ state: 'visible', timeout: 30_000 })
 		await page.waitForTimeout(1200)
 		await shot(page, '02-public-form.png')
@@ -136,7 +139,7 @@ test.describe('App Store screenshots', () => {
 		}
 
 		// 05 — Reports inbox with freshly seeded municipal reports on top
-		await seedReports(page)
+		if (SHOT_LANG === 'en') await seedReports(page)
 		await page.goto(`${APP}/reports`, { waitUntil: 'domcontentloaded' })
 		await page.locator('select').first().waitFor({ state: 'visible', timeout: 30_000 })
 		const formSelect = page.locator('select').first()
@@ -155,6 +158,8 @@ test.describe('App Store screenshots', () => {
 
 		// Mirror into screenshots/appstore/NN.png — info.xml advertises those
 		// URLs, so the capture run must keep the two families identical.
+		// Only the canonical en run writes the appstore mirror.
+		if (SHOT_LANG !== 'en') return
 		const appstoreDir = path.join(outDir, 'appstore')
 		fs.mkdirSync(appstoreDir, { recursive: true })
 		const names = [

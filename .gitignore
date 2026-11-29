@@ -4,6 +4,7 @@
 
 # Test / build artifacts
 /build/
+/screenshots-de/
 .phpunit.result.cache
 /test-results/
 /playwright-report/

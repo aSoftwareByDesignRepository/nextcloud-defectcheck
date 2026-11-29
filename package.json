@@ -11,6 +11,7 @@
 		"test:mutation": "php tests/Mutation/run-answer-validator-mutations.php && php tests/Mutation/run-dfc2-codec-mutations.php"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
 		"@playwright/test": "^1.62.0",
 		"vitest": "^3.0.0"
 	}

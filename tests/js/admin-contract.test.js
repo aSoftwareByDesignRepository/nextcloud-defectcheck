@@ -3,7 +3,7 @@
  * Admin builder — wire-contract tests: sentinel URL substitution (never a
  * magic number URL), field payload, dialog rules.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -120,5 +120,40 @@ describe('map pin picker (mark-a-spot)', () => {
 		expect(settings).toContain('mapTileUrl');
 		expect(settings).toContain('mapCenterLat');
 		expect(settings).toContain('DFCGeoMap.loadLeaflet');
+	});
+});
+
+describe('admin API authorization gate', () => {
+	const adminApi = readFileSync(join(root, 'lib/Controller/AdminApiController.php'), 'utf8');
+	it('every endpoint opts out of the NC-admin gate so app-admins work (assertAppAdmin is the real check)', () => {
+		const methods = [...adminApi.matchAll(/\tpublic function (\w+)\(/g)]
+			.map((m) => m[1])
+			.filter((n) => n !== '__construct');
+		expect(methods.length).toBeGreaterThan(10);
+		const gated = adminApi.match(/#\[NoAdminRequired\]/g) || [];
+		// one attribute per endpoint, stacked directly above it
+		for (const m of methods) {
+			expect(adminApi).toContain(`#[NoAdminRequired]\n\tpublic function ${m}(`);
+		}
+		expect(gated.length).toBe(methods.length);
+	});
+	it('every endpoint still asserts app-admin internally', () => {
+		const methods = [...adminApi.matchAll(/#\[NoAdminRequired\]\n\tpublic function (\w+)\([\s\S]*?\{(\s*\$this->assertAdmin\(\);)/g)];
+		expect(methods.length).toBeGreaterThan(10);
+	});
+});
+
+describe('page script load order (kernel must load first)', () => {
+	const pages = readdirSync(join(root, 'templates/pages')).filter((f) => f.endsWith('.php') && f !== '_chrome.php');
+	it('every template registers page scripts AFTER including _chrome.php (which loads app.js / window.DFC)', () => {
+		for (const f of pages) {
+			const s = readFileSync(join(root, 'templates/pages', f), 'utf8');
+			const chromeIdx = s.indexOf("_chrome.php");
+			if (chromeIdx < 0) continue;
+			const pageScripts = [...s.matchAll(/script\('defectcheck', '(pages|transfer)[^']*'\)/g)];
+			for (const m of pageScripts) {
+				expect(m.index, `${f}: ${m[0]} registered before _chrome.php include`).toBeGreaterThan(chromeIdx);
+			}
+		}
 	});
 });

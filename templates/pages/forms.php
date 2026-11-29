@@ -6,7 +6,6 @@
  */
 declare(strict_types=1);
 
-script('defectcheck', 'pages/forms');
 
 $_['pageId'] = 'forms';
 $_['pageTitle'] = $l->t('Forms');
@@ -17,6 +16,8 @@ $_['pageActions'] = !empty($_['isAppAdmin']) ? [
 ] : [];
 
 include __DIR__ . '/_chrome.php';
+script('defectcheck', 'pages/forms');
+
 ?>
 
 <section class="dfc-panel" aria-labelledby="dfc-forms-heading">

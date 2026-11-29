@@ -28,6 +28,7 @@ const PAGES = [
 	{ name: 'settings-license', url: '/apps/defectcheck/settings/license' },
 	{ name: 'settings-transfer', url: '/apps/defectcheck/settings/transfer' },
 	{ name: 'settings-support', url: '/apps/defectcheck/settings/support' },
+	{ name: 'settings-map', url: '/apps/defectcheck/settings/map' },
 ]
 
 test.describe('ATLAS_RENDERED_SURFACE_CONTRACT', () => {

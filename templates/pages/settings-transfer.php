@@ -6,8 +6,6 @@
  */
 declare(strict_types=1);
 
-script('defectcheck', 'transfer-bridge');
-script('defectcheck', 'transfer');
 style('defectcheck', 'common/transfer');
 
 $_['pageId'] = 'settings-transfer';
@@ -17,6 +15,9 @@ $_['pageIcon'] = 'share';
 $_['settingsSection'] = 'transfer';
 
 include __DIR__ . '/_chrome.php';
+script('defectcheck', 'transfer-bridge');
+script('defectcheck', 'transfer');
+
 ?>
 <div id="dfc-settings-transfer" data-dfc-section="transfer">
 	<?php include __DIR__ . '/../parts/settings/transfer.php'; ?>

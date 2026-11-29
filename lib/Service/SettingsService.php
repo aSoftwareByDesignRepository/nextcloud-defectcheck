@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\DefectCheck\Service;
 
+use OCA\DefectCheck\Exception\ValidationException;
 use OCP\IConfig;
 
 /**
@@ -189,31 +190,35 @@ class SettingsService
 		if (array_key_exists('honeypotField', $in) && is_string($in['honeypotField']) && preg_match('/^[a-z0-9_]{3,32}$/', $in['honeypotField']) === 1) {
 			$this->config->setAppValue(self::APP_ID, self::KEY_HONEYPOT_FIELD, $in['honeypotField']);
 		}
-		if (array_key_exists('mapTileUrl', $in) && is_string($in['mapTileUrl'])) {
-			$v = trim($in['mapTileUrl']);
-			if ($v !== '' && preg_match('/^https:\/\/[^\s]+$/', $v) === 1 && str_contains($v, '{z}')) {
-				$this->config->setAppValue(self::APP_ID, self::KEY_MAP_TILE_URL, $v);
+		if (array_key_exists('mapTileUrl', $in)) {
+			$v = is_string($in['mapTileUrl']) ? trim($in['mapTileUrl']) : '';
+			if ($v === '' || preg_match('/^https:\/\/[^\s]+$/', $v) !== 1 || !str_contains($v, '{z}')) {
+				throw new ValidationException(['mapTileUrl' => 'Enter an https tile URL containing {z} — e.g. https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png']);
 			}
+			$this->config->setAppValue(self::APP_ID, self::KEY_MAP_TILE_URL, $v);
 		}
-		if (array_key_exists('mapTileAttribution', $in) && is_string($in['mapTileAttribution'])) {
-			$v = trim($in['mapTileAttribution']);
-			if ($v !== '' && mb_strlen($v) <= 500) {
-				$this->config->setAppValue(self::APP_ID, self::KEY_MAP_TILE_ATTR, $v);
+		if (array_key_exists('mapTileAttribution', $in)) {
+			$v = is_string($in['mapTileAttribution']) ? trim($in['mapTileAttribution']) : '';
+			if ($v === '' || mb_strlen($v) > 500) {
+				throw new ValidationException(['mapTileAttribution' => 'Attribution is required (max 500 characters).']);
 			}
+			$this->config->setAppValue(self::APP_ID, self::KEY_MAP_TILE_ATTR, $v);
 		}
 		foreach ([['mapCenterLat', self::KEY_MAP_CENTER_LAT, -90.0, 90.0], ['mapCenterLng', self::KEY_MAP_CENTER_LNG, -180.0, 180.0]] as [$k, $key, $min, $max]) {
-			if (array_key_exists($k, $in) && is_numeric($in[$k])) {
-				$v = (float)$in[$k];
-				if ($v >= $min && $v <= $max) {
-					$this->config->setAppValue(self::APP_ID, $key, (string)$v);
+			if (array_key_exists($k, $in)) {
+				$v = is_numeric($in[$k]) ? (float)$in[$k] : null;
+				if ($v === null || $v < $min || $v > $max) {
+					throw new ValidationException([$k => 'Value out of range (' . $min . ' to ' . $max . ').']);
 				}
+				$this->config->setAppValue(self::APP_ID, $key, (string)$v);
 			}
 		}
-		if (array_key_exists('mapZoom', $in) && is_numeric($in['mapZoom'])) {
-			$v = (int)$in['mapZoom'];
-			if ($v >= 1 && $v <= 19) {
-				$this->config->setAppValue(self::APP_ID, self::KEY_MAP_ZOOM, (string)$v);
+		if (array_key_exists('mapZoom', $in)) {
+			$v = is_numeric($in['mapZoom']) ? (int)$in['mapZoom'] : null;
+			if ($v === null || $v < 1 || $v > 19) {
+				throw new ValidationException(['mapZoom' => 'Zoom must be between 1 and 19.']);
 			}
+			$this->config->setAppValue(self::APP_ID, self::KEY_MAP_ZOOM, (string)$v);
 		}
 	}
 

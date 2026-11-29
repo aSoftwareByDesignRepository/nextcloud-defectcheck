@@ -12,7 +12,6 @@
  */
 declare(strict_types=1);
 
-script('defectcheck', 'pages/settings');
 
 $_['pageId'] = 'settings-access';
 $_['pageTitle'] = $l->t('Access');
@@ -43,6 +42,8 @@ $picker = static function (string $prefix, string $labelId, string $label, array
 };
 
 include __DIR__ . '/_chrome.php';
+script('defectcheck', 'pages/settings');
+
 ?>
 <section class="dfc-panel" id="dfc-settings-access" data-dfc-section="access" aria-labelledby="dfc-settings-heading">
 	<h2 id="dfc-settings-heading" class="dfc-sr-only"><?php p($_['pageTitle']); ?></h2>

@@ -21,7 +21,7 @@
 }
 .dfc-list-row__main { flex: 1; display: flex; flex-direction: column; gap: var(--dfc-space-1); min-width: 12rem; }
 .dfc-list-row__badges { display: flex; gap: var(--dfc-space-2); }
-.dfc-list-row__actions { display: flex; gap: var(--dfc-space-2); }
+.dfc-list-row__actions { display: flex; gap: var(--dfc-space-2); flex-wrap: wrap; }
 
 .dfc-cards {
 	display: grid;

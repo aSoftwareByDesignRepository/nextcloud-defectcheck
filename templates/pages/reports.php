@@ -6,7 +6,6 @@
  */
 declare(strict_types=1);
 
-script('defectcheck', 'pages/reports');
 
 $_['pageId'] = 'reports';
 $_['pageTitle'] = $l->t('Reports');
@@ -14,6 +13,8 @@ $_['pageHelp'] = $l->t('Every accepted report, newest first.');
 $_['pageIcon'] = 'inbox';
 
 include __DIR__ . '/_chrome.php';
+script('defectcheck', 'pages/reports');
+
 ?>
 
 <section class="dfc-panel" aria-labelledby="dfc-reports-heading">

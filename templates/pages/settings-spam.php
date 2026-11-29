@@ -6,7 +6,6 @@
  */
 declare(strict_types=1);
 
-script('defectcheck', 'pages/settings');
 
 $_['pageId'] = 'settings-spam';
 $_['pageTitle'] = $l->t('Spam protection');
@@ -15,6 +14,8 @@ $_['pageIcon'] = 'shield';
 $_['settingsSection'] = 'spam';
 
 include __DIR__ . '/_chrome.php';
+script('defectcheck', 'pages/settings');
+
 ?>
 <section class="dfc-panel" id="dfc-settings-spam" data-dfc-section="spam" aria-labelledby="dfc-settings-heading">
 	<h2 id="dfc-settings-heading" class="dfc-sr-only"><?php p($_['pageTitle']); ?></h2>

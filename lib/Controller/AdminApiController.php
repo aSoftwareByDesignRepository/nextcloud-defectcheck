@@ -16,6 +16,7 @@ use OCA\DefectCheck\Db\FormFieldMapper;
 use OCA\DefectCheck\Db\ReportMapper;
 use OCP\IURLGenerator;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -47,6 +48,7 @@ class AdminApiController extends Controller
 		parent::__construct($appName, $request);
 	}
 
+	#[NoAdminRequired]
 	public function listForms(): JSONResponse
 	{
 		$this->assertAdmin();
@@ -65,6 +67,7 @@ class AdminApiController extends Controller
 		return $this->ok(['forms' => $out, 'license' => $this->license->state(), 'presets' => PresetCatalog::list()]);
 	}
 
+	#[NoAdminRequired]
 	public function createForm(): JSONResponse
 	{
 		$this->assertAdmin();
@@ -72,12 +75,14 @@ class AdminApiController extends Controller
 		return $this->ok(['form' => $this->adminDescriptor($form->getId())], 201);
 	}
 
+	#[NoAdminRequired]
 	public function getForm(int $id): JSONResponse
 	{
 		$this->assertAdmin();
 		return $this->ok(['form' => $this->adminDescriptor($id)]);
 	}
 
+	#[NoAdminRequired]
 	public function updateForm(int $id): JSONResponse
 	{
 		$this->assertAdmin();
@@ -85,6 +90,7 @@ class AdminApiController extends Controller
 		return $this->ok(['form' => $this->adminDescriptor((int)$form->getId())]);
 	}
 
+	#[NoAdminRequired]
 	public function deleteForm(int $id): JSONResponse
 	{
 		$this->assertAdmin();
@@ -92,6 +98,7 @@ class AdminApiController extends Controller
 		return $this->ok(['deleted' => true]);
 	}
 
+	#[NoAdminRequired]
 	public function setFields(int $id): JSONResponse
 	{
 		$this->assertAdmin();
@@ -104,6 +111,7 @@ class AdminApiController extends Controller
 		return $this->ok(['form' => $this->adminDescriptor($id)]);
 	}
 
+	#[NoAdminRequired]
 	public function publishForm(int $id): JSONResponse
 	{
 		$this->assertAdmin();
@@ -111,6 +119,7 @@ class AdminApiController extends Controller
 		return $this->ok(['form' => $this->adminDescriptor($id)]);
 	}
 
+	#[NoAdminRequired]
 	public function unpublishForm(int $id): JSONResponse
 	{
 		$this->assertAdmin();
@@ -118,6 +127,7 @@ class AdminApiController extends Controller
 		return $this->ok(['form' => $this->adminDescriptor($id)]);
 	}
 
+	#[NoAdminRequired]
 	public function setEnabled(int $id): JSONResponse
 	{
 		$this->assertAdmin();
@@ -127,6 +137,7 @@ class AdminApiController extends Controller
 		return $this->ok(['form' => $this->adminDescriptor($id)]);
 	}
 
+	#[NoAdminRequired]
 	public function listReports(int $id): JSONResponse
 	{
 		$this->assertAdmin();
@@ -146,6 +157,7 @@ class AdminApiController extends Controller
 		return $this->ok(['reports' => $out]);
 	}
 
+	#[NoAdminRequired]
 	public function importPreset(string $presetId): JSONResponse
 	{
 		$this->assertAdmin();
@@ -160,6 +172,7 @@ class AdminApiController extends Controller
 		return $this->ok(['form' => $this->adminDescriptor((int)$form->getId())], 201);
 	}
 
+	#[NoAdminRequired]
 	public function categories(): JSONResponse
 	{
 		$this->assertAdmin();
@@ -169,6 +182,7 @@ class AdminApiController extends Controller
 		]);
 	}
 
+	#[NoAdminRequired]
 	public function getSettings(): JSONResponse
 	{
 		$this->assertAdmin();
@@ -179,6 +193,7 @@ class AdminApiController extends Controller
 		]);
 	}
 
+	#[NoAdminRequired]
 	public function saveSettings(): JSONResponse
 	{
 		$this->assertAdmin();
@@ -202,6 +217,7 @@ class AdminApiController extends Controller
 	 * Directory search for the access pickers — app admins only, min 2
 	 * chars; `search` is canonical, `q` accepted as the legacy alias.
 	 */
+	#[NoAdminRequired]
 	public function directoryUsers(string $search = '', string $q = ''): JSONResponse
 	{
 		$this->assertAdmin();
@@ -212,6 +228,7 @@ class AdminApiController extends Controller
 		return $this->ok(['users' => $this->directory->searchUsers($query, 20)]);
 	}
 
+	#[NoAdminRequired]
 	public function directoryGroups(string $search = '', string $q = ''): JSONResponse
 	{
 		$this->assertAdmin();
@@ -222,6 +239,7 @@ class AdminApiController extends Controller
 		return $this->ok(['groups' => $this->directory->searchGroups($query, 20)]);
 	}
 
+	#[NoAdminRequired]
 	public function saveLicense(): JSONResponse
 	{
 		$this->assertAdmin();
@@ -230,6 +248,7 @@ class AdminApiController extends Controller
 		return $this->ok(['license' => $this->license->state()]);
 	}
 
+	#[NoAdminRequired]
 	public function deleteLicense(): JSONResponse
 	{
 		$this->assertAdmin();

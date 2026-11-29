@@ -16,9 +16,9 @@ test('ATLAS_VERTICAL_SCROLL_CONTRACT license page scrolls to end', async ({ page
 	await page.setViewportSize({ width: 1280, height: 640 })
 	await login(page, credsFromEnv('ADMIN'))
 	await page.goto('/apps/defectcheck/settings/license', { waitUntil: 'domcontentloaded' })
-	await page.waitForSelector('#dfc-license-page, #dfc-settings-license', { timeout: 45000 })
+	await page.waitForSelector('#dfc-settings-license', { timeout: 45000 })
 	await assertAtlasVerticalScrollReachable(page, {
 		scrollport: '#app-content',
-		target: '#dfc-license-page, #dfc-settings-save',
+		target: '#dfc-license-save, #dfc-license-remove, #dfc-settings-license',
 	})
 })

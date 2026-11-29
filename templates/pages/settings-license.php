@@ -11,7 +11,6 @@
  */
 declare(strict_types=1);
 
-script('defectcheck', 'pages/settings');
 
 $_['pageId'] = 'settings-license';
 $_['pageTitle'] = $l->t('License');
@@ -59,6 +58,8 @@ $tile = static function (string $label, string $value, string $variant, string $
 };
 
 include __DIR__ . '/_chrome.php';
+script('defectcheck', 'pages/settings');
+
 ?>
 <section class="dfc-panel" id="dfc-settings-license" data-dfc-section="license" aria-labelledby="dfc-settings-heading"
 	data-api-license="<?php p($apiLicense); ?>"

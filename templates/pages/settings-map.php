@@ -7,8 +7,6 @@
 declare(strict_types=1);
 
 style('defectcheck', 'geo-map');
-script('defectcheck', 'common/geo-map');
-script('defectcheck', 'pages/settings');
 
 $_['pageId'] = 'settings-map';
 $_['pageTitle'] = $l->t('Map');
@@ -17,6 +15,9 @@ $_['pageIcon'] = 'map-pin';
 $_['settingsSection'] = 'map';
 
 include __DIR__ . '/_chrome.php';
+script('defectcheck', 'common/geo-map');
+script('defectcheck', 'pages/settings');
+
 ?>
 <section class="dfc-panel" id="dfc-settings-map" data-dfc-section="map" aria-labelledby="dfc-settings-heading">
 	<h2 id="dfc-settings-heading" class="dfc-sr-only"><?php p($_['pageTitle']); ?></h2>

@@ -137,14 +137,13 @@ final class SubmissionPipelineTest extends TestCase
 		$res = $this->submissions->linkTracking($this->form, $ref, 'reporter@example.org', $out['trackingToken'], 'en');
 		self::assertTrue($res['linked']);
 
-		// Once bound, the stored email governs — a wrong email is refused,
-		// the right one idempotently re-links (no token needed anymore).
+		// Once bound, the stored email governs — a wrong email collapses to
+		// the same uniform 404 (no "valid ref, wrong email" oracle), the
+		// right one idempotently re-links (no token needed anymore).
 		try {
 			$this->submissions->linkTracking($this->form, $ref, 'other@example.org', null, 'en');
 			self::fail('wrong email must be refused after bind');
-		} catch (DomainException $e) {
-			self::assertSame('EMAIL_MISMATCH', $e->getErrorCode());
-			self::assertSame(403, $e->getHttpStatus());
+		} catch (NotFoundException) {
 		}
 		$again = $this->submissions->linkTracking($this->form, $ref, 'reporter@example.org', null, 'en');
 		self::assertTrue($again['linked']);

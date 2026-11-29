@@ -24,7 +24,13 @@ class IpHasher
 		}
 		$secret = (string)$this->config->getSystemValue('secret', '');
 		if ($secret === '') {
-			$secret = 'defectcheck-no-instance-secret';
+			// A publicly-known constant would make every hash rainbow-
+			// table-able; generate a per-install fallback once instead.
+			$secret = (string)$this->config->getAppValueString('defectcheck', 'ip_hash_fallback_salt', '');
+			if ($secret === '') {
+				$secret = bin2hex(random_bytes(32));
+				$this->config->setAppValueString('defectcheck', 'ip_hash_fallback_salt', $secret);
+			}
 		}
 		return hash_hmac('sha256', $ip, $secret . '|dfc-ip');
 	}

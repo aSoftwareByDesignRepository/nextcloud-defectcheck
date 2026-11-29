@@ -267,13 +267,13 @@ class SubmissionService
 			$report->setAttachmentCount(count($staged));
 		}
 		$fields = $this->fields->findByFormId((int)$form->getId());
-		// The first attempt's response (with the original link token) never
-		// reached the client — rotate so the retry response carries a valid
-		// token. The hash rides along on the save inside runFacadeLeg.
-		$linkToken = self::newLinkToken();
-		$report->setLinkTokenHash(hash('sha256', $linkToken));
-		return $this->runFacadeLeg($form, $report, $fields, $answers, $staged, $email, $displayName, $locale, $l10n)
-			+ ['trackingToken' => $linkToken];
+		// No trackingToken here: the token is minted once at insert and
+		// returned only in the response that performed the insert. A resume
+		// cannot re-emit it (only the hash is stored), and rotating it is
+		// NOT concurrency-safe — parallel resumes each overwrite
+		// link_token_hash via the entity save, orphaning every other
+		// racer's returned token (proven by the 4-way same-key race).
+		return $this->runFacadeLeg($form, $report, $fields, $answers, $staged, $email, $displayName, $locale, $l10n);
 	}
 
 	/**
@@ -386,7 +386,12 @@ class SubmissionService
 				throw new \OCA\DefectCheck\Exception\NotFoundException();
 			}
 		} elseif (!hash_equals($stored, hash('sha256', strtolower($email)))) {
-			throw new DomainException('EMAIL_MISMATCH', $l10n->t('This e-mail address does not match the report.'), 403, ['email' => $l10n->t('Use the e-mail address you gave when reporting.')]);
+			// Uniform 404, not EMAIL_MISMATCH: a distinguishing response is
+			// an oracle — probing emails against a leaked reference code
+			// would confirm which address the reporter used.
+			throw new \OCA\DefectCheck\Exception\NotFoundException(
+				$l10n->t('Report not found — check the reference code and e-mail address.'),
+			);
 		}
 		if ($report->getTrackingOptIn() && $stored !== null) {
 			// already linked — idempotent

@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 $_['pageId'] = 'reports';
 $_['pageTitle'] = $l->t('Reports');
-$_['pageHelp'] = $l->t('Every accepted report, newest first.');
+$_['pageHelp'] = $l->t('Every submitted report becomes a ticket in TicketCheck — newest first. Ticket numbers open the ticket there.');
 $_['pageIcon'] = 'inbox';
 
 include __DIR__ . '/_chrome.php';

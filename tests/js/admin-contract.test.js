@@ -157,3 +157,11 @@ describe('page script load order (kernel must load first)', () => {
 		}
 	});
 });
+
+describe('support settings page gets its data (empty-panel regression)', () => {
+	const pageController = readFileSync(join(root, 'lib/Controller/PageController.php'), 'utf8');
+	it('settings("support") passes supportUsLinks to the template', () => {
+		expect(pageController).toContain("'supportUsLinks' => new SupportUsLinks");
+		expect(pageController).toContain("use OCA\\DefectCheck\\Support\\SupportUsLinks;");
+	});
+});

@@ -122,9 +122,16 @@
 		var cards = document.getElementById('dfc-preset-cards');
 		if (presets && cards) {
 			presets.hidden = state.presets.length === 0;
+			var iconFor = function (name) {
+				var tpl = document.querySelector('template[data-dfc-icon="' + name + '"]');
+				return tpl ? tpl.innerHTML : '';
+			};
 			cards.innerHTML = state.presets.map(function (p) {
-				return '<div class="dfc-card"><h4>' + esc(p.label) + '</h4><p class="dfc-hint">' + esc(p.description) + '</p>' +
-					'<button type="button" class="dfc-btn dfc-btn--secondary" data-preset="' + esc(p.id) + '">' + esc(t('Use preset')) + '</button></div>';
+				return '<button type="button" class="dfc-card dfc-card--preset" data-preset="' + esc(p.id) + '">' +
+					'<span class="dfc-card--preset__icon" aria-hidden="true">' + iconFor(p.icon) + '</span>' +
+					'<span class="dfc-card--preset__body"><span class="dfc-card--preset__title">' + esc(p.label) + '</span>' +
+					'<span class="dfc-card--preset__hint">' + esc(p.description) + '</span></span>' +
+					'<span class="dfc-card--preset__cta">' + esc(t('Use preset')) + ' &rarr;</span></button>';
 			}).join('');
 			cards.querySelectorAll('[data-preset]').forEach(function (btn) {
 				btn.addEventListener('click', function () { importPreset(btn.dataset.preset); });

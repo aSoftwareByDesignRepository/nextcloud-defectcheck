@@ -39,6 +39,57 @@
 .dfc-card h4 { margin: 0; }
 .dfc-card .dfc-btn { align-self: flex-start; }
 
+/* Preset picker cards — whole card is the button (one CTA owner). */
+.dfc-card--preset {
+	all: unset;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: var(--dfc-space-2);
+	padding: var(--dfc-space-4);
+	border: 1px solid var(--color-border);
+	border-radius: var(--dfc-radius-md, 8px);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	cursor: pointer;
+	text-align: start;
+	transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.dfc-card--preset:hover {
+	border-color: var(--color-primary-element);
+	box-shadow: 0 2px 8px color-mix(in srgb, var(--color-main-text) 12%, transparent);
+	transform: translateY(-1px);
+}
+.dfc-card--preset:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 2px;
+}
+.dfc-card--preset:active { transform: none; }
+.dfc-card--preset__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: var(--dfc-radius-md, 8px);
+	background: var(--dfc-tint-info, color-mix(in srgb, var(--color-primary-element) 14%, var(--color-main-background)));
+	color: var(--color-primary-element);
+}
+.dfc-card--preset__icon .dfc-card--preset__svg { width: 22px; height: 22px; }
+.dfc-card--preset__body { display: flex; flex-direction: column; gap: var(--dfc-space-1); }
+.dfc-card--preset__title { font-weight: 600; font-size: var(--dfc-fs-md, 1rem); }
+.dfc-card--preset__hint { color: var(--color-text-maxcontrast); font-size: var(--dfc-fs-sm, .9rem); line-height: 1.35; }
+.dfc-card--preset__cta {
+	margin-top: auto;
+	color: var(--color-primary-element);
+	font-weight: 600;
+	font-size: var(--dfc-fs-sm, .9rem);
+}
+@media (forced-colors: active) {
+	.dfc-card--preset { border: 1px solid ButtonBorder; }
+	.dfc-card--preset:focus-visible { outline: 2px solid ButtonText; }
+}
+
 .dfc-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
@@ -668,4 +719,36 @@ fieldset { border: none; padding: 0; margin: 0 0 var(--dfc-space-4); }
 .oc-dialog button:not(.primary, .error, .warning, .success, .danger, .button-vue, .dfc-btn),
 .oc-dialog .button:not(.primary, .error, .warning, .success, .danger) {
 	border-color: var(--dfc-form-border, var(--color-border-maxcontrast, var(--color-border)));
+}
+
+/* Report detail expansion — inline answers, no modal; dl grid collapses to
+   stacked label/value pairs under the table-cards breakpoint. */
+.dfc-report-detail > td {
+	background: color-mix(in srgb, var(--color-primary-element-light, #e6f1f8) 40%, transparent);
+	padding: var(--dfc-space-4, 1rem);
+}
+.dfc-report-detail__answers {
+	display: grid;
+	grid-template-columns: minmax(8rem, max-content) 1fr;
+	gap: var(--dfc-space-2, .5rem) var(--dfc-space-4, 1rem);
+	margin: 0;
+}
+.dfc-report-detail__answers dt {
+	font-weight: 600;
+	color: var(--color-text-maxcontrast, #767676);
+	/* NC core apps.scss pins dl dt at width:130px + nowrap + text-align:end —
+	   inside a grid cell that pin overflows long labels into the dd. */
+	width: auto;
+	min-width: 0;
+	text-align: start;
+	white-space: normal;
+	overflow: visible;
+}
+.dfc-report-detail__answers dd {
+	margin: 0;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+.dfc-report-ticket {
+	font-weight: 600;
 }

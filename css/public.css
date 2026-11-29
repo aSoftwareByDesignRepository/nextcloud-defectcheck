@@ -44,8 +44,6 @@
 	font-size: var(--dfc-fs-lg, 1.1rem);
 	margin: 0;
 }
-.dfc-public-lead[hidden] { display: none; }
-
 .dfc-public-maintenance,
 .dfc-error {
 	background: var(--dfc-tint-danger);
@@ -62,6 +60,12 @@
 	border-radius: var(--dfc-radius-md, 8px);
 	padding: var(--dfc-space-3) var(--dfc-space-4);
 }
+
+/* NC core server.css sets display:block on section (author origin beats the
+   UA [hidden] rule) — same fix as admin surfaces.css: one scoped guard keeps
+   every toggle honest. The honeypot below deliberately stays visible-to-bots
+   (it never carries the hidden attribute). */
+.dfc-public-main [hidden] { display: none !important; }
 
 /* Honeypot: visually hidden but not display:none (some bots skip those). */
 .dfc-hp {
@@ -136,8 +140,6 @@
 	font-weight: 600;
 	margin: 0;
 }
-.dfc-field-error[hidden] { display: none; }
-
 .dfc-choices {
 	display: flex;
 	flex-direction: column;
@@ -290,8 +292,6 @@
 	padding-inline-start: var(--dfc-space-3);
 	margin: 0;
 }
-.dfc-privacy[hidden] { display: none; }
-
 .dfc-success {
 	background: var(--dfc-tint-success);
 	border-inline-start: 4px solid var(--color-success-text, var(--color-success));

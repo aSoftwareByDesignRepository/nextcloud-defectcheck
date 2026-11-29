@@ -26,6 +26,8 @@ script('defectcheck', 'pages/forms');
 		<div class="dfc-error" role="alert">
 			<?php p($l->t('TicketCheck is not enabled. DefectCheck requires it — install or enable TicketCheck, then reload.')); ?>
 		</div>
+	<?php else: ?>
+		<p class="dfc-hint"><?php p($l->t('Each form is a public defect-intake page — every submitted report becomes a ticket in TicketCheck.')); ?></p>
 	<?php endif; ?>
 	<div id="dfc-forms-list" class="dfc-list" aria-live="polite">
 		<p class="dfc-hint"><?php p($l->t('Loading…')); ?></p>
@@ -34,6 +36,12 @@ script('defectcheck', 'pages/forms');
 
 <section id="dfc-presets" class="dfc-panel" hidden aria-labelledby="dfc-presets-heading">
 	<h3 id="dfc-presets-heading"><?php p($l->t('Start from a preset')); ?></h3>
+	<?php
+	foreach (\OCA\DefectCheck\Service\PresetCatalog::list() as $dfcPreset):
+		if (empty($dfcPreset['icon'])) continue;
+	?>
+		<template data-dfc-icon="<?php p($dfcPreset['icon']); ?>"><?php print_unescaped(\OCA\DefectCheck\Service\IconCatalog::render($dfcPreset['icon'], 'dfc-card--preset__svg')); ?></template>
+	<?php endforeach; ?>
 	<div id="dfc-preset-cards" class="dfc-cards"></div>
 </section>
 

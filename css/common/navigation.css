@@ -68,6 +68,10 @@
 #content.app-defectcheck #app-navigation.dfc-nav .dfc-brand__text {
 	min-width: 0;
 	display: grid;
+	/* minmax(0,1fr) pins the implicit column to the flex slot — plain `auto`
+	   would size the track to max-content and overflow the nav on long
+	   localized subtitles (es: "Notificación pública de incidencias"). */
+	grid-template-columns: minmax(0, 1fr);
 	gap: var(--dfc-space-1);
 }
 
@@ -77,6 +81,7 @@
 	font-weight: 700;
 	line-height: var(--dfc-line-tight);
 	color: var(--dfc-text, var(--color-main-text));
+	overflow-wrap: break-word;
 }
 
 #content.app-defectcheck #app-navigation.dfc-nav .dfc-brand__subtitle {
@@ -84,10 +89,19 @@
 	color: var(--dfc-muted);
 	font-size: var(--dfc-fs-xs);
 	line-height: var(--dfc-line-base);
+	overflow-wrap: break-word;
 }
 
 #content.app-defectcheck #app-navigation.dfc-nav .dfc-brand .dfc-badge {
 	justify-self: start;
+	/* Long localized role pills must wrap inside the nav slot — the base
+	   badge is inline-flex + white-space:nowrap (view-components), so the
+	   label pins to max-content and clips at the nav edge
+	   (es: "Administrador de aplicaciones"). inline-block + normal +
+	   max-width lets the label wrap to a second line. */
+	display: inline-block;
+	white-space: normal;
+	max-width: 100%;
 }
 
 #content.app-defectcheck #app-navigation.dfc-nav .dfc-nav__body {

@@ -12,6 +12,7 @@ use OCA\DefectCheck\Service\LicenseService;
 use OCA\DefectCheck\Service\SettingsSectionCatalog;
 use OCA\DefectCheck\Service\SettingsService;
 use OCA\DefectCheck\Service\TicketcheckClient;
+use OCA\DefectCheck\Support\SupportUsLinks;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -97,6 +98,12 @@ class PageController extends Controller
 			$params += $this->accessParams();
 		} elseif ($section === 'license') {
 			$params += $this->licenseParams();
+		} elseif ($section === 'support') {
+			$params += ['supportUsLinks' => new SupportUsLinks(
+				'DefectCheck',
+				true,
+				$this->url->linkToRoute('defectcheck.page.settings', ['section' => 'license']),
+			)];
 		}
 		return new TemplateResponse('defectcheck', 'pages/settings-' . $section, $params + [
 			'isAppAdmin' => $isAppAdmin,

@@ -28,6 +28,9 @@
 	height: 0.45em;
 	border-radius: 50%;
 	flex-shrink: 0;
+	/* brand badge is inline-block (wraps) so flex `gap` does not apply —
+	   keep the dot off the first glyph */
+	margin-inline-end: var(--dfc-space-1, 4px);
 	background: var(--dfc-primary, var(--color-primary-element));
 }
 

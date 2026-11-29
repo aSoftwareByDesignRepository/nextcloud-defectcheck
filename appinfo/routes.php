@@ -30,6 +30,8 @@ return [
 			'requirements' => ['id' => '\d+']],
 		['name' => 'adminApi#listReports', 'url' => '/api/v1/admin/forms/{id}/reports', 'verb' => 'GET',
 			'requirements' => ['id' => '\d+']],
+		['name' => 'adminApi#getReport', 'url' => '/api/v1/admin/reports/{id}', 'verb' => 'GET',
+			'requirements' => ['id' => '\d+']],
 		['name' => 'adminApi#importPreset', 'url' => '/api/v1/admin/presets/{presetId}', 'verb' => 'POST',
 			'requirements' => ['presetId' => '[a-z-]+']],
 		['name' => 'adminApi#categories', 'url' => '/api/v1/admin/ticketcheck/categories', 'verb' => 'GET'],

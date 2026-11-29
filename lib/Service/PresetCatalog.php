@@ -12,13 +12,13 @@ use OCA\DefectCheck\Db\Form;
  */
 class PresetCatalog
 {
-	/** @return list<array{id:string,label:string,description:string}> */
+	/** @return list<array{id:string,label:string,description:string,icon:string}> */
 	public static function list(): array
 	{
 		return [
-			['id' => 'facility', 'label' => 'Facility management', 'description' => 'Building defects: lighting, heating, doors, sanitary.'],
-			['id' => 'construction', 'label' => 'Construction site', 'description' => 'Site defects: safety, damage, missing work.'],
-			['id' => 'municipal', 'label' => 'Municipal (Mängelmelder)', 'description' => 'Public space: potholes, litter, broken signs, playground damage.'],
+			['id' => 'facility', 'label' => 'Facility management', 'description' => 'Building defects: lighting, heating, doors, sanitary.', 'icon' => 'home'],
+			['id' => 'construction', 'label' => 'Construction site', 'description' => 'Site defects: safety, damage, missing work.', 'icon' => 'alert-triangle'],
+			['id' => 'municipal', 'label' => 'Municipal (Mängelmelder)', 'description' => 'Public space: potholes, litter, broken signs, playground damage.', 'icon' => 'map-pin'],
 		];
 	}
 

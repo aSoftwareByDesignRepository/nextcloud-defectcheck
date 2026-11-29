@@ -158,6 +158,34 @@ class AdminApiController extends Controller
 	}
 
 	#[NoAdminRequired]
+	public function getReport(int $id): JSONResponse
+	{
+		$this->assertAdmin();
+		$report = $this->reports->findById($id);
+		$fields = [];
+		foreach ($this->fields->findByFormId((int)$report->getFormId()) as $f) {
+			$fields[] = [
+				'key' => $f->getFieldKey(),
+				'type' => $f->getType(),
+				'label' => LabelI18n::decode($f->getLabelI18n()),
+			];
+		}
+		$answers = json_decode($report->getAnswersJson(), true);
+		return $this->ok(['report' => [
+			'id' => $report->getId(),
+			'formId' => $report->getFormId(),
+			'referenceCode' => $report->getReferenceCode(),
+			'ticketId' => $report->getTicketId(),
+			'ticketNumber' => $report->getTicketNumber(),
+			'attachmentCount' => $report->getAttachmentCount(),
+			'trackingOptIn' => $report->getTrackingOptIn(),
+			'createdAt' => $report->getCreatedAt(),
+			'answers' => is_array($answers) ? $answers : [],
+			'fields' => $fields,
+		]]);
+	}
+
+	#[NoAdminRequired]
 	public function importPreset(string $presetId): JSONResponse
 	{
 		$this->assertAdmin();

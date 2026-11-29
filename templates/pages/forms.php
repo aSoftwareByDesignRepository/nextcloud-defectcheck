@@ -36,15 +36,4 @@ include __DIR__ . '/_chrome.php';
 	<div id="dfc-preset-cards" class="dfc-cards"></div>
 </section>
 
-<dialog id="dfc-form-dialog" class="dfc-dialog" aria-labelledby="dfc-form-dialog-title">
-	<div class="dfc-dialog__inner" id="dfc-form-editor">
-		<h3 id="dfc-form-dialog-title"><?php p($l->t('Form')); ?></h3>
-		<div id="dfc-editor-body"></div>
-		<div class="dfc-dialog__actions">
-			<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-editor-cancel"><?php p($l->t('Cancel')); ?></button>
-			<button type="button" class="dfc-btn dfc-btn--primary" id="dfc-editor-save"><?php p($l->t('Save')); ?></button>
-		</div>
-	</div>
-</dialog>
-
 <?php include __DIR__ . '/../common/page-end.php'; ?>

@@ -1,6 +1,7 @@
 /**
- * DefectCheck settings pages — loads getSettings once, renders per-section
- * controls, saves via the settings or license endpoint.
+ * DefectCheck settings pages — access uses kernel directory pickers
+ * (never raw uid input), spam limits load via the settings API, license is
+ * server-rendered and only wires save/remove here.
  */
 (function () {
 	'use strict';
@@ -12,134 +13,255 @@
 	var sectionEl = document.querySelector('[data-dfc-section]');
 	if (!sectionEl) { return; }
 	var section = sectionEl.getAttribute('data-dfc-section');
-	var body = document.getElementById('dfc-settings-body');
-	var saveBtn = document.getElementById('dfc-settings-save');
-	var status = document.getElementById('dfc-settings-status');
+
+	var DFC = window.DFC || {};
 
 	function t(text) {
 		return typeof window.t === 'function' ? window.t('defectcheck', text) : text;
 	}
-	function esc(s) { var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
-
+	function toast(kind, msg) {
+		if (DFC.toast) { DFC.toast(kind, msg); }
+	}
 	function api(path, method, payload) {
 		return fetch(path, {
 			method: method,
 			headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'requesttoken': (OC && OC.requestToken) || '' },
 			credentials: 'same-origin',
 			body: payload !== undefined ? JSON.stringify(payload) : undefined
-		}).then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; }); });
+		}).then(function (r) {
+			return r.json().catch(function () { return {}; }).then(function (b) {
+				return { status: r.status, body: b };
+			});
+		});
 	}
-
-	var settings = null, license = null;
-
-	function field(name, label, input) {
-		return '<div class="dfc-field"><label for="' + esc(name) + '">' + esc(label) + '</label>' + input + '<p class="dfc-field-error" id="err-' + esc(name) + '" role="alert" hidden></p></div>';
-	}
-	function num(name, val, min) {
-		return '<input type="number" id="' + esc(name) + '" value="' + esc(String(val)) + '" min="' + esc(String(min || 1)) + '">';
-	}
-	function txt(name, val, ph) {
-		return '<input type="text" id="' + esc(name) + '" value="' + esc(val || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '>';
-	}
-	function chk(name, label, on) {
-		return '<label class="dfc-inline"><input type="checkbox" id="' + esc(name) + '"' + (on ? ' checked' : '') + '> ' + esc(label) + '</label>';
-	}
-
-	function render() {
-		var html = '';
-		if (section === 'access') {
-			html = '<fieldset><legend>' + esc(t('Access mode')) + '</legend>' +
-				'<label class="dfc-choice"><input type="radio" name="accessMode" value="open"' + (settings.accessMode !== 'restricted' ? ' checked' : '') + '> <span>' + esc(t('Open — every signed-in user')) + '</span></label>' +
-				'<label class="dfc-choice"><input type="radio" name="accessMode" value="restricted"' + (settings.accessMode === 'restricted' ? ' checked' : '') + '> <span>' + esc(t('Restricted — allowlist below')) + '</span></label></fieldset>' +
-				field('dfc-access-groups', t('Allowed groups (one group id per line)'), '<textarea id="dfc-access-groups" rows="3">' + esc((settings.accessGroups || []).join('\n')) + '</textarea>') +
-				field('dfc-access-users', t('Allowed users (one user id per line)'), '<textarea id="dfc-access-users" rows="3">' + esc((settings.accessUsers || []).join('\n')) + '</textarea>') +
-				field('dfc-app-admins', t('App admins (one user id per line)'), '<textarea id="dfc-app-admins" rows="3">' + esc((settings.appAdmins || []).join('\n')) + '</textarea>');
-		} else if (section === 'spam') {
-			html = field('dfc-submit-limit', t('Submissions per IP per hour'), num('dfc-submit-limit', settings.submitPerIpHour)) +
-				field('dfc-upload-limit', t('Uploads per IP per hour'), num('dfc-upload-limit', settings.uploadPerIpHour)) +
-				field('dfc-upload-mb', t('Max upload size (MB)'), num('dfc-upload-mb', settings.uploadMaxMb)) +
-				field('dfc-form-limit', t('Form reads per IP per hour'), num('dfc-form-limit', settings.formPerIpHour)) +
-				field('dfc-honeypot', t('Honeypot field name'), txt('dfc-honeypot', settings.honeypotField, 'dfc_website')) +
-				field('dfc-retention', t('Abuse log retention (days)'), num('dfc-retention', settings.abuseLogDays));
-		} else if (section === 'license') {
-			var st = license.licensed ? '<p class="dfc-success">' + esc(t('License active — up to %d forms and %d embeds. Valid until %s.').replace('%d', license.maxForms).replace('%d', license.maxEmbeds).replace('%s', license.validUntil || '—')) + '</p>' :
-				(license.expired ? '<p class="dfc-error">' + esc(t('Your license has expired.')) + '</p>' :
-				'<p class="dfc-hint">' + esc(t('Free plan: 1 published form. Paste a DFC2 key to unlock more.')) + '</p>');
-			html = st +
-				field('dfc-license-key', t('DFC2 license key'), '<textarea id="dfc-license-key" rows="4" placeholder="DFC2.…"></textarea>') +
-				(license.licensed ? '<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-license-remove">' + esc(t('Remove license')) + '</button>' : '');
+	function fieldErrors(fields) {
+		if (fields && Object.keys(fields).length && window.CheckFieldErrors) {
+			window.CheckFieldErrors.markValidationFields(fields);
 		}
-		body.innerHTML = html;
+	}
 
-		var rm = document.getElementById('dfc-license-remove');
-		if (rm) {
-			rm.addEventListener('click', function () {
-				api(urls.apiLicenseDelete, 'DELETE').then(function (res) {
-					if (res.body.success) { license = res.body.license; render(); status.textContent = t('License removed.'); }
+	var saveBtn = document.getElementById('dfc-settings-save');
+	var status = document.getElementById('dfc-settings-status');
+	var guard = (saveBtn && DFC.busyGuard) ? DFC.busyGuard(saveBtn) : null;
+
+	/* ---------- access: door mode + directory pickers ---------- */
+
+	var accessState = { admins: [], users: [], groups: [] };
+
+	function bindDirectoryPicker(prefix, stateKey, searchUrl, resultKey) {
+		var root = document.getElementById(prefix);
+		if (!root || !DFC.initPicker) { return; }
+		var input = document.getElementById(prefix + '-search');
+		var results = document.getElementById(prefix + '-results');
+		var chips = document.getElementById(prefix + '-chips');
+		if (!input || !results || !chips) { return; }
+		var pre = [];
+		try { pre = JSON.parse(root.getAttribute('data-initial') || '[]'); } catch (e) { pre = []; }
+		DFC.initPicker({
+			input: input,
+			results: results,
+			chips: chips,
+			selected: pre.map(function (u) {
+				return { id: u.id, label: (u.displayName || u.id) + (u.missing ? ' (' + t('removed') + ')' : '') };
+			}),
+			emptyText: t('No matches'),
+			errorText: t('Search failed'),
+			search: function (term, signal) {
+				return fetch(searchUrl + '?search=' + encodeURIComponent(term), {
+					headers: { 'Accept': 'application/json', 'requesttoken': (OC && OC.requestToken) || '' },
+					credentials: 'same-origin', signal: signal
+				}).then(function (r) { return r.json(); }).then(function (b) {
+					return ((b && b[resultKey]) || []).map(function (u) {
+						return { id: u.id, label: u.displayName || u.id };
+					});
+				});
+			},
+			onChange: function (ids) { accessState[stateKey] = ids; }
+		});
+		accessState[stateKey] = pre.map(function (u) { return u.id; });
+	}
+
+	function syncAccessVisibility() {
+		var mode = document.getElementById('dfc-access-mode');
+		var wrap = document.getElementById('dfc-access-allowlists');
+		var failClosed = document.getElementById('dfc-access-failclosed');
+		if (mode && wrap) { wrap.hidden = mode.value !== 'restricted'; }
+		if (failClosed) {
+			var empty = accessState.users.length === 0 && accessState.groups.length === 0;
+			failClosed.hidden = !(mode && mode.value === 'restricted' && empty);
+		}
+	}
+
+	function initAccess() {
+		bindDirectoryPicker('dfc-access-groups', 'groups', urls.apiDirectoryGroups || '', 'groups');
+		bindDirectoryPicker('dfc-access-users', 'users', urls.apiDirectoryUsers || '', 'users');
+		bindDirectoryPicker('dfc-app-admins', 'admins', urls.apiDirectoryUsers || '', 'users');
+		var mode = document.getElementById('dfc-access-mode');
+		if (mode) { mode.addEventListener('change', syncAccessVisibility); }
+		syncAccessVisibility();
+
+		if (!saveBtn) { return; }
+		saveBtn.addEventListener('click', function () {
+			if (guard && !guard.tryStart()) { return; }
+			if (status) { status.textContent = ''; }
+			var modeEl = document.getElementById('dfc-access-mode');
+			api(urls.apiSettings, 'POST', {
+				accessMode: modeEl && modeEl.value === 'restricted' ? 'restricted' : 'open',
+				accessGroups: accessState.groups,
+				accessUsers: accessState.users,
+				appAdmins: accessState.admins
+			}).then(function (res) {
+				if (guard) { guard.end(); }
+				if (res.body.success) {
+					if (status) { status.textContent = t('Saved.'); }
+					toast('success', t('Access settings saved.'));
+					syncAccessVisibility();
+				} else {
+					fieldErrors(res.body.fields);
+					var msg = res.body.message || t('Could not save.');
+					if (status) { status.textContent = msg; }
+					toast('error', msg);
+				}
+			}).catch(function () {
+				if (guard) { guard.end(); }
+				toast('error', t('Network error — please try again.'));
+			});
+		});
+	}
+
+	/* ---------- spam: numeric limits via the settings API ---------- */
+
+	function esc(s) { var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+	function field(name, label, input) {
+		return '<div class="dfc-field"><label for="' + esc(name) + '">' + esc(label) + '</label>' + input +
+			'<p class="dfc-field-error" id="err-' + esc(name) + '" role="alert" hidden></p></div>';
+	}
+	function num(name, val) {
+		return '<input type="number" id="' + esc(name) + '" value="' + esc(String(val)) + '" min="1">';
+	}
+
+	function initSpam() {
+		var body = document.getElementById('dfc-settings-body');
+		if (!body || !saveBtn) { return; }
+		api(urls.apiSettings, 'GET').then(function (res) {
+			if (!res.body.success) {
+				body.innerHTML = '<p class="dfc-error">' + esc(t('Could not load settings.')) + '</p>';
+				return;
+			}
+			var s = res.body.settings || {};
+			body.innerHTML =
+				field('dfc-submit-limit', t('Submissions per IP per hour'), num('dfc-submit-limit', s.submitPerIpHour)) +
+				field('dfc-upload-limit', t('Uploads per IP per hour'), num('dfc-upload-limit', s.uploadPerIpHour)) +
+				field('dfc-upload-mb', t('Max upload size (MB)'), num('dfc-upload-mb', s.uploadMaxMb)) +
+				field('dfc-form-limit', t('Form reads per IP per hour'), num('dfc-form-limit', s.formPerIpHour)) +
+				field('dfc-retention', t('Abuse log retention (days)'), num('dfc-retention', s.abuseLogDays)) +
+				field('dfc-honeypot', t('Honeypot field name'),
+					'<input type="text" id="dfc-honeypot" value="' + esc(s.honeypotField || '') + '" placeholder="dfc_website" pattern="[a-z0-9_]{3,32}">');
+		});
+		saveBtn.addEventListener('click', function () {
+			if (guard && !guard.tryStart()) { return; }
+			if (status) { status.textContent = ''; }
+			var val = function (id, dflt) {
+				var el = document.getElementById(id);
+				return parseInt(el && el.value, 10) || dflt;
+			};
+			api(urls.apiSettings, 'POST', {
+				submitPerIpHour: val('dfc-submit-limit', 10),
+				uploadPerIpHour: val('dfc-upload-limit', 30),
+				uploadMaxMb: val('dfc-upload-mb', 10),
+				formPerIpHour: val('dfc-form-limit', 120),
+				abuseLogDays: val('dfc-retention', 90),
+				honeypotField: ((document.getElementById('dfc-honeypot') || {}).value || '').trim()
+			}).then(function (res) {
+				if (guard) { guard.end(); }
+				if (res.body.success) {
+					if (status) { status.textContent = t('Saved.'); }
+					toast('success', t('Spam settings saved.'));
+				} else {
+					fieldErrors(res.body.fields);
+					var msg = res.body.message || t('Could not save.');
+					if (status) { status.textContent = msg; }
+					toast('error', msg);
+				}
+			}).catch(function () {
+				if (guard) { guard.end(); }
+				toast('error', t('Network error — please try again.'));
+			});
+		});
+	}
+
+	/* ---------- license: server-rendered, wire save/remove ---------- */
+
+	function licenseFeedback(msg, isError) {
+		var box = document.getElementById('dfc-license-feedback');
+		if (!box) { return; }
+		box.textContent = msg;
+		box.hidden = false;
+		box.classList.toggle('dfc-license-feedback--error', !!isError);
+		box.classList.toggle('dfc-license-feedback--success', !isError);
+	}
+
+	function initLicense() {
+		var root = document.getElementById('dfc-settings-license');
+		if (!root) { return; }
+		var keyInput = document.getElementById('dfc-license-key-input');
+		var keyError = document.getElementById('dfc-license-key-error');
+		var save = document.getElementById('dfc-license-save');
+		var remove = document.getElementById('dfc-license-remove');
+
+		function keyFail(msg) {
+			if (keyError) { keyError.textContent = msg; keyError.hidden = false; }
+			if (keyInput) { keyInput.setAttribute('aria-invalid', 'true'); }
+			licenseFeedback(msg, true);
+		}
+		if (keyInput) {
+			keyInput.addEventListener('input', function () {
+				keyInput.removeAttribute('aria-invalid');
+				if (keyError) { keyError.hidden = true; }
+			});
+		}
+		if (save) {
+			var saveGuard = DFC.busyGuard ? DFC.busyGuard(save) : null;
+			save.addEventListener('click', function () {
+				var key = (keyInput && keyInput.value || '').trim();
+				if (key === '') { keyFail(t('Please paste a license key.')); return; }
+				if (saveGuard && !saveGuard.tryStart()) { return; }
+				api(root.getAttribute('data-api-license'), 'POST', { license: key }).then(function (res) {
+					if (saveGuard) { saveGuard.end(); }
+					if (res.body.success) {
+						licenseFeedback(t('License saved.'), false);
+						toast('success', t('License saved.'));
+						window.location.reload();
+					} else {
+						keyFail((res.body.fields && res.body.fields.license) || res.body.message || t('This license key is invalid.'));
+					}
+				}).catch(function () {
+					if (saveGuard) { saveGuard.end(); }
+					keyFail(t('Network error — please try again.'));
+				});
+			});
+		}
+		if (remove) {
+			remove.addEventListener('click', function () {
+				var go = DFC.confirmDialog
+					? DFC.confirmDialog(t('Remove license'), t('Remove the license? Licensed forms and embeds are disabled until a new key is saved.'), { confirmLabel: t('Remove'), danger: true })
+					: Promise.resolve(false);
+				go.then(function (ok) {
+					if (!ok) { return; }
+					api(root.getAttribute('data-api-clear-license'), 'DELETE').then(function (res) {
+						if (res.body.success) {
+							toast('success', t('License removed.'));
+							window.location.reload();
+						} else {
+							licenseFeedback(res.body.message || t('Could not remove license.'), true);
+						}
+					});
 				});
 			});
 		}
 	}
 
-	function lines(id) {
-		return (document.getElementById(id).value || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-	}
-
-	saveBtn.addEventListener('click', function () {
-		status.textContent = '';
-		if (section === 'license') {
-			var key = (document.getElementById('dfc-license-key').value || '').trim();
-			if (key === '') { status.textContent = t('Paste a key first.'); return; }
-			api(urls.apiLicense, 'POST', { license: key }).then(function (res) {
-				if (res.body.success) {
-					license = res.body.license;
-					render();
-					status.textContent = t('License applied.');
-				} else {
-					var err = document.getElementById('err-dfc-license-key');
-					var msg = (res.body.fields && res.body.fields.license) || res.body.message || t('Invalid key.');
-					if (err) { err.textContent = msg; err.hidden = false; }
-					status.textContent = msg;
-				}
-			});
-			return;
-		}
-		var payload = {};
-		if (section === 'access') {
-			var mode = document.querySelector('input[name="accessMode"]:checked');
-			payload = {
-				accessMode: mode ? mode.value : 'open',
-				accessGroups: lines('dfc-access-groups'),
-				accessUsers: lines('dfc-access-users'),
-				appAdmins: lines('dfc-app-admins')
-			};
-		} else if (section === 'spam') {
-			payload = {
-				submitPerIpHour: parseInt(document.getElementById('dfc-submit-limit').value, 10) || 10,
-				uploadPerIpHour: parseInt(document.getElementById('dfc-upload-limit').value, 10) || 30,
-				uploadMaxMb: parseInt(document.getElementById('dfc-upload-mb').value, 10) || 10,
-				formPerIpHour: parseInt(document.getElementById('dfc-form-limit').value, 10) || 120,
-				honeypotField: (document.getElementById('dfc-honeypot').value || '').trim(),
-				abuseLogDays: parseInt(document.getElementById('dfc-retention').value, 10) || 90
-			};
-		}
-		api(urls.apiSettings, 'POST', payload).then(function (res) {
-			if (res.body.success) {
-				settings = res.body.settings;
-				status.textContent = t('Saved.');
-			} else {
-				status.textContent = res.body.message || t('Could not save.');
-			}
-		});
-	});
-
-	api(urls.apiSettings, 'GET').then(function (res) {
-		if (res.body.success) {
-			settings = res.body.settings;
-			license = res.body.license;
-			render();
-		} else {
-			body.innerHTML = '<p class="dfc-error">' + esc(t('Could not load settings.')) + '</p>';
-		}
-	});
+	if (section === 'access') { initAccess(); }
+	else if (section === 'spam') { initSpam(); }
+	else if (section === 'license') { initLicense(); }
 })();

@@ -1,0 +1,3 @@
+# DFCErrorCopy is an optional pack hook (error-copy pack synced in
+# expensecheck only); the kernel's guarded ref is a deliberate no-op here.
+js/app.js:DFCErrorCopy

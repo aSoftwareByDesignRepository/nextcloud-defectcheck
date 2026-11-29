@@ -1,5 +1,8 @@
 /**
  * DefectCheck admin — per-form report list (read-only).
+ * Table earns its place on desktop; on narrow screens it collapses to
+ * `dfc-table--cards` with `data-cell` labels — never a scroll trap
+ * (design-system table rule + product spec).
  */
 (function () {
 	'use strict';
@@ -8,6 +11,7 @@
 	if (!app) { return; }
 	var urls = {};
 	try { urls = JSON.parse(app.getAttribute('data-dfc-urls') || '{}'); } catch (e) { urls = {}; }
+	var DFC = window.DFC || {};
 
 	function t(text) {
 		return typeof window.t === 'function' ? window.t('defectcheck', text) : text;
@@ -30,7 +34,7 @@
 	api(urls.apiForms, 'GET').then(function (res) {
 		var forms = (res.body && res.body.forms) || [];
 		if (forms.length === 0) {
-			list.innerHTML = '<p class="dfc-hint">' + esc(t('No forms yet.')) + '</p>';
+			list.innerHTML = '<p class="dfc-empty">' + esc(t('No forms yet.')) + '</p>';
 			select.disabled = true;
 			return;
 		}
@@ -48,10 +52,10 @@
 		api((urls.apiFormReports || '').replace('__ID__', String(formId)), 'GET').then(function (res) {
 			var reports = (res.body && res.body.reports) || [];
 			if (reports.length === 0) {
-				list.innerHTML = '<p class="dfc-hint">' + esc(t('No reports yet.')) + '</p>';
+				list.innerHTML = '<p class="dfc-empty">' + esc(t('No reports yet.')) + '</p>';
 				return;
 			}
-			list.innerHTML = '<table class="dfc-table"><thead><tr>' +
+			list.innerHTML = '<table class="dfc-table dfc-table--cards"><thead><tr>' +
 				'<th>' + esc(t('Reference')) + '</th>' +
 				'<th>' + esc(t('Ticket')) + '</th>' +
 				'<th>' + esc(t('Files')) + '</th>' +
@@ -59,12 +63,15 @@
 				'<th>' + esc(t('Received')) + '</th>' +
 				'</tr></thead><tbody>' +
 				reports.map(function (r) {
-					return '<tr><td><code>' + esc(r.referenceCode) + '</code></td>' +
-						'<td>' + (r.ticketNumber ? esc(r.ticketNumber) : (r.ticketId ? '#' + r.ticketId : '—')) + '</td>' +
-						'<td>' + (r.attachmentCount || 0) + '</td>' +
-						'<td>' + (r.trackingOptIn ? esc(t('Yes')) : esc(t('No'))) + '</td>' +
-						'<td>' + esc(new Date(r.createdAt * 1000).toLocaleString()) + '</td></tr>';
+					return '<tr><td data-cell="' + esc(t('Reference')) + '"><code>' + esc(r.referenceCode) + '</code></td>' +
+						'<td data-cell="' + esc(t('Ticket')) + '">' + (r.ticketNumber ? esc(r.ticketNumber) : (r.ticketId ? '#' + r.ticketId : '—')) + '</td>' +
+						'<td data-cell="' + esc(t('Files')) + '">' + (r.attachmentCount || 0) + '</td>' +
+						'<td data-cell="' + esc(t('Tracking')) + '">' + (r.trackingOptIn ? esc(t('Yes')) : esc(t('No'))) + '</td>' +
+						'<td data-cell="' + esc(t('Received')) + '">' + esc(new Date(r.createdAt * 1000).toLocaleString()) + '</td></tr>';
 				}).join('') + '</tbody></table>';
+		}).catch(function () {
+			if (DFC.toast) { DFC.toast('error', t('Could not load reports.')); }
+			list.innerHTML = '<p class="dfc-error">' + esc(t('Could not load reports.')) + '</p>';
 		});
 	}
 })();

@@ -84,6 +84,8 @@ $_['urls'] = array_merge([
 	'apiFormEnabled' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.setEnabled', 'id', '__ID__'),
 	'apiFormReports' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.listReports', 'id', '__ID__'),
 	'apiPreset' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.adminApi.importPreset', 'presetId', '__PRESET__', 'facility'),
+	'apiDirectoryUsers' => $urlGenerator->linkToRoute('defectcheck.adminApi.directoryUsers'),
+	'apiDirectoryGroups' => $urlGenerator->linkToRoute('defectcheck.adminApi.directoryGroups'),
 	'publicForm' => RouteUrlTemplate::for($urlGenerator, 'defectcheck.publicPage.show', 'slug', '__SLUG__', 'dfc0'),
 	'settings' => $urlGenerator->linkToRoute('defectcheck.page.settingsIndex'),
 ], $_['urls'] ?? []);

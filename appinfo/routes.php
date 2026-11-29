@@ -36,6 +36,8 @@ return [
 
 		// Admin settings API
 		['name' => 'adminApi#getSettings', 'url' => '/api/v1/admin/settings', 'verb' => 'GET'],
+		['name' => 'adminApi#directoryUsers', 'url' => '/api/v1/admin/directory/users', 'verb' => 'GET'],
+		['name' => 'adminApi#directoryGroups', 'url' => '/api/v1/admin/directory/groups', 'verb' => 'GET'],
 		['name' => 'adminApi#saveSettings', 'url' => '/api/v1/admin/settings', 'verb' => 'POST'],
 		['name' => 'adminApi#saveLicense', 'url' => '/api/v1/admin/license', 'verb' => 'POST'],
 		['name' => 'adminApi#deleteLicense', 'url' => '/api/v1/admin/license', 'verb' => 'DELETE'],

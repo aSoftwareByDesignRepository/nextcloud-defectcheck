@@ -204,12 +204,12 @@
 			case 'email':
 				input = document.createElement('input');
 				input.type = 'email';
-				input.autocomplete = 'off';
+				input.autocomplete = 'email';
 				break;
 			case 'phone':
 				input = document.createElement('input');
 				input.type = 'tel';
-				input.autocomplete = 'off';
+				input.autocomplete = 'tel';
 				break;
 			case 'select':
 				input = document.createElement('select');

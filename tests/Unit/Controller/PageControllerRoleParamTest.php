@@ -6,7 +6,11 @@ namespace OCA\DefectCheck\Tests\Unit\Controller;
 
 use OCA\DefectCheck\ConfigTransfer\TransferReceiptStore;
 use OCA\DefectCheck\Controller\PageController;
+use OCA\DefectCheck\Db\FormMapper;
 use OCA\DefectCheck\Service\AccessService;
+use OCA\DefectCheck\Service\DirectoryOptionsService;
+use OCA\DefectCheck\Service\LicenseService;
+use OCA\DefectCheck\Service\SettingsService;
 use OCA\DefectCheck\Service\TicketcheckClient;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IConfig;
@@ -44,6 +48,16 @@ final class PageControllerRoleParamTest extends TestCase
 		$config = $this->createMock(IConfig::class);
 		$config->method('getAppValue')->willReturn('[]');
 
+		$directory = $this->createMock(DirectoryOptionsService::class);
+		$directory->method('resolveUsers')->willReturn([]);
+		$directory->method('resolveGroups')->willReturn([]);
+
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getAccessMode')->willReturn('open');
+		$settings->method('getAccessUsers')->willReturn([]);
+		$settings->method('getAccessGroups')->willReturn([]);
+		$settings->method('getAppAdmins')->willReturn([]);
+
 		return new PageController(
 			'defectcheck',
 			$this->createMock(IRequest::class),
@@ -53,6 +67,10 @@ final class PageControllerRoleParamTest extends TestCase
 			$this->createMock(IURLGenerator::class),
 			$this->createMock(IGroupManager::class),
 			new TransferReceiptStore($config, 'defectcheck'),
+			$directory,
+			$settings,
+			$this->createMock(LicenseService::class),
+			$this->createMock(FormMapper::class),
 		);
 	}
 

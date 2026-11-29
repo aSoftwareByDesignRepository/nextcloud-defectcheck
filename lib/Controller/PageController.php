@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace OCA\DefectCheck\Controller;
 
 use OCA\DefectCheck\ConfigTransfer\TransferReceiptStore;
+use OCA\DefectCheck\Db\FormMapper;
 use OCA\DefectCheck\Service\AccessService;
+use OCA\DefectCheck\Service\DirectoryOptionsService;
+use OCA\DefectCheck\Service\LicenseService;
 use OCA\DefectCheck\Service\SettingsSectionCatalog;
+use OCA\DefectCheck\Service\SettingsService;
 use OCA\DefectCheck\Service\TicketcheckClient;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -34,6 +38,10 @@ class PageController extends Controller
 		private readonly IURLGenerator $url,
 		private readonly IGroupManager $groupManager,
 		private readonly TransferReceiptStore $transferReceipts,
+		private readonly DirectoryOptionsService $directory,
+		private readonly SettingsService $settings,
+		private readonly LicenseService $license,
+		private readonly FormMapper $formMapper,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -79,13 +87,50 @@ class PageController extends Controller
 		if ($section === 'transfer' && !$isAppAdmin) {
 			return new RedirectResponse($this->url->linkToRoute('defectcheck.page.settings', ['section' => 'access']));
 		}
-		return new TemplateResponse('defectcheck', 'pages/settings-' . $section, [
+		$params = [
 			'section' => $section,
 			'sections' => SettingsSectionCatalog::all(),
-			'isAppAdmin' => $isAppAdmin,
 			'isSystemAdmin' => $this->groupManager->isAdmin($this->uid()),
 			'transferLastReceipt' => $this->transferReceipts->lastReceipt(),
+		];
+		if ($section === 'access') {
+			$params += $this->accessParams();
+		} elseif ($section === 'license') {
+			$params += $this->licenseParams();
+		}
+		return new TemplateResponse('defectcheck', 'pages/settings-' . $section, $params + [
+			'isAppAdmin' => $isAppAdmin,
 		]);
+	}
+
+	/** Resolved directory entries for the access pickers (chips need names). */
+	private function accessParams(): array
+	{
+		$mode = $this->settings->getAccessMode();
+		$users = $this->settings->getAccessUsers();
+		$groups = $this->settings->getAccessGroups();
+		return [
+			'accessMode' => $mode,
+			'accessAppAdmins' => $this->directory->resolveUsers($this->settings->getAppAdmins()),
+			'accessAllowedUsers' => $this->directory->resolveUsers($users),
+			'accessAllowedGroups' => $this->directory->resolveGroups($groups),
+			'accessFailClosed' => $mode === 'restricted' && $users === [] && $groups === [],
+		];
+	}
+
+	/** DFC2 license state + live quota usage for the license tiles. */
+	private function licenseParams(): array
+	{
+		$state = $this->license->state();
+		return [
+			'licenseState' => $state,
+			'licenseFormsUsed' => $this->formMapper->countPublished(),
+			'licenseFormsLimit' => $state['maxForms'],
+			'licenseEmbedsLimit' => $state['maxEmbeds'],
+			'licenseApiUrl' => $this->url->linkToRoute('defectcheck.adminApi.saveLicense'),
+			'licenseClearApiUrl' => $this->url->linkToRoute('defectcheck.adminApi.deleteLicense'),
+			'licenseInstanceId' => \OC::$server->get(\OCP\IConfig::class)->getSystemValue('instanceid', ''),
+		];
 	}
 
 	private function assert(): void

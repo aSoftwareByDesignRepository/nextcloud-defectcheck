@@ -53,7 +53,7 @@
 	font: inherit;
 	background-color: var(--color-main-background);
 	color: var(--color-main-text);
-	min-height: 40px;
+	min-height: 44px;
 }
 .dfc-inline { display: flex; align-items: center; gap: var(--dfc-space-2); font-weight: 600; }
 .dfc-inline input { width: 20px; height: 20px; margin: 0; }
@@ -66,12 +66,9 @@
 }
 .dfc-editor-field legend { font-weight: 700; padding-inline: var(--dfc-space-2); }
 
-.dfc-dialog { border: none; border-radius: var(--dfc-radius-lg, 12px); padding: 0; max-width: 52rem; width: min(52rem, 92vw); }
-.dfc-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
-.dfc-dialog__inner { padding: var(--dfc-space-5); max-height: 80vh; overflow-y: auto; }
-.dfc-dialog__inner h3 { margin-block-start: 0; }
-.dfc-dialog__actions { display: flex; justify-content: flex-end; gap: var(--dfc-space-3); margin-block-start: var(--dfc-space-4); }
-.dfc-dialog__actions--top { justify-content: flex-start; }
+/* Secondary action row inside a kernel dialog body (publish/enable/etc.) —
+ * layout chrome itself lives in synced common/dialogs.css+surfaces.css. */
+.dfc-dialog__actions--top { justify-content: flex-start; border-top: 0; padding-block-start: var(--dfc-space-2); }
 
 .dfc-table { width: 100%; border-collapse: collapse; }
 .dfc-table th, .dfc-table td { text-align: start; padding: var(--dfc-space-2) var(--dfc-space-3); border-block-end: 1px solid var(--color-border); }
@@ -88,9 +85,8 @@
 	font: inherit;
 	background-color: var(--color-main-background);
 	color: var(--color-main-text);
-	min-height: 40px;
+	min-height: 44px;
 }
-.dfc-field-error { color: var(--color-error-text, var(--color-error)); font-weight: 600; margin: 0; }
 .dfc-error {
 	background: var(--dfc-tint-danger);
 	border-inline-start: 4px solid var(--color-error-text, var(--color-error));
@@ -104,8 +100,6 @@
 	border-radius: var(--dfc-radius-md, 8px);
 	padding: var(--dfc-space-3) var(--dfc-space-4);
 }
-.dfc-choice { display: flex; align-items: center; gap: var(--dfc-space-3); padding: var(--dfc-space-2); min-height: 44px; }
-.dfc-choice input { width: 20px; height: 20px; margin: 0; }
 .dfc-sr-only {
 	position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
 	overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;

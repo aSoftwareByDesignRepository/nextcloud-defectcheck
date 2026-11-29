@@ -11,6 +11,10 @@ import { describe, expect, it } from 'vitest';
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const forms = readFileSync(join(root, 'js/pages/forms.js'), 'utf8');
 const settings = readFileSync(join(root, 'js/pages/settings.js'), 'utf8');
+const reports = readFileSync(join(root, 'js/pages/reports.js'), 'utf8');
+const tplAccess = readFileSync(join(root, 'templates/pages/settings-access.php'), 'utf8');
+const tplLicense = readFileSync(join(root, 'templates/pages/settings-license.php'), 'utf8');
+const tplForms = readFileSync(join(root, 'templates/pages/forms.php'), 'utf8');
 
 describe('route URL sentinels (api-security §9)', () => {
 	it('substitutes __ID__ instead of concatenating ids', () => {
@@ -43,5 +47,54 @@ describe('design-system constraints', () => {
 	it('escapes interpolated values', () => {
 		expect(forms).toContain('function esc(');
 		expect(forms).toContain('esc(f.slug)');
+	});
+});
+
+describe('kernel dialog + toast usage', () => {
+	it('forms editor runs on DFC.openDialog (no hand-rolled <dialog>)', () => {
+		expect(forms).toContain('DFC.openDialog');
+		expect(forms).toContain('DFC.confirmDialog');
+		expect(forms).not.toContain('showModal');
+		expect(tplForms).not.toContain('<dialog');
+	});
+	it('toasts go through the kernel export (DFCToasts/DfcToasts regression)', () => {
+		for (const src of [forms, settings, reports]) {
+			expect(src).not.toContain('DfcToasts');
+		}
+		expect(forms).toContain('DFC.toast');
+	});
+	it('editor keeps e2e-stable ids', () => {
+		expect(forms).toContain("id = 'dfc-form-dialog'");
+		expect(forms).toContain("'dfc-editor-cancel'");
+		expect(forms).toContain("'dfc-editor-save'");
+	});
+});
+
+describe('access settings: directory pickers (never raw uid typing)', () => {
+	it('template ships combobox pickers, not uid textareas', () => {
+		expect(tplAccess).toContain('role="combobox"');
+		expect(tplAccess).toContain('dfc-picker__results');
+		expect(tplAccess).toContain('dfc-picker__chips');
+		expect(tplAccess).not.toMatch(/textarea[^>]*uid|one per line/i);
+	});
+	it('settings.js wires kernel initPicker against the search endpoints', () => {
+		expect(settings).toContain('DFC.initPicker');
+		expect(settings).toContain('apiDirectoryUsers');
+		expect(settings).toContain('apiDirectoryGroups');
+	});
+});
+
+describe('license settings: shared license-page classes', () => {
+	it('template renders dfc-license-* surface, not bespoke markup', () => {
+		expect(tplLicense).toContain('dfc-license-stat-tile');
+		expect(tplLicense).toContain('dfc-license-callout');
+		expect(tplLicense).toContain('dfc-license-key-input');
+	});
+});
+
+describe('reports table: cards collapse on mobile (spec §table rule)', () => {
+	it('table earns dfc-table--cards with data-cell labels', () => {
+		expect(reports).toContain('dfc-table--cards');
+		expect(reports).toContain('data-cell');
 	});
 });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\DefectCheck\Controller;
 
 use OCA\DefectCheck\Service\AccessService;
+use OCA\DefectCheck\Service\DirectoryOptionsService;
 use OCA\DefectCheck\Service\FormService;
 use OCA\DefectCheck\Service\LabelI18n;
 use OCA\DefectCheck\Service\LicenseService;
@@ -41,6 +42,7 @@ class AdminApiController extends Controller
 		private readonly FormFieldMapper $fields,
 		private readonly IUserSession $userSession,
 		private readonly IURLGenerator $url,
+		private readonly DirectoryOptionsService $directory,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -180,8 +182,44 @@ class AdminApiController extends Controller
 	public function saveSettings(): JSONResponse
 	{
 		$this->assertAdmin();
-		$this->settings->save($this->body());
+		$body = $this->body();
+		// uid/gid-typed lists: drop ids that no longer exist — a stale id can
+		// never grant access, and writing it back would keep a dead chip.
+		if (array_key_exists('accessUsers', $body) && is_array($body['accessUsers'])) {
+			$body['accessUsers'] = $this->directory->existingUserIds($body['accessUsers']);
+		}
+		if (array_key_exists('appAdmins', $body) && is_array($body['appAdmins'])) {
+			$body['appAdmins'] = $this->directory->existingUserIds($body['appAdmins']);
+		}
+		if (array_key_exists('accessGroups', $body) && is_array($body['accessGroups'])) {
+			$body['accessGroups'] = $this->directory->existingGroupIds($body['accessGroups']);
+		}
+		$this->settings->save($body);
 		return $this->ok(['settings' => $this->settings->getAll()]);
+	}
+
+	/**
+	 * Directory search for the access pickers — app admins only, min 2
+	 * chars; `search` is canonical, `q` accepted as the legacy alias.
+	 */
+	public function directoryUsers(string $search = '', string $q = ''): JSONResponse
+	{
+		$this->assertAdmin();
+		$query = trim($search !== '' ? $search : $q);
+		if (mb_strlen($query) < 2) {
+			return $this->ok(['users' => []]);
+		}
+		return $this->ok(['users' => $this->directory->searchUsers($query, 20)]);
+	}
+
+	public function directoryGroups(string $search = '', string $q = ''): JSONResponse
+	{
+		$this->assertAdmin();
+		$query = trim($search !== '' ? $search : $q);
+		if (mb_strlen($query) < 2) {
+			return $this->ok(['groups' => []]);
+		}
+		return $this->ok(['groups' => $this->directory->searchGroups($query, 20)]);
 	}
 
 	public function saveLicense(): JSONResponse

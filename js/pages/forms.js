@@ -1,7 +1,9 @@
 /**
  * DefectCheck admin — form list + builder on the admin REST API.
  * All mutation endpoints return {form}; the list + license state come
- * from GET /admin/forms.
+ * from GET /admin/forms. The editor runs on the kernel's DFC.openDialog
+ * (shared chrome: head + close, focus trap/restore, dirty-close guard,
+ * busy state) — no hand-rolled dialog.
  */
 (function () {
 	'use strict';
@@ -11,6 +13,7 @@
 	var urls = {};
 	try { urls = JSON.parse(app.getAttribute('data-dfc-urls') || '{}'); } catch (e) { urls = {}; }
 
+	var DFC = window.DFC || {};
 	var state = { forms: [], license: null, presets: [], current: null, categories: [] };
 
 	function t(text) {
@@ -35,9 +38,9 @@
 		});
 	}
 
-	function notify(msg, isErr) {
-		if (window.DfcToasts) { window.DfcToasts.show(msg, isErr ? 'error' : 'success'); return; }
-		var region = document.getElementById(isErr ? 'dfc-alert-region' : 'dfc-live-region');
+	function notify(msg, kind) {
+		if (DFC.toast) { DFC.toast(kind, msg); return; }
+		var region = document.getElementById(kind === 'error' ? 'dfc-alert-region' : 'dfc-live-region');
 		if (region) { region.textContent = msg; }
 	}
 
@@ -47,9 +50,22 @@
 		return d.innerHTML;
 	}
 
+	function showErrors(body) {
+		if (body && body.fields && window.CheckFieldErrors) {
+			window.CheckFieldErrors.markValidationFields(body.fields);
+		}
+		var msg = (body && body.message) || t('Could not save.');
+		if (body && body.fields) {
+			var parts = [];
+			Object.keys(body.fields).forEach(function (k) { parts.push(k + ': ' + body.fields[k]); });
+			msg = parts.join(' · ') || msg;
+		}
+		notify(msg, 'error');
+	}
+
 	function load() {
 		api(urls.apiForms, 'GET').then(function (res) {
-			if (!res.body.success) { notify(t('Could not load forms.'), true); return; }
+			if (!res.body.success) { notify(t('Could not load forms.'), 'error'); return; }
 			state.forms = res.body.forms || [];
 			state.license = res.body.license || null;
 			state.presets = res.body.presets || [];
@@ -64,7 +80,7 @@
 		var list = document.getElementById('dfc-forms-list');
 		if (!list) { return; }
 		if (state.forms.length === 0) {
-			list.innerHTML = '<p class="dfc-hint">' + esc(t('No forms yet — create one or start from a preset below.')) + '</p>';
+			list.innerHTML = '<p class="dfc-empty">' + esc(t('No forms yet — create one or start from a preset below.')) + '</p>';
 		} else {
 			list.innerHTML = state.forms.map(function (f) {
 				var title = (f.title && (f.title.en || Object.values(f.title)[0])) || f.slug;
@@ -81,7 +97,8 @@
 					'<div class="dfc-list-row__badges">' + badges.join('') + '</div>' +
 					'<div class="dfc-list-row__actions">' +
 					'<button type="button" class="dfc-btn dfc-btn--secondary" data-act="edit">' + esc(t('Edit')) + '</button>' +
-					'<a class="dfc-btn dfc-btn--secondary" target="_blank" rel="noopener" href="' + esc((urls.publicForm || '').replace('__SLUG__', f.slug)) + '">' + esc(t('Open')) + '</a>' +
+					'<a class="dfc-btn dfc-btn--secondary" target="_blank" rel="noopener" href="' + esc((urls.publicForm || '').replace('__SLUG__', f.slug)) + '">' +
+						esc(t('Open')) + '<span class="dfc-sr-only"> ' + esc(t('(opens in a new tab)')) + '</span></a>' +
 					'<button type="button" class="dfc-btn dfc-btn--danger" data-act="delete">' + esc(t('Delete')) + '</button>' +
 					'</div></div>';
 			}).join('');
@@ -120,14 +137,14 @@
 			? t('Delete the form “%s”? Its %d existing reports are kept but lose their form link — they will show as orphaned.')
 				.replace('%s', title).replace('%d', reportCount)
 			: t('Delete the form “%s”?').replace('%s', title);
-		var go = window.DFC && window.DFC.confirmDialog
-			? window.DFC.confirmDialog(t('Delete form'), message, { confirmLabel: t('Delete'), danger: true })
+		var go = DFC.confirmDialog
+			? DFC.confirmDialog(t('Delete form'), message, { confirmLabel: t('Delete'), danger: true })
 			: Promise.resolve(false);
 		go.then(function (ok) {
 			if (!ok) { return; }
 			api(url('apiFormDelete', id), 'DELETE').then(function (res) {
 				if (res.body.success) {
-					notify(t('Form deleted.'));
+					notify(t('Form deleted.'), 'success');
 					load();
 				} else {
 					showErrors(res.body);
@@ -141,7 +158,7 @@
 		var trySlug = function (slug) {
 			return api(urls.apiPreset.replace('__PRESET__', presetId), 'POST', { slug: slug }).then(function (res) {
 				if (res.body.success) {
-					notify(t('Preset imported — edit it to adjust texts and fields.'));
+					notify(t('Preset imported — edit it to adjust texts and fields.'), 'success');
 					load();
 					openEditor(res.body.form.id);
 					return;
@@ -162,21 +179,17 @@
 	function openEditor(id) {
 		var done = function (form) {
 			state.current = form || { slug: '', title: { en: '', de: '' }, fields: [], published: false, enabled: true, contactAllowed: true, attachmentsAllowed: true, locationAllowed: false, defaultPriority: 'normal', categoryId: 0 };
-			renderEditor();
-			var dlg = document.getElementById('dfc-form-dialog');
-			if (dlg && typeof dlg.showModal === 'function') { dlg.showModal(); }
+			openEditorDialog(!form);
 		};
 		if (id === null) { done(null); return; }
 		api(url('apiFormItem', id), 'GET').then(function (res) {
 			if (res.body.success && res.body.form) { done(res.body.form); }
-			else { notify(t('Could not load the form.'), true); }
+			else { notify(t('Could not load the form.'), 'error'); }
 		});
 	}
 
-	function renderEditor() {
+	function editorBodyHtml() {
 		var f = state.current;
-		var isNew = !f.id;
-		document.getElementById('dfc-form-dialog-title').textContent = isNew ? t('New form') : t('Edit form');
 		var catOptions = '<option value="0">' + esc(t('Default category')) + '</option>' +
 			state.categories.map(function (c) { return '<option value="' + esc(c.key) + '"' + '>' + esc(c.label) + '</option>'; }).join('');
 
@@ -198,8 +211,7 @@
 				'</div></fieldset>';
 		}).join('');
 
-		document.getElementById('dfc-editor-body').innerHTML =
-			'<div class="dfc-grid">' +
+		return '<div class="dfc-grid">' +
 			'<label>' + esc(t('Slug (public URL)')) + '<input type="text" id="dfc-ed-slug" value="' + esc(f.slug || '') + '" required' + (f.published ? ' disabled' : '') + '></label>' +
 			'<label>' + esc(t('Title (EN)')) + '<input type="text" id="dfc-ed-title-en" value="' + esc((f.title && f.title.en) || '') + '" required></label>' +
 			'<label>' + esc(t('Title (DE)')) + '<input type="text" id="dfc-ed-title-de" value="' + esc((f.title && f.title.de) || '') + '"></label>' +
@@ -212,47 +224,27 @@
 			'</div>' +
 			'<h4>' + esc(t('Fields')) + '</h4>' +
 			'<div id="dfc-ed-fields">' + fieldsHtml + '</div>' +
-			'<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-add-field">' + esc(t('Add field')) + '</button>' +
-			'<div class="dfc-dialog__actions dfc-dialog__actions--top">' +
-			(f.id ? '<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-publish">' + (f.published ? esc(t('Unpublish')) : esc(t('Publish'))) + '</button>' : '') +
-			(f.id ? '<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-enabled">' + (f.enabled ? esc(t('Disable')) : esc(t('Enable'))) + '</button>' : '') +
-			'</div>';
-
-		var addBtn = document.getElementById('dfc-ed-add-field');
-		if (addBtn) {
-			addBtn.addEventListener('click', function () {
-				readEditorIntoState();
-				state.current.fields.push({ key: 'field_' + (state.current.fields.length + 1), type: 'text', label: { en: '', de: '' }, required: false });
-				renderEditor();
-			});
-		}
-		document.querySelectorAll('[data-act="remove-field"]').forEach(function (btn) {
-			btn.addEventListener('click', function () {
-				readEditorIntoState();
-				state.current.fields.splice(parseInt(btn.closest('.dfc-editor-field').dataset.idx, 10), 1);
-				renderEditor();
-			});
-		});
-		var pub = document.getElementById('dfc-ed-publish');
-		if (pub) { pub.addEventListener('click', togglePublish); }
-		var en = document.getElementById('dfc-ed-enabled');
-		if (en) { en.addEventListener('click', toggleEnabled); }
+			'<p><button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-add-field">' + esc(t('Add field')) + '</button></p>' +
+			(f.id ? '<div class="dfc-dialog__actions dfc-dialog__actions--top">' +
+				'<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-publish">' + (f.published ? esc(t('Unpublish')) : esc(t('Publish'))) + '</button>' +
+				'<button type="button" class="dfc-btn dfc-btn--secondary" id="dfc-ed-enabled">' + (f.enabled ? esc(t('Disable')) : esc(t('Enable'))) + '</button>' +
+				'</div>' : '');
 	}
 
-	function readEditorIntoState() {
+	function readEditorIntoState(scope) {
 		var f = state.current;
-		f.slug = (document.getElementById('dfc-ed-slug') || {}).value || f.slug;
+		f.slug = (scope.querySelector('#dfc-ed-slug') || {}).value || f.slug;
 		f.title = {
-			en: (document.getElementById('dfc-ed-title-en') || {}).value || '',
-			de: (document.getElementById('dfc-ed-title-de') || {}).value || ''
+			en: (scope.querySelector('#dfc-ed-title-en') || {}).value || '',
+			de: (scope.querySelector('#dfc-ed-title-de') || {}).value || ''
 		};
-		f.contactAllowed = !!(document.getElementById('dfc-ed-contact') || {}).checked;
-		f.attachmentsAllowed = !!(document.getElementById('dfc-ed-attach') || {}).checked;
-		f.locationAllowed = !!(document.getElementById('dfc-ed-location') || {}).checked;
-		f.defaultPriority = (document.getElementById('dfc-ed-priority') || {}).value || 'normal';
-		var catSel = document.getElementById('dfc-ed-category');
+		f.contactAllowed = !!(scope.querySelector('#dfc-ed-contact') || {}).checked;
+		f.attachmentsAllowed = !!(scope.querySelector('#dfc-ed-attach') || {}).checked;
+		f.locationAllowed = !!(scope.querySelector('#dfc-ed-location') || {}).checked;
+		f.defaultPriority = (scope.querySelector('#dfc-ed-priority') || {}).value || 'normal';
+		var catSel = scope.querySelector('#dfc-ed-category');
 		f.categoryId = catSel ? parseInt(catSel.value, 10) || 0 : 0;
-		f.fields = Array.prototype.map.call(document.querySelectorAll('.dfc-editor-field'), function (fs) {
+		f.fields = Array.prototype.map.call(scope.querySelectorAll('.dfc-editor-field'), function (fs) {
 			var get = function (sel) { var el = fs.querySelector('[data-f="' + sel + '"]'); return el ? el.value : ''; };
 			var chk = fs.querySelector('[data-f="required"]');
 			var parseOpts = function (v) { return v.split(',').map(function (s) { return s.trim(); }).filter(Boolean); };
@@ -268,18 +260,63 @@
 		});
 	}
 
-	function showErrors(body) {
-		var msg = (body && body.message) || t('Could not save.');
-		if (body && body.fields) {
-			var parts = [];
-			Object.keys(body.fields).forEach(function (k) { parts.push(k + ': ' + body.fields[k]); });
-			msg = parts.join(' · ') || msg;
-		}
-		notify(msg, true);
+	function openEditorDialog(isNew) {
+		if (!DFC.openDialog) { return; }
+		var body = document.createElement('div');
+		body.innerHTML = editorBodyHtml();
+		var apiHandle = DFC.openDialog({
+			title: isNew ? t('New form') : t('Edit form'),
+			body: body,
+			wide: true,
+			submitLabel: t('Save'),
+			onSubmit: function (formData, dialogApi, formEl) {
+				return saveEditor(formEl);
+			},
+			onOpen: function (handle) {
+				// Stable ids for e2e + AT wiring on kernel-rendered chrome.
+				handle.dialog.id = 'dfc-form-dialog';
+				var cancel = handle.dialog.querySelector('.dfc-dialog__actions .dfc-btn--secondary');
+				var save = handle.dialog.querySelector('.dfc-dialog__actions .dfc-btn--primary');
+				if (cancel) { cancel.id = 'dfc-editor-cancel'; }
+				if (save) { save.id = 'dfc-editor-save'; }
+				wireEditorButtons(handle);
+			}
+		});
+		state.editorApi = apiHandle;
 	}
 
-	function saveEditor() {
-		readEditorIntoState();
+	function wireEditorButtons(handle) {
+		var scope = handle.body;
+		var rerender = function () {
+			readEditorIntoState(scope);
+			scope.innerHTML = editorBodyHtml();
+			wireEditorButtons(handle);
+		};
+		var addBtn = scope.querySelector('#dfc-ed-add-field');
+		if (addBtn) {
+			addBtn.addEventListener('click', function () {
+				readEditorIntoState(scope);
+				state.current.fields.push({ key: 'field_' + (state.current.fields.length + 1), type: 'text', label: { en: '', de: '' }, required: false });
+				scope.innerHTML = editorBodyHtml();
+				wireEditorButtons(handle);
+			});
+		}
+		scope.querySelectorAll('[data-act="remove-field"]').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				readEditorIntoState(scope);
+				state.current.fields.splice(parseInt(btn.closest('.dfc-editor-field').dataset.idx, 10), 1);
+				scope.innerHTML = editorBodyHtml();
+				wireEditorButtons(handle);
+			});
+		});
+		var pub = scope.querySelector('#dfc-ed-publish');
+		if (pub) { pub.addEventListener('click', togglePublish); }
+		var en = scope.querySelector('#dfc-ed-enabled');
+		if (en) { en.addEventListener('click', toggleEnabled); }
+	}
+
+	function saveEditor(scope) {
+		readEditorIntoState(scope);
 		var f = state.current;
 		var isNew = !f.id;
 		var payload = {
@@ -295,29 +332,25 @@
 		var chain;
 		if (isNew) {
 			chain = api(urls.apiForms, 'POST', payload).then(function (res) {
-				if (!res.body.success) { showErrors(res.body); return null; }
+				if (!res.body.success) { showErrors(res.body); return false; }
 				var id = res.body.form.id;
 				return api(url('apiFormFields', id), 'PUT', fieldsPayload).then(function (r2) {
-					if (!r2.body.success) { showErrors(r2.body); return null; }
-					return r2.body;
+					if (!r2.body.success) { showErrors(r2.body); return false; }
+					return true;
 				});
 			});
 		} else {
 			chain = api(url('apiFormUpdate', f.id), 'PUT', payload).then(function (res) {
-				if (!res.body.success) { showErrors(res.body); return null; }
+				if (!res.body.success) { showErrors(res.body); return false; }
 				return api(url('apiFormFields', f.id), 'PUT', fieldsPayload).then(function (r2) {
-					if (!r2.body.success) { showErrors(r2.body); return null; }
-					return r2.body;
+					if (!r2.body.success) { showErrors(r2.body); return false; }
+					return true;
 				});
 			});
 		}
-		chain.then(function (res) {
-			if (res !== null) {
-				notify(t('Form saved.'));
-				var dlg = document.getElementById('dfc-form-dialog');
-				if (dlg && dlg.open) { dlg.close(); }
-				load();
-			}
+		return chain.then(function (okFlag) {
+			if (okFlag) { notify(t('Form saved.'), 'success'); load(); }
+			return okFlag;
 		});
 	}
 
@@ -326,9 +359,8 @@
 		var action = f.published ? 'apiFormUnpublish' : 'apiFormPublish';
 		api(url(action, f.id), 'POST', {}).then(function (res) {
 			if (res.body.success) {
-				notify(f.published ? t('Form unpublished.') : t('Form published.'));
-				var dlg = document.getElementById('dfc-form-dialog');
-				if (dlg && dlg.open) { dlg.close(); }
+				notify(f.published ? t('Form unpublished.') : t('Form published.'), 'success');
+				if (state.editorApi) { state.editorApi.close(); }
 				load();
 			} else {
 				showErrors(res.body);
@@ -340,9 +372,8 @@
 		var f = state.current;
 		api(url('apiFormEnabled', f.id), 'POST', { enabled: !f.enabled }).then(function (res) {
 			if (res.body.success) {
-				notify(f.enabled ? t('Form disabled.') : t('Form enabled.'));
-				var dlg = document.getElementById('dfc-form-dialog');
-				if (dlg && dlg.open) { dlg.close(); }
+				notify(f.enabled ? t('Form disabled.') : t('Form enabled.'), 'success');
+				if (state.editorApi) { state.editorApi.close(); }
 				load();
 			} else {
 				showErrors(res.body);
@@ -350,29 +381,8 @@
 		});
 	}
 
-	var editorDlg = document.getElementById('dfc-form-dialog');
-	if (editorDlg) {
-		// NC's notifications app preventDefault()s the global Escape keydown,
-		// which suppresses the native <dialog> `cancel` event — wire an
-		// explicit Escape keydown close.
-		editorDlg.addEventListener('keydown', function (e) {
-			if (e.key === 'Escape') {
-				e.stopPropagation();
-				if (editorDlg.open) { editorDlg.close(); }
-			}
-		});
-	}
 	var newBtn = document.getElementById('dfc-new-form');
 	if (newBtn) { newBtn.addEventListener('click', function () { openEditor(null); }); }
-	var cancelBtn = document.getElementById('dfc-editor-cancel');
-	if (cancelBtn) {
-		cancelBtn.addEventListener('click', function () {
-			var dlg = document.getElementById('dfc-form-dialog');
-			if (dlg && dlg.open) { dlg.close(); }
-		});
-	}
-	var saveBtn = document.getElementById('dfc-editor-save');
-	if (saveBtn) { saveBtn.addEventListener('click', saveEditor); }
 
 	load();
 })();

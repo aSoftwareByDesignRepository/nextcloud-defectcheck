@@ -77,6 +77,11 @@
 
 .dfc-field { display: flex; flex-direction: column; gap: var(--dfc-space-2); margin-block-end: var(--dfc-space-4); }
 .dfc-field--inline { flex-direction: row; align-items: center; gap: var(--dfc-space-3); }
+.dfc-field-row { display: flex; gap: var(--dfc-space-3); }
+.dfc-field-row > .dfc-field { flex: 1; min-width: 0; }
+@media (max-width: 480px) {
+	.dfc-field-row { flex-direction: column; gap: 0; }
+}
 .dfc-field > label { font-weight: 600; }
 .dfc-field input, .dfc-field select, .dfc-field textarea, .dfc-select {
 	padding: var(--dfc-space-2) var(--dfc-space-3);

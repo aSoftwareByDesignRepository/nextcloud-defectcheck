@@ -53,9 +53,16 @@ class PublicPageController extends Controller
 			'submitUrl' => $this->url->linkToRoute('defectcheck.publicApi.submit', ['slug' => $form->getSlug()]),
 			'trackingUrl' => $this->url->linkToRoute('defectcheck.publicApi.linkTracking', ['slug' => $form->getSlug()]),
 		], 'public');
-		// Self-contained public page: no external origins needed at all.
+		// Self-contained public page: no external origins needed — except
+		// map tiles when this form actually renders a location pin picker.
 		$csp = new ContentSecurityPolicy();
 		$csp->addAllowedImageDomain('data:');
+		if ($this->forms->hasLocationField($form)) {
+			$tileDomain = $this->settings->getMapTileImageDomain();
+			if ($tileDomain !== null) {
+				$csp->addAllowedImageDomain($tileDomain);
+			}
+		}
 		$response->setContentSecurityPolicy($csp);
 		return $response;
 	}

@@ -334,23 +334,49 @@
 	function renderLocationField(field, id) {
 		var box = document.createElement('div');
 		box.className = 'dfc-location';
+		var mapCfg = state.descriptor && state.descriptor.form ? state.descriptor.form.map : null;
+
 		var hidden = document.createElement('input');
 		hidden.type = 'hidden';
 		hidden.id = id;
+
+		var readout = document.createElement('p');
+		readout.className = 'dfc-hint';
+		readout.id = id + '-readout';
+
+		var latEl = null;
+		var lngEl = null;
+		function syncHidden() {
+			var lat = parseFloat(latEl && latEl.value);
+			var lng = parseFloat(lngEl && lngEl.value);
+			if (Number.isFinite(lat) && Number.isFinite(lng)) {
+				hidden.value = lat.toFixed(6) + ',' + lng.toFixed(6);
+				readout.textContent = t('Pin set') + ' (' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ')';
+			} else {
+				hidden.value = '';
+			}
+		}
+
+		var picker = null;
 		var btn = document.createElement('button');
 		btn.type = 'button';
 		btn.className = 'dfc-btn dfc-btn--secondary';
 		btn.textContent = t('Use my location');
-		var readout = document.createElement('p');
-		readout.className = 'dfc-hint';
-		readout.id = id + '-readout';
 		btn.addEventListener('click', function () {
 			btn.disabled = true;
 			readout.textContent = t('Locating…');
 			navigator.geolocation.getCurrentPosition(function (pos) {
-				hidden.value = pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6);
-				readout.textContent = t('Location captured') + ' (' +
-					pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5) + ')';
+				if (picker) {
+					picker.setDraft(pos.coords.latitude, pos.coords.longitude);
+				} else if (latEl && lngEl) {
+					latEl.value = pos.coords.latitude.toFixed(7);
+					lngEl.value = pos.coords.longitude.toFixed(7);
+					syncHidden();
+				} else {
+					hidden.value = pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6);
+					readout.textContent = t('Location captured') + ' (' +
+						pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5) + ')';
+				}
 				btn.disabled = false;
 			}, function () {
 				readout.textContent = t('Could not get your location — check browser permission.');
@@ -358,6 +384,54 @@
 			}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
 		});
 		box.appendChild(hidden);
+
+		if (mapCfg) {
+			var hint = document.createElement('p');
+			hint.className = 'dfc-hint';
+			hint.textContent = t('Click the map to drop a pin where the defect is, or use your current location.');
+			var host = document.createElement('div');
+			host.className = 'dfc-location__map';
+			var coords = document.createElement('div');
+			coords.className = 'dfc-field-row dfc-location__coords';
+			latEl = document.createElement('input');
+			latEl.type = 'number'; latEl.step = 'any'; latEl.min = '-90'; latEl.max = '90';
+			latEl.setAttribute('aria-label', t('Latitude'));
+			lngEl = document.createElement('input');
+			lngEl.type = 'number'; lngEl.step = 'any'; lngEl.min = '-180'; lngEl.max = '180';
+			lngEl.setAttribute('aria-label', t('Longitude'));
+			[latEl, lngEl].forEach(function (inp) {
+				inp.className = 'dfc-location__coord';
+				inp.addEventListener('change', syncHidden);
+				coords.appendChild(inp);
+			});
+			box.appendChild(hint);
+			box.appendChild(host);
+			box.appendChild(btn);
+			box.appendChild(coords);
+			box.appendChild(readout);
+			if (window.DFCGeoMap) {
+				window.DFCGeoMap.loadLeaflet().then(function (ok) {
+					if (!ok || !host.isConnected) {
+						host.textContent = ok ? '' : t('Map could not load — enter the coordinates below.');
+						return;
+					}
+					picker = window.DFCGeoMap.mountPinPicker({
+						host: host,
+						latInput: latEl,
+						lngInput: lngEl,
+						onDraft: syncHidden,
+						tileUrl: mapCfg.tileUrl,
+						attribution: mapCfg.attribution,
+						centerLat: mapCfg.center && mapCfg.center[0],
+						centerLng: mapCfg.center && mapCfg.center[1],
+						zoom: mapCfg.zoom
+					});
+				});
+			}
+			return box;
+		}
+
+		// No map configured — geolocation button + captured readout only.
 		box.appendChild(btn);
 		box.appendChild(readout);
 		return box;

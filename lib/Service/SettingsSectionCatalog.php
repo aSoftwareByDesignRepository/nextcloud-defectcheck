@@ -13,6 +13,7 @@ class SettingsSectionCatalog
 	private const SECTIONS = [
 		'access' => ['label' => 'Access', 'icon' => 'users'],
 		'spam' => ['label' => 'Spam protection', 'icon' => 'shield'],
+		'map' => ['label' => 'Map', 'icon' => 'map-pin'],
 		'license' => ['label' => 'License', 'icon' => 'key'],
 		'transfer' => ['label' => 'Transfer', 'icon' => 'share'],
 		'support' => ['label' => 'Support', 'icon' => 'help'],

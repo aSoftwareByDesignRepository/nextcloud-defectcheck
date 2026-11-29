@@ -15,6 +15,9 @@ const reports = readFileSync(join(root, 'js/pages/reports.js'), 'utf8');
 const tplAccess = readFileSync(join(root, 'templates/pages/settings-access.php'), 'utf8');
 const tplLicense = readFileSync(join(root, 'templates/pages/settings-license.php'), 'utf8');
 const tplForms = readFileSync(join(root, 'templates/pages/forms.php'), 'utf8');
+const report = readFileSync(join(root, 'js/pages/report.js'), 'utf8');
+const geoMap = readFileSync(join(root, 'js/common/geo-map.js'), 'utf8');
+const tplMap = readFileSync(join(root, 'templates/pages/settings-map.php'), 'utf8');
 
 describe('route URL sentinels (api-security §9)', () => {
 	it('substitutes __ID__ instead of concatenating ids', () => {
@@ -96,5 +99,26 @@ describe('reports table: cards collapse on mobile (spec §table rule)', () => {
 	it('table earns dfc-table--cards with data-cell labels', () => {
 		expect(reports).toContain('dfc-table--cards');
 		expect(reports).toContain('data-cell');
+	});
+});
+
+describe('map pin picker (mark-a-spot)', () => {
+	it('geo-map is vendored-Leaflet only — no CDN, keyboard lat/lng path kept', () => {
+		expect(geoMap).toContain('vendor/leaflet/leaflet.js');
+		expect(geoMap).not.toMatch(/https?:\/\/[^'"]*leaflet/);
+		expect(geoMap).toContain('mountPinPicker');
+		expect(geoMap).toContain('latInput');
+		expect(geoMap).toContain('lngInput');
+	});
+	it('public location field lazy-loads the picker and keeps the hidden contract', () => {
+		expect(report).toContain('DFCGeoMap.loadLeaflet');
+		expect(report).toContain('mountPinPicker');
+		expect(report).toContain("t('Use my location')");
+	});
+	it('map settings section renders the live preview + save payload', () => {
+		expect(tplMap).toContain("data-dfc-section=\"map\"");
+		expect(settings).toContain('mapTileUrl');
+		expect(settings).toContain('mapCenterLat');
+		expect(settings).toContain('DFCGeoMap.loadLeaflet');
 	});
 });

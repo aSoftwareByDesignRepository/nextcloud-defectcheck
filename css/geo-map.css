@@ -1,0 +1,72 @@
+/*
+ * DefectCheck geo map frame — shared by the public pin picker, the map
+ * settings preview and the admin report viewer. Vendored Leaflet inside;
+ * no literal colors (NC --color-* + color-mix).
+ */
+
+.dfc-geo-map {
+	width: 100%;
+	height: 280px;
+	min-height: 240px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--dfc-radius-lg, 12px);
+	background: var(--color-background-dark);
+	overflow: hidden;
+	position: relative;
+}
+
+.dfc-geo-map:focus-visible {
+	outline: 2px solid var(--color-primary-element);
+	outline-offset: 2px;
+}
+
+.dfc-geo-map--unavailable {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--dfc-space-4);
+	color: var(--color-text-maxcontrast);
+	font-size: var(--dfc-fs-sm, 0.9rem);
+	text-align: center;
+}
+
+.dfc-geo-map--viewer { height: 180px; min-height: 160px; }
+
+.dfc-map-preview { margin-top: var(--dfc-space-2); }
+
+/* Leaflet chrome tamed to the family surface */
+.dfc-geo-map .leaflet-container {
+	font: inherit;
+	background: var(--color-background-dark);
+}
+.dfc-geo-map .leaflet-bar a {
+	width: 44px;
+	height: 44px;
+	line-height: 44px;
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	border-bottom: 1px solid var(--color-border);
+}
+.dfc-geo-map .leaflet-bar a:hover,
+.dfc-geo-map .leaflet-bar a:focus-visible {
+	background: var(--color-background-hover);
+	color: var(--color-main-text);
+}
+.dfc-geo-map .leaflet-control-attribution {
+	background: var(--color-main-background);
+	color: var(--color-text-maxcontrast);
+	font-size: 0.72rem;
+	opacity: 0.9;
+}
+.dfc-geo-map .leaflet-control-attribution a { color: var(--color-text-maxcontrast); }
+
+@media (max-width: 480px) {
+	.dfc-geo-map { height: 220px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dfc-geo-map .leaflet-fade-anim .leaflet-tile,
+	.dfc-geo-map .leaflet-zoom-anim .leaflet-zoom-animated {
+		transition: none;
+	}
+}

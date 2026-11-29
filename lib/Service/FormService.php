@@ -26,6 +26,7 @@ class FormService
 		private readonly FormFieldMapper $fields,
 		private readonly ReportMapper $reports,
 		private readonly LicenseService $license,
+		private readonly SettingsService $settings,
 	) {
 	}
 
@@ -293,7 +294,40 @@ class FormService
 			'attachmentsAllowed' => $form->getAttachmentsAllowed(),
 			'locationAllowed' => $form->getLocationAllowed(),
 			'fields' => $fields,
+			'map' => $this->publicMapConfig($fields),
 		];
+	}
+
+	/** Whether the form renders a location field (CSP needs it page-side). */
+	public function hasLocationField(Form $form): bool
+	{
+		foreach ($this->fields->findByFormId((int)$form->getId()) as $f) {
+			if ($f->getType() === 'location') {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Map config for the public pin picker — null unless the form actually
+	 * renders a location field (keeps tile config off forms that can't pin).
+	 * @param list<array<string,mixed>> $fields
+	 * @return array{tileUrl:string,attribution:string,center:array{0:float,1:float},zoom:int}|null
+	 */
+	public function publicMapConfig(array $fields): ?array
+	{
+		foreach ($fields as $f) {
+			if (($f['type'] ?? null) === 'location') {
+				return [
+					'tileUrl' => $this->settings->getMapTileUrl(),
+					'attribution' => $this->settings->getMapTileAttribution(),
+					'center' => [$this->settings->getMapCenterLat(), $this->settings->getMapCenterLng()],
+					'zoom' => $this->settings->getMapZoom(),
+				];
+			}
+		}
+		return null;
 	}
 
 	private function applyEditable(Form $form, array $in): void

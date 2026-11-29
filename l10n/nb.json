@@ -441,6 +441,25 @@
 		"These people may open DefectCheck even outside the allowed groups.": "These people may open DefectCheck even outside the allowed groups.",
 		"This license key is invalid.": "This license key is invalid.",
 		"expires soon": "expires soon",
-		"removed": "removed"
+		"removed": "removed",
+		"Map — click to place a pin": "Map — click to place a pin",
+		"Pin": "Pin",
+		"New pin": "New pin",
+		"Drag to adjust": "Drag to adjust",
+		"Map could not load. Enter latitude and longitude below.": "Map could not load. Enter latitude and longitude below.",
+		"Map could not load — enter the coordinates below.": "Map could not load — enter the coordinates below.",
+		"Pin set": "Pin set",
+		"Click the map to drop a pin where the defect is, or use your current location.": "Click the map to drop a pin where the defect is, or use your current location.",
+		"Latitude": "Latitude",
+		"Longitude": "Longitude",
+		"Map": "Map",
+		"Tile server URL": "Tile server URL",
+		"Tile attribution": "Tile attribution",
+		"Center latitude": "Center latitude",
+		"Center longitude": "Center longitude",
+		"Default zoom": "Default zoom",
+		"Click the map to set the default center reporters see. Drag the pin to fine-tune.": "Click the map to set the default center reporters see. Drag the pin to fine-tune.",
+		"Map settings saved.": "Map settings saved.",
+		"Tile source and default view for the location pin picker on public forms.": "Tile source and default view for the location pin picker on public forms."
 	}
 }

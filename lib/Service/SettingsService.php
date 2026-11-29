@@ -25,12 +25,22 @@ class SettingsService
 	private const KEY_FORM_LIMIT = 'form_per_ip_hour';      // form GETs/IP/hour
 	private const KEY_HONEYPOT_FIELD = 'honeypot_field';    // input name
 	private const KEY_RETENTION_DAYS = 'abuse_log_days';
+	private const KEY_MAP_TILE_URL = 'map_tile_url';        // https tile template, {z}/{x}/{y}
+	private const KEY_MAP_TILE_ATTR = 'map_tile_attribution';
+	private const KEY_MAP_CENTER_LAT = 'map_center_lat';
+	private const KEY_MAP_CENTER_LNG = 'map_center_lng';
+	private const KEY_MAP_ZOOM = 'map_zoom';
 
 	public const DEFAULT_SUBMIT_LIMIT = 10;
 	public const DEFAULT_UPLOAD_LIMIT = 30;
 	public const DEFAULT_UPLOAD_MAX_MB = 10;
 	public const DEFAULT_FORM_LIMIT = 120;
 	public const DEFAULT_RETENTION_DAYS = 90;
+	public const DEFAULT_MAP_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+	public const DEFAULT_MAP_TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
+	public const DEFAULT_MAP_CENTER_LAT = 51.1657;   // Germany centroid — neutral start
+	public const DEFAULT_MAP_CENTER_LNG = 10.4515;
+	public const DEFAULT_MAP_ZOOM = 5;
 
 	public function __construct(
 		private readonly IConfig $config,
@@ -106,6 +116,50 @@ class SettingsService
 		return preg_match('/^[a-z0-9_]{3,32}$/', $v) === 1 ? $v : 'dfc_website';
 	}
 
+	public function getMapTileUrl(): string
+	{
+		$v = trim((string)$this->config->getAppValue(self::APP_ID, self::KEY_MAP_TILE_URL, self::DEFAULT_MAP_TILE_URL));
+		return preg_match('/^https:\/\/[^\s]+$/', $v) === 1 ? $v : self::DEFAULT_MAP_TILE_URL;
+	}
+
+	public function getMapTileAttribution(): string
+	{
+		$v = trim((string)$this->config->getAppValue(self::APP_ID, self::KEY_MAP_TILE_ATTR, self::DEFAULT_MAP_TILE_ATTR));
+		return $v !== '' ? $v : self::DEFAULT_MAP_TILE_ATTR;
+	}
+
+	public function getMapCenterLat(): float
+	{
+		$v = (float)$this->config->getAppValue(self::APP_ID, self::KEY_MAP_CENTER_LAT, (string)self::DEFAULT_MAP_CENTER_LAT);
+		return ($v >= -90.0 && $v <= 90.0) ? $v : self::DEFAULT_MAP_CENTER_LAT;
+	}
+
+	public function getMapCenterLng(): float
+	{
+		$v = (float)$this->config->getAppValue(self::APP_ID, self::KEY_MAP_CENTER_LNG, (string)self::DEFAULT_MAP_CENTER_LNG);
+		return ($v >= -180.0 && $v <= 180.0) ? $v : self::DEFAULT_MAP_CENTER_LNG;
+	}
+
+	public function getMapZoom(): int
+	{
+		$v = (int)$this->config->getAppValue(self::APP_ID, self::KEY_MAP_ZOOM, (string)self::DEFAULT_MAP_ZOOM);
+		return ($v >= 1 && $v <= 19) ? $v : self::DEFAULT_MAP_ZOOM;
+	}
+
+	/**
+	 * img-src domain for the configured tile template — "{s}.example.com"
+	 * becomes "*.example.com". Null when the URL is not parseable https.
+	 */
+	public function getMapTileImageDomain(): ?string
+	{
+		$host = parse_url($this->getMapTileUrl(), PHP_URL_HOST);
+		if (!is_string($host) || $host === '') {
+			return null;
+		}
+		$host = str_starts_with($host, '{s}.') ? '*.' . substr($host, 4) : $host;
+		return 'https://' . $host;
+	}
+
 	/**
 	 * Persist the admin-editable settings. Only keys present in $in are touched.
 	 * @param array<string,mixed> $in
@@ -135,6 +189,32 @@ class SettingsService
 		if (array_key_exists('honeypotField', $in) && is_string($in['honeypotField']) && preg_match('/^[a-z0-9_]{3,32}$/', $in['honeypotField']) === 1) {
 			$this->config->setAppValue(self::APP_ID, self::KEY_HONEYPOT_FIELD, $in['honeypotField']);
 		}
+		if (array_key_exists('mapTileUrl', $in) && is_string($in['mapTileUrl'])) {
+			$v = trim($in['mapTileUrl']);
+			if ($v !== '' && preg_match('/^https:\/\/[^\s]+$/', $v) === 1 && str_contains($v, '{z}')) {
+				$this->config->setAppValue(self::APP_ID, self::KEY_MAP_TILE_URL, $v);
+			}
+		}
+		if (array_key_exists('mapTileAttribution', $in) && is_string($in['mapTileAttribution'])) {
+			$v = trim($in['mapTileAttribution']);
+			if ($v !== '' && mb_strlen($v) <= 500) {
+				$this->config->setAppValue(self::APP_ID, self::KEY_MAP_TILE_ATTR, $v);
+			}
+		}
+		foreach ([['mapCenterLat', self::KEY_MAP_CENTER_LAT, -90.0, 90.0], ['mapCenterLng', self::KEY_MAP_CENTER_LNG, -180.0, 180.0]] as [$k, $key, $min, $max]) {
+			if (array_key_exists($k, $in) && is_numeric($in[$k])) {
+				$v = (float)$in[$k];
+				if ($v >= $min && $v <= $max) {
+					$this->config->setAppValue(self::APP_ID, $key, (string)$v);
+				}
+			}
+		}
+		if (array_key_exists('mapZoom', $in) && is_numeric($in['mapZoom'])) {
+			$v = (int)$in['mapZoom'];
+			if ($v >= 1 && $v <= 19) {
+				$this->config->setAppValue(self::APP_ID, self::KEY_MAP_ZOOM, (string)$v);
+			}
+		}
 	}
 
 	/** @return array<string,mixed> */
@@ -151,6 +231,11 @@ class SettingsService
 			'formPerIpHour' => $this->getFormPerIpHour(),
 			'abuseLogDays' => $this->getAbuseLogRetentionDays(),
 			'honeypotField' => $this->getHoneypotField(),
+			'mapTileUrl' => $this->getMapTileUrl(),
+			'mapTileAttribution' => $this->getMapTileAttribution(),
+			'mapCenterLat' => $this->getMapCenterLat(),
+			'mapCenterLng' => $this->getMapCenterLng(),
+			'mapZoom' => $this->getMapZoom(),
 		];
 	}
 

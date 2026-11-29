@@ -261,7 +261,78 @@
 		}
 	}
 
+
+	/* ---------- map: tile source + default view, preview doubles as input ---------- */
+
+	function initMap() {
+		var body = document.getElementById('dfc-settings-body');
+		if (!body || !saveBtn) { return; }
+		api(urls.apiSettings, 'GET').then(function (res) {
+			if (!res.body.success) {
+				body.innerHTML = '<p class="dfc-error">' + esc(t('Could not load settings.')) + '</p>';
+				return;
+			}
+			var s = res.body.settings || {};
+			body.innerHTML =
+				field('dfc-map-tile-url', t('Tile server URL'),
+					'<input type="url" id="dfc-map-tile-url" value="' + esc(s.mapTileUrl || '') + '" placeholder="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" spellcheck="false">') +
+				field('dfc-map-attribution', t('Tile attribution'),
+					'<input type="text" id="dfc-map-attribution" value="' + esc(s.mapTileAttribution || '') + '" maxlength="500">') +
+				'<div class="dfc-field-row">' +
+					field('dfc-map-lat', t('Center latitude'), '<input type="number" id="dfc-map-lat" step="any" min="-90" max="90" value="' + esc(String(s.mapCenterLat)) + '">') +
+					field('dfc-map-lng', t('Center longitude'), '<input type="number" id="dfc-map-lng" step="any" min="-180" max="180" value="' + esc(String(s.mapCenterLng)) + '">') +
+					field('dfc-map-zoom', t('Default zoom'), '<input type="number" id="dfc-map-zoom" min="1" max="19" value="' + esc(String(s.mapZoom)) + '">') +
+				'</div>' +
+				'<p class="dfc-hint">' + esc(t('Click the map to set the default center reporters see. Drag the pin to fine-tune.')) + '</p>' +
+				'<div id="dfc-map-preview" class="dfc-map-preview" data-zoom="13"></div>';
+			var latEl = document.getElementById('dfc-map-lat');
+			var lngEl = document.getElementById('dfc-map-lng');
+			var host = document.getElementById('dfc-map-preview');
+			if (window.DFCGeoMap && latEl && lngEl && host) {
+				window.DFCGeoMap.loadLeaflet().then(function (ok) {
+					if (!ok || !document.getElementById('dfc-map-preview')) { return; }
+					window.DFCGeoMap.mountPinPicker({
+						host: host,
+						latInput: latEl,
+						lngInput: lngEl,
+						tileUrl: s.mapTileUrl,
+						attribution: s.mapTileAttribution,
+						centerLat: s.mapCenterLat,
+						centerLng: s.mapCenterLng,
+						zoom: s.mapZoom
+					});
+				});
+			}
+		});
+		saveBtn.addEventListener('click', function () {
+			if (guard && !guard.tryStart()) { return; }
+			if (status) { status.textContent = ''; }
+			var val = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+			api(urls.apiSettings, 'POST', {
+				mapTileUrl: val('dfc-map-tile-url').trim(),
+				mapTileAttribution: val('dfc-map-attribution').trim(),
+				mapCenterLat: parseFloat(val('dfc-map-lat')),
+				mapCenterLng: parseFloat(val('dfc-map-lng')),
+				mapZoom: parseInt(val('dfc-map-zoom'), 10)
+			}).then(function (res) {
+				if (guard) { guard.end(); }
+				if (res.body.success) {
+					if (status) { status.textContent = t('Saved.'); }
+					toast('success', t('Map settings saved.'));
+				} else {
+					fieldErrors(res.body.fields);
+					var msg = res.body.message || t('Could not save.');
+					if (status) { status.textContent = msg; }
+					toast('error', msg);
+				}
+			}).catch(function () {
+				if (guard) { guard.end(); }
+				toast('error', t('Network error — please try again.'));
+			});
+		});
+	}
 	if (section === 'access') { initAccess(); }
 	else if (section === 'spam') { initSpam(); }
 	else if (section === 'license') { initLicense(); }
+	else if (section === 'map') { initMap(); }
 })();

@@ -8,6 +8,39 @@
 		"%s stays free (AGPL) on your Nextcloud. Bug reports and ideas on GitHub stay welcome — that is free open-source care. If your organisation needs bookable help on an invoice, choose an option below:": "%s 在您的 Nextcloud 上保持免費（AGPL）。歡迎在 GitHub 提交缺陷報告和建議——這是自由開源的關懷。如果您的組織需要可開票的幫助，請選擇下方選項：",
 		"(opens in a new tab)": "（在新標籤頁中開啟）",
 		"(unknown — skipped)": "（未知——已跳過）",
+		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
+			"（已清空 %n 個實例綁定值）"
+		],
+		"_(1 filtered)_::_(%n filtered)_": [
+			"（已篩選 %n 項）"
+		],
+		"_(1 secret redacted)_::_(%n secrets redacted)_": [
+			"（已遮蔽 %n 個密鑰）"
+		],
+		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
+			"（%n 個參照未解析）"
+		],
+		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
+			"%n 個參照未能解析——請查看下方群組。"
+		],
+		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
+			"%n 列需要在此實例上填寫值"
+		],
+		"_1 row skipped._::_%n rows skipped._": [
+			"已略過 %n 列。"
+		],
+		"_1 row_::_%n rows_": [
+			"%n 列"
+		],
+		"_1 setting_::_%n settings_": [
+			"%n 項設定"
+		],
+		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
+			"警告：%n 列將被永久刪除，然後載入檔案資料。"
+		],
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"您的方案允許 %n 個已發佈表單。升級以發佈更多。"
+		],
 		"A license key is stored, but this server cannot verify its signature with the vendor public key. The companion apps will reject the license until the key was signed with the matching vendor signing key. Re-apply a correctly signed license, or contact support if this persists after an app update.": "已儲存授權金鑰，但此伺服器無法使用供應商公鑰驗證其簽章。配套應用程式將拒絕該授權，直到金鑰使用相符的供應商簽章金鑰簽署。請重新套用簽章正確的授權；若應用程式更新後問題仍存在，請聯絡支援。",
 		"A pre-flight check failed — see the report for details.": "預檢失敗——詳見報告。",
 		"A scoped change with acceptance criteria and a delivery date — billed as project work.": "帶驗收標準和交付日期的範圍變更——按專案工作計費。",
@@ -21,6 +54,7 @@
 		"Active": "有效",
 		"Active filters": "當前篩選",
 		"Active session context": "當前會話上下文",
+		"add and update; nothing is deleted": "新增並更新；不刪除任何內容",
 		"Add at least one field before publishing.": "發佈前請至少新增一個欄位。",
 		"Add at least one field.": "請至少新增一個欄位。",
 		"Add field": "新增欄位",
@@ -37,6 +71,7 @@
 		"Allowed users": "允許的使用者",
 		"Allowed users (one user id per line)": "允許的使用者（每行一個使用者 id）",
 		"An attachment is no longer available. Please upload it again.": "附件已無法使用，請重新上傳。",
+		"an_error_occurred": "發生問題。請重試。",
 		"Annual hour packs — Small, Standard, or Premium — with priority email for your organisation. This is invoiceable service — not a donation. See packages on our support page.": "年度工時包——小型、標準或高階——為您的組織提供優先郵件支援。這是可開票的服務，不是捐贈。套餐見支援頁。",
 		"App admin": "應用管理員",
 		"App admin required.": "需要應用程式管理員權限。",
@@ -44,6 +79,7 @@
 		"App administrators and Nextcloud admins always have access. In Restricted mode only the people and groups below may open DefectCheck.": "應用程式管理員和 Nextcloud 管理員一律擁有存取權。在受限模式下，僅下方列出的人員與群組可開啟 DefectCheck。",
 		"App administrators configure all settings and are always allowed in.": "應用程式管理員負責設定所有項目，且一律擁有存取權。",
 		"App admins (one user id per line)": "應用程式管理員（每行一個使用者 id）",
+		"applied": "已應用",
 		"Apply import": "應用匯入",
 		"Applying import": "正在應用匯入",
 		"Ask about setup or training": "諮詢部署或培訓",
@@ -109,7 +145,6 @@
 		"Current license": "目前授權",
 		"Customer": "客戶",
 		"Customer ID": "客戶編號",
-		"DFC2 license key": "DFC2 授權金鑰",
 		"Data changes": "資料變更",
 		"Date": "日期",
 		"Default category": "預設類別",
@@ -126,6 +161,7 @@
 		"Device revoked.": "裝置已撤銷。",
 		"Devices": "裝置",
 		"Devices in use": "使用中的裝置",
+		"DFC2 license key": "DFC2 授權金鑰",
 		"Disable": "停用",
 		"Disabled": "已停用",
 		"Discard": "放棄",
@@ -163,12 +199,14 @@
 		"Expected a positive integer.": "應為正整數。",
 		"Expired": "已過期",
 		"Expired or invalid": "已過期或無效",
+		"expires soon": "即將到期",
 		"Export configuration": "匯出配置",
 		"Exported from %1$s at %2$s": "匯出自 %1$s，時間 %2$s",
 		"External embeds": "外部嵌入",
 		"External embeds used": "已使用的外部嵌入",
 		"Facility management": "設施管理",
 		"Failed": "失敗",
+		"failed": "失敗",
 		"Field %d": "欄位 %d",
 		"Fields": "欄位",
 		"File passphrase": "檔案密碼短語",
@@ -212,6 +250,7 @@
 		"Invalid location.": "位置無效。",
 		"Invalid value.": "值無效。",
 		"Keep your reference code — it identifies this report.": "請保留您的參考代碼 — 它用於識別此報告。",
+		"kept as-is": "保持原樣",
 		"Key": "鍵",
 		"Label": "標籤",
 		"Label (DE)": "標籤 (DE)",
@@ -240,6 +279,7 @@
 		"Long text": "多行文字",
 		"Longitude": "經度",
 		"Low": "低",
+		"make identical to the file; prod-only rows are deleted": "與檔案完全一致；僅生產端存在的行將被刪除",
 		"Manage devices": "管理裝置",
 		"Map": "地圖",
 		"Map could not load — enter the coordinates below.": "無法載入地圖——請在下方輸入座標。",
@@ -294,8 +334,8 @@
 		"Number": "數字",
 		"Number is too large.": "數字過大。",
 		"Number is too small.": "數字過小。",
-		"OK — a longer passphrase is safer.": "好——更長的密碼短語更安全。",
 		"Official mobile & terminal licenses": "官方行動端與終端授權",
+		"OK — a longer passphrase is safer.": "好——更長的密碼短語更安全。",
 		"Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.": "只能上傳照片（JPEG、PNG、WebP、HEIC）。",
 		"Only used to send you a link where you can follow the status.": "僅用於向您傳送可追蹤狀態的連結。",
 		"Open": "開啟",
@@ -363,6 +403,8 @@
 		"Remove mobile seat for this person?": "移除此人的行動版席位？",
 		"Remove the license? Licensed forms and embeds are disabled until a new key is saved.": "移除授權？在儲存新金鑰之前，授權的表單與嵌入將停用。",
 		"Remove the organisation license and revoke all seats and devices? This cannot be undone.": "移除組織授權並撤銷所有席位與裝置？此操作無法復原。",
+		"removed": "已移除",
+		"removed from the list": "已從列表移除",
 		"Replace": "置換",
 		"Replace is available to Nextcloud system administrators only.": "替換僅對 Nextcloud 系統管理員可用。",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "替換需要開啟維護模式（occ maintenance:mode --on）——您需在預覽中輸入 REPLACE 確認。",
@@ -412,6 +454,7 @@
 		"Send me a tracking link": "向我傳送追蹤連結",
 		"Send report": "傳送報告",
 		"Sending…": "正在傳送……",
+		"set it on this instance": "在此執行個體上設定",
 		"Settings": "設定",
 		"Setup & training": "部署與培訓",
 		"Show": "顯示",
@@ -443,9 +486,11 @@
 		"Support & us": "支援與我們聯絡",
 		"Text": "文字",
 		"Thank you — your report was sent.": "謝謝 — 您的報告已傳送。",
+		"the companion apps": "配套應用程式",
 		"The fields changed while saving — reload the form and try again.": "儲存期間欄位已變更——請重新載入表單並重試。",
 		"The file is too large (max %s MB).": "檔案過大（最大 %s MB）。",
 		"The license signature is invalid.": "授權簽章無效。",
+		"the mobile companion app": "行動版配套應用程式",
 		"The preview expired — pick the file and enter the passphrase again.": "預覽已過期——請重新選擇檔案並輸入密碼短語。",
 		"The report changed while saving — please try again.": "儲存期間報告已變更——請重試。",
 		"The ticket system is currently unavailable.": "工單系統暫時無法使用。",
@@ -493,9 +538,10 @@
 		"Transfer file": "傳輸檔案",
 		"Transfer file downloaded — store it and the passphrase safely.": "傳輸檔案已下載——請妥善保管檔案和密碼短語。",
 		"Type": "型別",
+		"Type at least two characters, tick several people, then assign them together.": "輸入至少兩個字元，勾選若干成員，然後一起指派。",
 		"Type REPLACE to confirm": "輸入 REPLACE 確認",
 		"Type REPLACE to confirm.": "輸入 REPLACE 確認。",
-		"Type at least two characters, tick several people, then assign them together.": "輸入至少兩個字元，勾選若干成員，然後一起指派。",
+		"undo via snapshot": "透過快照撤銷",
 		"Unexpected error": "意外錯誤",
 		"Unknown field type.": "未知的欄位類型。",
 		"Unknown tables skipped": "已跳過未知表",
@@ -523,6 +569,7 @@
 		"Want to track this report?": "想要追蹤此報告嗎？",
 		"Website": "網站",
 		"Who may open DefectCheck in Nextcloud.": "誰可以在 Nextcloud 中開啟 DefectCheck。",
+		"will be skipped": "將被跳過",
 		"With attachments": "有附件",
 		"Without ticket": "無工單",
 		"Writing data": "正在寫入資料",
@@ -536,60 +583,13 @@
 		"Your forms": "您的表單",
 		"Your license expires within 30 days. Contact your vendor to renew.": "您的授權將在 30 天內到期。請聯絡供應商續訂。",
 		"Your license has expired.": "您的授權已過期。",
-		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
-			"您的方案允許 %n 個已發佈表單。升級以發佈更多。"
-		],
+		"Your plan allows %n published form. Upgrade to publish more.": "您的方案允許 %n 個已發佈表單。升級以發佈更多。",
+		"Your plan allows %n published forms. Upgrade to publish more.": "您的方案允許 %n 個已發佈表單。升級以發佈更多。",
 		"Your reference code:": "您的參考代碼：",
 		"Your report could not be filed right now. Please try again.": "暫時無法提交您的報告，請重試。",
 		"Your report was sent.": "您的報告已傳送。",
 		"Zoom must be between 1 and 19.": "縮放層級必須在 1 到 19 之間。",
-		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
-			"（已清空 %n 個實例綁定值）"
-		],
-		"_(1 filtered)_::_(%n filtered)_": [
-			"（已篩選 %n 項）"
-		],
-		"_(1 secret redacted)_::_(%n secrets redacted)_": [
-			"（已遮蔽 %n 個密鑰）"
-		],
-		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
-			"（%n 個參照未解析）"
-		],
-		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
-			"%n 個參照未能解析——請查看下方群組。"
-		],
-		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
-			"%n 列需要在此實例上填寫值"
-		],
-		"_1 row skipped._::_%n rows skipped._": [
-			"已略過 %n 列。"
-		],
-		"_1 row_::_%n rows_": [
-			"%n 列"
-		],
-		"_1 setting_::_%n settings_": [
-			"%n 項設定"
-		],
-		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
-			"警告：%n 列將被永久刪除，然後載入檔案資料。"
-		],
-		"add and update; nothing is deleted": "新增並更新；不刪除任何內容",
-		"an_error_occurred": "發生問題。請重試。",
-		"applied": "已應用",
-		"expires soon": "即將到期",
-		"failed": "失敗",
-		"kept as-is": "保持原樣",
-		"make identical to the file; prod-only rows are deleted": "與檔案完全一致；僅生產端存在的行將被刪除",
-		"removed": "已移除",
-		"removed from the list": "已從列表移除",
-		"set it on this instance": "在此執行個體上設定",
-		"the companion apps": "配套應用程式",
-		"the mobile companion app": "行動版配套應用程式",
-		"undo via snapshot": "透過快照撤銷",
-		"will be skipped": "將被跳過",
 		"{n} reports": "{n} 則報告",
-		"{{APP_ID}}": "{{APP_ID}}",
-		"Your plan allows %n published form. Upgrade to publish more.": "您的方案允許 %n 個已發佈表單。升級以發佈更多。",
-		"Your plan allows %n published forms. Upgrade to publish more.": "您的方案允許 %n 個已發佈表單。升級以發佈更多。"
+		"{{APP_ID}}": "{{APP_ID}}"
 	}
 }

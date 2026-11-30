@@ -8,6 +8,50 @@
 		"%s stays free (AGPL) on your Nextcloud. Bug reports and ideas on GitHub stay welcome — that is free open-source care. If your organisation needs bookable help on an invoice, choose an option below:": "%s sigue siendo gratuito (AGPL) en su Nextcloud. Los informes de errores y las ideas en GitHub siguen siendo bienvenidos: eso forma parte del mantenimiento open source gratuito. Si su organización necesita ayuda reservable con factura, elija una opción abajo:",
 		"(opens in a new tab)": "(se abre en una pestaña nueva)",
 		"(unknown — skipped)": "(desconocido — omitido)",
+		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
+			"(%n valor ligado a la instancia vaciado)",
+			"(%n valores ligados a la instancia vaciados)"
+		],
+		"_(1 filtered)_::_(%n filtered)_": [
+			"(%n filtrada)",
+			"(%n filtradas)"
+		],
+		"_(1 secret redacted)_::_(%n secrets redacted)_": [
+			"(%n secreto ocultado)",
+			"(%n secretos ocultados)"
+		],
+		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
+			"(%n referencia sin resolver)",
+			"(%n referencias sin resolver)"
+		],
+		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
+			"%n referencia sin resolver — consulte los grupos siguientes.",
+			"%n referencias sin resolver — consulte los grupos siguientes."
+		],
+		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
+			"%n fila necesita un valor en esta instancia",
+			"%n filas necesitan un valor en esta instancia"
+		],
+		"_1 row skipped._::_%n rows skipped._": [
+			"%n fila omitida.",
+			"%n filas omitidas."
+		],
+		"_1 row_::_%n rows_": [
+			"%n fila",
+			"%n filas"
+		],
+		"_1 setting_::_%n settings_": [
+			"%n ajuste",
+			"%n ajustes"
+		],
+		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
+			"Advertencia: %n fila se eliminará permanentemente y después se cargarán los datos del archivo.",
+			"Advertencia: %n filas se eliminarán permanentemente y después se cargarán los datos del archivo."
+		],
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Su plan permite %n formulario publicado. Actualice para publicar más.",
+			"Su plan permite %n formularios publicados. Actualice para publicar más."
+		],
 		"A license key is stored, but this server cannot verify its signature with the vendor public key. The companion apps will reject the license until the key was signed with the matching vendor signing key. Re-apply a correctly signed license, or contact support if this persists after an app update.": "Hay una clave de licencia guardada, pero este servidor no puede verificar su firma con la clave pública del proveedor. Las apps complementarias rechazarán la licencia hasta que la clave esté firmada con la clave de firma del proveedor correspondiente. Vuelva a aplicar una licencia firmada correctamente o contacte con soporte si el problema persiste tras una actualización de la app.",
 		"A pre-flight check failed — see the report for details.": "Una comprobación previa falló — consulte el informe para más detalles.",
 		"A scoped change with acceptance criteria and a delivery date — billed as project work.": "Un cambio acotado, con criterios de aceptación y fecha de entrega — facturado como trabajo de proyecto.",
@@ -21,6 +65,7 @@
 		"Active": "Activo",
 		"Active filters": "Filtros activos",
 		"Active session context": "Contexto de la sesión activa",
+		"add and update; nothing is deleted": "agregar y actualizar; nada se elimina",
 		"Add at least one field before publishing.": "Añada al menos un campo antes de publicar.",
 		"Add at least one field.": "Añada al menos un campo.",
 		"Add field": "Añadir campo",
@@ -37,6 +82,7 @@
 		"Allowed users": "Usuarios permitidos",
 		"Allowed users (one user id per line)": "Usuarios permitidos (un id de usuario por línea)",
 		"An attachment is no longer available. Please upload it again.": "Un archivo adjunto ya no está disponible. Súbalo de nuevo.",
+		"an_error_occurred": "Algo salió mal. Inténtelo de nuevo.",
 		"Annual hour packs — Small, Standard, or Premium — with priority email for your organisation. This is invoiceable service — not a donation. See packages on our support page.": "Paquetes anuales de horas — Small, Standard o Premium — con correo prioritario para su organización. Servicio facturable, no un donativo. Consulte los paquetes en nuestra página de soporte.",
 		"App admin": "Administrador de aplicaciones",
 		"App admin required.": "Se requiere administrador de la aplicación.",
@@ -44,6 +90,7 @@
 		"App administrators and Nextcloud admins always have access. In Restricted mode only the people and groups below may open DefectCheck.": "Los administradores de la aplicación y los administradores de Nextcloud siempre tienen acceso. En el modo restringido solo las personas y los grupos indicados a continuación pueden abrir DefectCheck.",
 		"App administrators configure all settings and are always allowed in.": "Los administradores de la aplicación configuran todos los ajustes y siempre tienen acceso.",
 		"App admins (one user id per line)": "Administradores de la app (un id de usuario por línea)",
+		"applied": "aplicado",
 		"Apply import": "Aplicar importación",
 		"Applying import": "Aplicando importación",
 		"Ask about setup or training": "Solicitar instalación o formación",
@@ -109,7 +156,6 @@
 		"Current license": "Licencia actual",
 		"Customer": "Cliente",
 		"Customer ID": "ID de cliente",
-		"DFC2 license key": "Clave de licencia DFC2",
 		"Data changes": "Cambios de datos",
 		"Date": "Fecha",
 		"Default category": "Categoría predeterminada",
@@ -126,6 +172,7 @@
 		"Device revoked.": "Dispositivo revocado.",
 		"Devices": "Dispositivos",
 		"Devices in use": "Dispositivos en uso",
+		"DFC2 license key": "Clave de licencia DFC2",
 		"Disable": "Desactivar",
 		"Disabled": "Desactivado",
 		"Discard": "Descartar",
@@ -163,12 +210,14 @@
 		"Expected a positive integer.": "Se esperaba un entero positivo.",
 		"Expired": "Caducado",
 		"Expired or invalid": "Caducada o no válida",
+		"expires soon": "caduca pronto",
 		"Export configuration": "Exportar configuración",
 		"Exported from %1$s at %2$s": "Exportado desde %1$s el %2$s",
 		"External embeds": "Elementos incrustados externos",
 		"External embeds used": "Elementos incrustados externos en uso",
 		"Facility management": "Gestión de instalaciones",
 		"Failed": "Falló",
+		"failed": "fallido",
 		"Field %d": "Campo %d",
 		"Fields": "Campos",
 		"File passphrase": "Frase de contraseña del archivo",
@@ -212,6 +261,7 @@
 		"Invalid location.": "Ubicación no válida.",
 		"Invalid value.": "Valor no válido.",
 		"Keep your reference code — it identifies this report.": "Guarde su código de referencia: identifica esta incidencia.",
+		"kept as-is": "conservado tal cual",
 		"Key": "Clave",
 		"Label": "Etiqueta",
 		"Label (DE)": "Etiqueta (DE)",
@@ -240,6 +290,7 @@
 		"Long text": "Texto largo",
 		"Longitude": "Longitud",
 		"Low": "Baja",
+		"make identical to the file; prod-only rows are deleted": "igualar al archivo; las filas solo de prod se eliminan",
 		"Manage devices": "Gestionar dispositivos",
 		"Map": "Mapa",
 		"Map could not load — enter the coordinates below.": "No se pudo cargar el mapa — introduzca las coordenadas a continuación.",
@@ -294,8 +345,8 @@
 		"Number": "Número",
 		"Number is too large.": "El número es demasiado grande.",
 		"Number is too small.": "El número es demasiado pequeño.",
-		"OK — a longer passphrase is safer.": "Correcto — una frase de contraseña más larga es más segura.",
 		"Official mobile & terminal licenses": "Licencias oficiales de móvil y terminal",
+		"OK — a longer passphrase is safer.": "Correcto — una frase de contraseña más larga es más segura.",
 		"Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.": "Solo se pueden subir fotos (JPEG, PNG, WebP, HEIC).",
 		"Only used to send you a link where you can follow the status.": "Solo se usa para enviarle un enlace donde puede consultar el estado.",
 		"Open": "Abierto",
@@ -363,6 +414,8 @@
 		"Remove mobile seat for this person?": "¿Quitar la plaza móvil de esta persona?",
 		"Remove the license? Licensed forms and embeds are disabled until a new key is saved.": "¿Quitar la licencia? Los formularios y elementos incrustados con licencia se desactivan hasta que se guarde una nueva clave.",
 		"Remove the organisation license and revoke all seats and devices? This cannot be undone.": "¿Quitar la licencia de la organización y revocar todas las plazas y dispositivos? Esta acción no se puede deshacer.",
+		"removed": "eliminada",
+		"removed from the list": "eliminado de la lista",
 		"Replace": "Reemplazar",
 		"Replace is available to Nextcloud system administrators only.": "Reemplazar solo está disponible para administradores de sistema de Nextcloud.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Reemplazar requiere el modo de mantenimiento activado (occ maintenance:mode --on) — escriba REPLACE en la vista previa para confirmar.",
@@ -412,6 +465,7 @@
 		"Send me a tracking link": "Envíeme un enlace de seguimiento",
 		"Send report": "Enviar incidencia",
 		"Sending…": "Enviando…",
+		"set it on this instance": "establecerlo en esta instancia",
 		"Settings": "Ajustes",
 		"Setup & training": "Puesta en marcha y formación",
 		"Show": "Mostrar",
@@ -443,9 +497,11 @@
 		"Support & us": "Soporte y nosotros",
 		"Text": "Texto",
 		"Thank you — your report was sent.": "Gracias. Su incidencia ha sido enviada.",
+		"the companion apps": "las apps complementarias",
 		"The fields changed while saving — reload the form and try again.": "Los campos cambiaron mientras se guardaba — recargue el formulario e inténtelo de nuevo.",
 		"The file is too large (max %s MB).": "El archivo es demasiado grande (máx. %s MB).",
 		"The license signature is invalid.": "La firma de la licencia no es válida.",
+		"the mobile companion app": "la app complementaria móvil",
 		"The preview expired — pick the file and enter the passphrase again.": "La vista previa caducó — elija el archivo e introduzca la frase de contraseña de nuevo.",
 		"The report changed while saving — please try again.": "El informe cambió mientras se guardaba — inténtelo de nuevo.",
 		"The ticket system is currently unavailable.": "El sistema de tickets no está disponible actualmente.",
@@ -493,9 +549,10 @@
 		"Transfer file": "Archivo de transferencia",
 		"Transfer file downloaded — store it and the passphrase safely.": "Archivo de transferencia descargado — guárdelo junto con la frase de contraseña en lugar seguro.",
 		"Type": "Tipo",
+		"Type at least two characters, tick several people, then assign them together.": "Escriba al menos dos caracteres, marque varias personas y asígnelas juntas.",
 		"Type REPLACE to confirm": "Escriba REPLACE para confirmar",
 		"Type REPLACE to confirm.": "Escriba REPLACE para confirmar.",
-		"Type at least two characters, tick several people, then assign them together.": "Escriba al menos dos caracteres, marque varias personas y asígnelas juntas.",
+		"undo via snapshot": "deshacer mediante instantánea",
 		"Unexpected error": "Error inesperado",
 		"Unknown field type.": "Tipo de campo desconocido.",
 		"Unknown tables skipped": "Tablas desconocidas omitidas",
@@ -523,6 +580,7 @@
 		"Want to track this report?": "¿Quiere seguir esta incidencia?",
 		"Website": "Sitio web",
 		"Who may open DefectCheck in Nextcloud.": "Quién puede abrir DefectCheck en Nextcloud.",
+		"will be skipped": "se omitirá",
 		"With attachments": "Con adjuntos",
 		"Without ticket": "Sin ticket",
 		"Writing data": "Escribiendo datos",
@@ -536,71 +594,13 @@
 		"Your forms": "Sus formularios",
 		"Your license expires within 30 days. Contact your vendor to renew.": "Su licencia caduca en 30 días. Contacte con su proveedor para renovarla.",
 		"Your license has expired.": "Su licencia ha caducado.",
-		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
-			"Su plan permite %n formulario publicado. Actualice para publicar más.",
-			"Su plan permite %n formularios publicados. Actualice para publicar más."
-		],
+		"Your plan allows %n published form. Upgrade to publish more.": "Su plan permite %n formulario publicado. Actualice para publicar más.",
+		"Your plan allows %n published forms. Upgrade to publish more.": "Su plan permite %n formularios publicados. Actualice para publicar más.",
 		"Your reference code:": "Su código de referencia:",
 		"Your report could not be filed right now. Please try again.": "No se pudo enviar su informe ahora. Inténtelo de nuevo.",
 		"Your report was sent.": "Su incidencia fue enviada.",
 		"Zoom must be between 1 and 19.": "El zoom debe estar entre 1 y 19.",
-		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
-			"(%n valor ligado a la instancia vaciado)",
-			"(%n valores ligados a la instancia vaciados)"
-		],
-		"_(1 filtered)_::_(%n filtered)_": [
-			"(%n filtrada)",
-			"(%n filtradas)"
-		],
-		"_(1 secret redacted)_::_(%n secrets redacted)_": [
-			"(%n secreto ocultado)",
-			"(%n secretos ocultados)"
-		],
-		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
-			"(%n referencia sin resolver)",
-			"(%n referencias sin resolver)"
-		],
-		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
-			"%n referencia sin resolver — consulte los grupos siguientes.",
-			"%n referencias sin resolver — consulte los grupos siguientes."
-		],
-		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
-			"%n fila necesita un valor en esta instancia",
-			"%n filas necesitan un valor en esta instancia"
-		],
-		"_1 row skipped._::_%n rows skipped._": [
-			"%n fila omitida.",
-			"%n filas omitidas."
-		],
-		"_1 row_::_%n rows_": [
-			"%n fila",
-			"%n filas"
-		],
-		"_1 setting_::_%n settings_": [
-			"%n ajuste",
-			"%n ajustes"
-		],
-		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
-			"Advertencia: %n fila se eliminará permanentemente y después se cargarán los datos del archivo.",
-			"Advertencia: %n filas se eliminarán permanentemente y después se cargarán los datos del archivo."
-		],
-		"add and update; nothing is deleted": "agregar y actualizar; nada se elimina",
-		"an_error_occurred": "Algo salió mal. Inténtelo de nuevo.",
-		"applied": "aplicado",
-		"expires soon": "caduca pronto",
-		"failed": "fallido",
-		"kept as-is": "conservado tal cual",
-		"make identical to the file; prod-only rows are deleted": "igualar al archivo; las filas solo de prod se eliminan",
-		"removed": "eliminada",
-		"removed from the list": "eliminado de la lista",
-		"set it on this instance": "establecerlo en esta instancia",
-		"the companion apps": "las apps complementarias",
-		"the mobile companion app": "la app complementaria móvil",
-		"undo via snapshot": "deshacer mediante instantánea",
-		"will be skipped": "se omitirá",
 		"{n} reports": "{n} informes",
-		"{{APP_ID}}": "{{APP_ID}}",
-		"Your plan allows %n published form. Upgrade to publish more.": "Su plan permite %n formulario publicado. Actualice para publicar más.",
-		"Your plan allows %n published forms. Upgrade to publish more.": "Su plan permite %n formularios publicados. Actualice para publicar más."
+		"{{APP_ID}}": "{{APP_ID}}"
 	}
 }

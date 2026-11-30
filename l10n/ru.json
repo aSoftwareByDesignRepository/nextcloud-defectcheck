@@ -8,6 +8,61 @@
 		"%s stays free (AGPL) on your Nextcloud. Bug reports and ideas on GitHub stay welcome — that is free open-source care. If your organisation needs bookable help on an invoice, choose an option below:": "%s остаётся бесплатным (AGPL) в вашем Nextcloud. Сообщения об ошибках и идеи на GitHub по-прежнему приветствуются — это бесплатная забота открытого кода. Если вашей организации нужна помощь по счёту, выберите вариант ниже:",
 		"(opens in a new tab)": "(открывается в новой вкладке)",
 		"(unknown — skipped)": "(неизвестно — пропущено)",
+		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
+			"(%n привязанное к инстансу значение очищено)",
+			"(%n привязанных к инстансу значения очищены)",
+			"(%n привязанных к инстансу значений очищено)"
+		],
+		"_(1 filtered)_::_(%n filtered)_": [
+			"(отфильтрована %n строка)",
+			"(отфильтрованы %n строки)",
+			"(отфильтровано %n строк)"
+		],
+		"_(1 secret redacted)_::_(%n secrets redacted)_": [
+			"(скрыт %n секрет)",
+			"(скрыты %n секрета)",
+			"(скрыто %n секретов)"
+		],
+		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
+			"(%n неразрешённая ссылка)",
+			"(%n неразрешённые ссылки)",
+			"(%n неразрешённых ссылок)"
+		],
+		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
+			"%n ссылка не разрешена — см. группы ниже.",
+			"%n ссылки не разрешены — см. группы ниже.",
+			"%n ссылок не разрешены — см. группы ниже."
+		],
+		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
+			"Для %n строки требуется значение на этом инстансе",
+			"Для %n строки требуется значение на этом инстансе",
+			"Для %n строк требуется значение на этом инстансе"
+		],
+		"_1 row skipped._::_%n rows skipped._": [
+			"Пропущена %n строка.",
+			"Пропущены %n строки.",
+			"Пропущено %n строк."
+		],
+		"_1 row_::_%n rows_": [
+			"%n строка",
+			"%n строки",
+			"%n строк"
+		],
+		"_1 setting_::_%n settings_": [
+			"%n настройка",
+			"%n настройки",
+			"%n настроек"
+		],
+		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
+			"Внимание: будет безвозвратно удалена %n строка, затем данные файла будут загружены.",
+			"Внимание: будут безвозвратно удалены %n строки, затем данные файла будут загружены.",
+			"Внимание: будет безвозвратно удалено %n строк, затем данные файла будут загружены."
+		],
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Ваш тариф позволяет %n опубликованную форму. Обновите, чтобы опубликовать больше.",
+			"Ваш тариф позволяет %n опубликованные формы. Обновите, чтобы опубликовать больше.",
+			"Ваш тариф позволяет %n опубликованных форм. Обновите, чтобы опубликовать больше."
+		],
 		"A license key is stored, but this server cannot verify its signature with the vendor public key. The companion apps will reject the license until the key was signed with the matching vendor signing key. Re-apply a correctly signed license, or contact support if this persists after an app update.": "Ключ лицензии сохранён, но этот сервер не может проверить его подпись открытым ключом поставщика. Приложения-компаньоны будут отклонять лицензию, пока ключ не подписан соответствующим ключом поставщика. Примените правильно подписанную лицензию заново или обратитесь в поддержку, если проблема сохраняется после обновления приложения.",
 		"A pre-flight check failed — see the report for details.": "Не удалась предварительная проверка — подробности в отчёте.",
 		"A scoped change with acceptance criteria and a delivery date — billed as project work.": "Изменение с определённым объёмом, критериями приёмки и сроком поставки — оплачивается как проектная работа.",
@@ -21,6 +76,7 @@
 		"Active": "Активно",
 		"Active filters": "Активные фильтры",
 		"Active session context": "Контекст активной сессии",
+		"add and update; nothing is deleted": "добавить и обновить; ничего не удаляется",
 		"Add at least one field before publishing.": "Добавьте хотя бы одно поле перед публикацией.",
 		"Add at least one field.": "Добавьте хотя бы одно поле.",
 		"Add field": "Добавить поле",
@@ -37,6 +93,7 @@
 		"Allowed users": "Разрешенные пользователи",
 		"Allowed users (one user id per line)": "Разрешённые пользователи (один id пользователя на строку)",
 		"An attachment is no longer available. Please upload it again.": "Вложение больше недоступно. Загрузите его ещё раз.",
+		"an_error_occurred": "Что-то пошло не так. Повторите попытку.",
 		"Annual hour packs — Small, Standard, or Premium — with priority email for your organisation. This is invoiceable service — not a donation. See packages on our support page.": "Годовые пакеты часов — Small, Standard или Premium — с приоритетной поддержкой по эл. почте для вашей организации. Это платная услуга по счёту, а не пожертвование. Пакеты см. на нашей странице поддержки.",
 		"App admin": "Администратор приложения",
 		"App admin required.": "Требуются права администратора приложения.",
@@ -44,6 +101,7 @@
 		"App administrators and Nextcloud admins always have access. In Restricted mode only the people and groups below may open DefectCheck.": "Администраторы приложения и администраторы Nextcloud всегда имеют доступ. В ограниченном режиме открывать DefectCheck могут только указанные ниже пользователи и группы.",
 		"App administrators configure all settings and are always allowed in.": "Администраторы приложения настраивают все параметры и всегда имеют доступ.",
 		"App admins (one user id per line)": "Администраторы приложения (один id пользователя на строку)",
+		"applied": "применено",
 		"Apply import": "Применить импорт",
 		"Applying import": "Импорт применяется",
 		"Ask about setup or training": "Спросить о внедрении или обучении",
@@ -109,7 +167,6 @@
 		"Current license": "Текущая лицензия",
 		"Customer": "Клиент",
 		"Customer ID": "ID клиента",
-		"DFC2 license key": "Лицензионный ключ DFC2",
 		"Data changes": "Изменения данных",
 		"Date": "Дата",
 		"Default category": "Категория по умолчанию",
@@ -126,6 +183,7 @@
 		"Device revoked.": "Устройство отозвано.",
 		"Devices": "Устройства",
 		"Devices in use": "Устройств в использовании",
+		"DFC2 license key": "Лицензионный ключ DFC2",
 		"Disable": "Отключить",
 		"Disabled": "Отключён",
 		"Discard": "Отменить",
@@ -163,12 +221,14 @@
 		"Expected a positive integer.": "Ожидалось положительное целое число.",
 		"Expired": "Истекла",
 		"Expired or invalid": "Истекла или недействительна",
+		"expires soon": "скоро истекает",
 		"Export configuration": "Экспорт конфигурации",
 		"Exported from %1$s at %2$s": "Экспортировано с %1$s в %2$s",
 		"External embeds": "Внешние встраивания",
 		"External embeds used": "Использовано внешних встраиваний",
 		"Facility management": "Управление объектами",
 		"Failed": "Сбой",
+		"failed": "ошибка",
 		"Field %d": "Поле %d",
 		"Fields": "Поля",
 		"File passphrase": "Парольная фраза файла",
@@ -212,6 +272,7 @@
 		"Invalid location.": "Недопустимое местоположение.",
 		"Invalid value.": "Некорректное значение.",
 		"Keep your reference code — it identifies this report.": "Сохраните код — он идентифицирует это сообщение.",
+		"kept as-is": "оставлено без изменений",
 		"Key": "Ключ",
 		"Label": "Метка",
 		"Label (DE)": "Подпись (DE)",
@@ -240,6 +301,7 @@
 		"Long text": "Многострочный текст",
 		"Longitude": "Долгота",
 		"Low": "Низкий",
+		"make identical to the file; prod-only rows are deleted": "сделать идентичным файлу; строки, существующие только в prod, удаляются",
 		"Manage devices": "Управление устройствами",
 		"Map": "Карта",
 		"Map could not load — enter the coordinates below.": "Не удалось загрузить карту — введите координаты ниже.",
@@ -294,8 +356,8 @@
 		"Number": "Число",
 		"Number is too large.": "Число слишком велико.",
 		"Number is too small.": "Число слишком мало.",
-		"OK — a longer passphrase is safer.": "Подойдёт, но более длинная парольная фраза надёжнее.",
 		"Official mobile & terminal licenses": "Официальные лицензии для мобильных устройств и терминалов",
+		"OK — a longer passphrase is safer.": "Подойдёт, но более длинная парольная фраза надёжнее.",
 		"Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.": "Можно загружать только фотографии (JPEG, PNG, WebP, HEIC).",
 		"Only used to send you a link where you can follow the status.": "Используется только для отправки ссылки для отслеживания статуса.",
 		"Open": "Открыть",
@@ -363,6 +425,8 @@
 		"Remove mobile seat for this person?": "Удалить мобильное место для этого человека?",
 		"Remove the license? Licensed forms and embeds are disabled until a new key is saved.": "Удалить лицензию? Лицензируемые формы и встраивания будут отключены, пока не будет сохранён новый ключ.",
 		"Remove the organisation license and revoke all seats and devices? This cannot be undone.": "Удалить лицензию организации и отозвать все места и устройства? Это действие нельзя отменить.",
+		"removed": "удалена",
+		"removed from the list": "удалено из списка",
 		"Replace": "Заменить",
 		"Replace is available to Nextcloud system administrators only.": "Режим «Заменить» доступен только системным администраторам Nextcloud.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Для «Заменить» нужен включённый режим обслуживания (occ maintenance:mode --on) — в предпросмотре введите REPLACE для подтверждения.",
@@ -412,6 +476,7 @@
 		"Send me a tracking link": "Отправить мне ссылку для отслеживания",
 		"Send report": "Отправить обращение",
 		"Sending…": "Отправка…",
+		"set it on this instance": "задать на этом инстансе",
 		"Settings": "Настройки",
 		"Setup & training": "Внедрение и обучение",
 		"Show": "Показать",
@@ -443,9 +508,11 @@
 		"Support & us": "Поддержка и мы",
 		"Text": "Текст",
 		"Thank you — your report was sent.": "Спасибо — ваше сообщение отправлено.",
+		"the companion apps": "приложения-компаньоны",
 		"The fields changed while saving — reload the form and try again.": "Поля изменились во время сохранения — перезагрузите форму и повторите.",
 		"The file is too large (max %s MB).": "Файл слишком велик (максимум %s МБ).",
 		"The license signature is invalid.": "Подпись лицензии недействительна.",
+		"the mobile companion app": "мобильное приложение-компаньон",
 		"The preview expired — pick the file and enter the passphrase again.": "Срок действия предпросмотра истёк — выберите файл и введите парольную фразу заново.",
 		"The report changed while saving — please try again.": "Сообщение изменилось во время сохранения — повторите попытку.",
 		"The ticket system is currently unavailable.": "Система заявок сейчас недоступна.",
@@ -493,9 +560,10 @@
 		"Transfer file": "Файл переноса",
 		"Transfer file downloaded — store it and the passphrase safely.": "Файл переноса скачан — храните его и парольную фразу в надёжном месте.",
 		"Type": "Тип",
+		"Type at least two characters, tick several people, then assign them together.": "Введите не менее двух символов, отметьте несколько людей и назначьте их вместе.",
 		"Type REPLACE to confirm": "Введите REPLACE для подтверждения",
 		"Type REPLACE to confirm.": "Введите REPLACE для подтверждения.",
-		"Type at least two characters, tick several people, then assign them together.": "Введите не менее двух символов, отметьте несколько людей и назначьте их вместе.",
+		"undo via snapshot": "отменить через резервный снимок",
 		"Unexpected error": "Неожиданная ошибка",
 		"Unknown field type.": "Неизвестный тип поля.",
 		"Unknown tables skipped": "Неизвестные таблицы пропущены",
@@ -523,6 +591,7 @@
 		"Want to track this report?": "Хотите отслеживать это сообщение?",
 		"Website": "Сайт",
 		"Who may open DefectCheck in Nextcloud.": "Кто может открывать DefectCheck в Nextcloud.",
+		"will be skipped": "будет пропущено",
 		"With attachments": "С вложениями",
 		"Without ticket": "Без заявки",
 		"Writing data": "Запись данных",
@@ -536,82 +605,13 @@
 		"Your forms": "Ваши формы",
 		"Your license expires within 30 days. Contact your vendor to renew.": "Ваша лицензия истекает в течение 30 дней. Обратитесь к поставщику для продления.",
 		"Your license has expired.": "Срок действия вашей лицензии истёк.",
-		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
-			"Ваш тариф позволяет %n опубликованную форму. Обновите, чтобы опубликовать больше.",
-			"Ваш тариф позволяет %n опубликованные формы. Обновите, чтобы опубликовать больше.",
-			"Ваш тариф позволяет %n опубликованных форм. Обновите, чтобы опубликовать больше."
-		],
+		"Your plan allows %n published form. Upgrade to publish more.": "Ваш тариф позволяет %n опубликованную форму. Обновите, чтобы опубликовать больше.",
+		"Your plan allows %n published forms. Upgrade to publish more.": "Ваш тариф позволяет %n опубликованных форм. Обновите, чтобы опубликовать больше.",
 		"Your reference code:": "Ваш код:",
 		"Your report could not be filed right now. Please try again.": "Не удалось зарегистрировать ваше сообщение. Повторите попытку.",
 		"Your report was sent.": "Ваше сообщение отправлено.",
 		"Zoom must be between 1 and 19.": "Масштаб должен быть от 1 до 19.",
-		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
-			"(%n привязанное к инстансу значение очищено)",
-			"(%n привязанных к инстансу значения очищены)",
-			"(%n привязанных к инстансу значений очищено)"
-		],
-		"_(1 filtered)_::_(%n filtered)_": [
-			"(отфильтрована %n строка)",
-			"(отфильтрованы %n строки)",
-			"(отфильтровано %n строк)"
-		],
-		"_(1 secret redacted)_::_(%n secrets redacted)_": [
-			"(скрыт %n секрет)",
-			"(скрыты %n секрета)",
-			"(скрыто %n секретов)"
-		],
-		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
-			"(%n неразрешённая ссылка)",
-			"(%n неразрешённые ссылки)",
-			"(%n неразрешённых ссылок)"
-		],
-		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
-			"%n ссылка не разрешена — см. группы ниже.",
-			"%n ссылки не разрешены — см. группы ниже.",
-			"%n ссылок не разрешены — см. группы ниже."
-		],
-		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
-			"Для %n строки требуется значение на этом инстансе",
-			"Для %n строки требуется значение на этом инстансе",
-			"Для %n строк требуется значение на этом инстансе"
-		],
-		"_1 row skipped._::_%n rows skipped._": [
-			"Пропущена %n строка.",
-			"Пропущены %n строки.",
-			"Пропущено %n строк."
-		],
-		"_1 row_::_%n rows_": [
-			"%n строка",
-			"%n строки",
-			"%n строк"
-		],
-		"_1 setting_::_%n settings_": [
-			"%n настройка",
-			"%n настройки",
-			"%n настроек"
-		],
-		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
-			"Внимание: будет безвозвратно удалена %n строка, затем данные файла будут загружены.",
-			"Внимание: будут безвозвратно удалены %n строки, затем данные файла будут загружены.",
-			"Внимание: будет безвозвратно удалено %n строк, затем данные файла будут загружены."
-		],
-		"add and update; nothing is deleted": "добавить и обновить; ничего не удаляется",
-		"an_error_occurred": "Что-то пошло не так. Повторите попытку.",
-		"applied": "применено",
-		"expires soon": "скоро истекает",
-		"failed": "ошибка",
-		"kept as-is": "оставлено без изменений",
-		"make identical to the file; prod-only rows are deleted": "сделать идентичным файлу; строки, существующие только в prod, удаляются",
-		"removed": "удалена",
-		"removed from the list": "удалено из списка",
-		"set it on this instance": "задать на этом инстансе",
-		"the companion apps": "приложения-компаньоны",
-		"the mobile companion app": "мобильное приложение-компаньон",
-		"undo via snapshot": "отменить через резервный снимок",
-		"will be skipped": "будет пропущено",
 		"{n} reports": "{n} отчётов",
-		"{{APP_ID}}": "{{APP_ID}}",
-		"Your plan allows %n published form. Upgrade to publish more.": "Ваш тариф позволяет %n опубликованную форму. Обновите, чтобы опубликовать больше.",
-		"Your plan allows %n published forms. Upgrade to publish more.": "Ваш тариф позволяет %n опубликованных форм. Обновите, чтобы опубликовать больше."
+		"{{APP_ID}}": "{{APP_ID}}"
 	}
 }

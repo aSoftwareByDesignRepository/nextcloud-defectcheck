@@ -117,6 +117,7 @@
 	margin-block-end: var(--dfc-space-3);
 }
 .dfc-editor-field legend { font-weight: 700; padding-inline: var(--dfc-space-2); }
+.dfc-editor-hint { grid-column: 1 / -1; margin: 0; color: var(--color-text-maxcontrast); font-size: var(--dfc-fs-sm, 0.9rem); }
 
 /* Secondary action row inside a kernel dialog body (publish/enable/etc.) —
  * layout chrome itself lives in synced common/dialogs.css+surfaces.css. */

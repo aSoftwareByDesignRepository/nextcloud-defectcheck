@@ -89,6 +89,40 @@
         }
       ],
       "mobile": null
+    },
+    {
+      "id": "form.privacy",
+      "param": "privacy",
+      "server": [
+        {
+          "file": "lib/Service/FormService.php",
+          "needles": ["privacy", "setPrivacyI18n"]
+        },
+        {
+          "file": "lib/Controller/AdminApiController.php",
+          "needles": ["'privacy'"]
+        }
+      ],
+      "web": [
+        {
+          "file": "js/pages/forms.js",
+          "needles": ["dfc-ed-privacy-en", "privacy: f.privacy"]
+        },
+        {
+          "file": "js/pages/report.js",
+          "needles": ["dfc-privacy-note", "form.privacy"]
+        }
+      ],
+      "mobile": [
+        {
+          "file": "src/api/client.ts",
+          "needles": ["privacy"]
+        },
+        {
+          "file": "src/screens/ReportScreen.tsx",
+          "needles": ["privacy", "privacyPrefix"]
+        }
+      ]
     }
   ]
 }

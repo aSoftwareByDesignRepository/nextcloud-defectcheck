@@ -239,6 +239,9 @@
 			'<label>' + esc(t('Slug (public URL)')) + '<input type="text" id="dfc-ed-slug" value="' + esc(f.slug || '') + '" required' + (f.published ? ' disabled' : '') + '></label>' +
 			'<label>' + esc(t('Title (EN)')) + '<input type="text" id="dfc-ed-title-en" value="' + esc((f.title && f.title.en) || '') + '" required></label>' +
 			'<label>' + esc(t('Title (DE)')) + '<input type="text" id="dfc-ed-title-de" value="' + esc((f.title && f.title.de) || '') + '"></label>' +
+			'<label>' + esc(t('Privacy note (EN)')) + '<input type="text" id="dfc-ed-privacy-en" value="' + esc((f.privacy && f.privacy.en) || '') + '"></label>' +
+			'<label>' + esc(t('Privacy note (DE)')) + '<input type="text" id="dfc-ed-privacy-de" value="' + esc((f.privacy && f.privacy.de) || '') + '"></label>' +
+			'<p class="dfc-editor-hint">' + esc(t('Shown to reporters on the public form — for example how you handle their data.')) + '</p>' +
 			'<label>' + esc(t('Category')) + '<select id="dfc-ed-category">' + catOptions + '</select></label>' +
 			'<label>' + esc(t('Priority')) + '<select id="dfc-ed-priority">' +
 				['low', 'normal', 'high'].map(function (p) { return '<option value="' + p + '"' + (f.defaultPriority === p ? ' selected' : '') + '>' + esc(priorityLabel(p)) + '</option>'; }).join('') + '</select></label>' +
@@ -262,6 +265,10 @@
 			en: (scope.querySelector('#dfc-ed-title-en') || {}).value || '',
 			de: (scope.querySelector('#dfc-ed-title-de') || {}).value || ''
 		};
+		var privacy = { en: (scope.querySelector('#dfc-ed-privacy-en') || {}).value || '' };
+		var privacyDe = (scope.querySelector('#dfc-ed-privacy-de') || {}).value || '';
+		if (privacyDe !== '') { privacy.de = privacyDe; }
+		f.privacy = privacy;
 		f.contactAllowed = !!(scope.querySelector('#dfc-ed-contact') || {}).checked;
 		f.attachmentsAllowed = !!(scope.querySelector('#dfc-ed-attach') || {}).checked;
 		f.locationAllowed = !!(scope.querySelector('#dfc-ed-location') || {}).checked;
@@ -347,6 +354,7 @@
 		var payload = {
 			slug: f.slug,
 			title: f.title,
+			privacy: f.privacy,
 			categoryId: f.categoryId,
 			defaultPriority: f.defaultPriority,
 			contactAllowed: f.contactAllowed,

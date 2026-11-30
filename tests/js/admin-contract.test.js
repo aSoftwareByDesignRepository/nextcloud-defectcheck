@@ -37,6 +37,20 @@ describe('form builder payload', () => {
 	it('collects i18n labels (en + de) per field', () => {
 		expect(forms).toMatch(/label.*en.*de|en.*de.*label/s);
 	});
+	it('collects the privacy note (en + de) and puts it in the PUT body', () => {
+		expect(forms).toContain('dfc-ed-privacy-en');
+		expect(forms).toContain('dfc-ed-privacy-de');
+		expect(forms).toContain('f.privacy = privacy');
+		expect(forms).toContain('privacy: f.privacy');
+	});
+	it('renders the saved privacy note back into the editor inputs', () => {
+		expect(forms).toMatch(/f\.privacy && f\.privacy\.en/);
+		expect(forms).toMatch(/f\.privacy && f\.privacy\.de/);
+	});
+	it('public report renders the resolved privacy note', () => {
+		expect(report).toContain('dfc-privacy-note');
+		expect(report).toContain('form.privacy');
+	});
 });
 
 describe('design-system constraints', () => {

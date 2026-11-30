@@ -180,6 +180,23 @@ class AdminApiController extends Controller
 		));
 	}
 
+	// Orphan bucket: reports whose form was deleted (delete-form confirm
+	// promises they "show as orphaned" — this is the surface that promise
+	// resolves to). Same q/unlinked/limit params + wire shape as
+	// listReports minus the form scope; no {id} so no existence oracle.
+	#[NoAdminRequired]
+	public function listOrphanedReports(): JSONResponse
+	{
+		$this->assertAdmin();
+		$qParam = $this->request->getParam('q', '');
+		$q = is_string($qParam) ? $qParam : '';
+		$unlinkedParam = $this->request->getParam('unlinked');
+		$unlinked = $unlinkedParam === '1' || $unlinkedParam === 'true' || $unlinkedParam === 1 || $unlinkedParam === true;
+		$limit = (int)$this->request->getParam('limit', ReportConsolidationService::LIST_DEFAULT_LIMIT);
+		$payload = $this->consolidation->listOrphanedRows($q, $unlinked, $limit);
+		return $this->ok(['reports' => $payload['rows'], 'totalMatching' => $payload['totalMatching']]);
+	}
+
 	// By-ref resolver for the ?ref= deep link + pin-popup expansion:
 	// normalized compare both sides, 404 on unknown/empty (uniform-404
 	// per api-security-patterns — never an existence oracle).

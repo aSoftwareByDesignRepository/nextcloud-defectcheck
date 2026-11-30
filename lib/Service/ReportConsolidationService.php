@@ -200,6 +200,59 @@ class ReportConsolidationService
 	}
 
 	/**
+	 * Orphan bucket rows — reports whose form was deleted (the form row
+	 * and its field layout are gone, so no category/legend/meta exists).
+	 * q (reference-code substring) and unlinked pre-filter in SQL before
+	 * the cap, identical semantics to listRows; `unlinked` is ignored
+	 * when ticketcheck is unavailable.
+	 *
+	 * Rows carry the same wire shape as listRows plus `orphaned` and the
+	 * stale `formId` so admins can tell the bucket apart; `category` is
+	 * always null (the select field that defined it is deleted) and the
+	 * summary is a best-effort first content answer.
+	 *
+	 * @return array{rows:list<array>, totalMatching:int}
+	 */
+	public function listOrphanedRows(string $q, bool $unlinked, int $limit): array
+	{
+		$unlinked = $unlinked && $this->ticketcheck->isAvailable();
+		$limit = max(1, min($limit, self::LIST_MAX_LIMIT));
+		$q = trim($q);
+
+		$rows = [];
+		$totalMatching = 0;
+		$offset = 0;
+		while (true) {
+			$batch = $this->reports->findOrphanedFiltered($q !== '' ? $q : null, $unlinked, self::SCAN_BATCH, $offset);
+			if ($batch === []) {
+				break;
+			}
+			$offset += count($batch);
+			foreach ($batch as $report) {
+				$totalMatching++;
+				if (count($rows) >= $limit) {
+					continue;
+				}
+				$rows[] = [
+					'id' => (int)$report->getId(),
+					'referenceCode' => $report->getReferenceCode(),
+					'formId' => (int)$report->getFormId(),
+					'orphaned' => true,
+					'ticketId' => $report->getTicketId(),
+					'ticketNumber' => $report->getTicketNumber(),
+					'ticketLinked' => $report->getTicketId() !== null,
+					'attachmentCount' => $report->getAttachmentCount(),
+					'trackingOptIn' => $report->getTrackingOptIn(),
+					'createdAt' => $report->getCreatedAt(),
+					'category' => null,
+					'summary' => $this->orphanSummary($this->decodeAnswers($report)),
+				];
+			}
+		}
+		return ['rows' => $rows, 'totalMatching' => $totalMatching];
+	}
+
+	/**
 	 * Resolve a (possibly differently formatted) reference code to
 	 * {formId, reportId} — backs the ?ref= deep link and pin-popup
 	 * expansion across forms. Normalized compare both sides: strip all
@@ -357,6 +410,34 @@ class ReportConsolidationService
 		foreach ($summaryKeys as $key) {
 			$v = $answers[$key] ?? null;
 			if (!is_string($v)) {
+				continue;
+			}
+			$v = trim(preg_replace('/\s+/u', ' ', $v) ?? $v);
+			if ($v === '') {
+				continue;
+			}
+			if (mb_strlen($v) > self::SUMMARY_MAX) {
+				return mb_substr($v, 0, self::SUMMARY_MAX - 1) . '…';
+			}
+			return $v;
+		}
+		return '';
+	}
+
+	/**
+	 * Orphaned-report summary: the form's field layout is deleted, so the
+	 * typed summaryKeys rule cannot apply. Best-effort — first scalar
+	 * string answer whose key does not look contact-semantic (same
+	 * contact-key exclusion as summaryOf), truncated like summaryOf.
+	 * Structured answers (location arrays, photo tempIds, checkbox bools)
+	 * are skipped silently.
+	 *
+	 * @param array<string,mixed> $answers
+	 */
+	private function orphanSummary(array $answers): string
+	{
+		foreach ($answers as $key => $v) {
+			if (!is_string($key) || preg_match(self::CONTACT_KEY_PATTERN, $key) === 1 || !is_string($v)) {
 				continue;
 			}
 			$v = trim(preg_replace('/\s+/u', ' ', $v) ?? $v);

@@ -99,6 +99,35 @@ class ReportMapper extends QBMapper {
 	}
 
 	/**
+	 * Orphan bucket: reports whose form_id no longer resolves to a live
+	 * form (form deleted — reports are kept as receipts). Same SQL
+	 * prefilters as findFiltered (q substring, unlinked) applied BEFORE
+	 * the cap; category still filters in PHP because it lives in
+	 * answers_json and the orphaned form's field layout is gone.
+	 *
+	 * @return list<Report>
+	 */
+	public function findOrphanedFiltered(?string $q, bool $unlinkedOnly, int $limit, int $offset): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('r.*')->from($this->getTableName(), 'r')
+			->leftJoin('r', 'dfc_forms', 'f', $qb->expr()->eq('r.form_id', 'f.id'))
+			->where($qb->expr()->isNull('f.id'));
+		if ($q !== null && $q !== '') {
+			$qb->andWhere($qb->expr()->iLike(
+				'r.reference_code',
+				$qb->createNamedParameter('%' . $this->db->escapeLikeParameter($q) . '%')
+			));
+		}
+		if ($unlinkedOnly) {
+			$qb->andWhere($qb->expr()->isNull('r.ticket_id'));
+		}
+		$qb->orderBy('r.id', 'DESC')
+			->setMaxResults($limit)
+			->setFirstResult($offset);
+		return $this->findEntities($qb);
+	}
+
+	/**
 	 * Normalized reference lookup for the by-ref resolver: strips dashes
 	 * and case-folds both sides (DFC-AB12-CD34 ≡ dfcab12cd34).
 	 */

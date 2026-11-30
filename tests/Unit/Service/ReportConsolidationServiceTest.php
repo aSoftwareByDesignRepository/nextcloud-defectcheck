@@ -310,4 +310,100 @@ final class ReportConsolidationServiceTest extends TestCase
 		);
 		self::assertNull($this->svc->resolveReference('---'));
 	}
+
+	public function testOrphanedRowsShapeFlagsAndSummaryHeuristic(): void
+	{
+		$this->ticketcheck->method('isAvailable')->willReturn(true);
+		$rep = $this->report([
+			'reporter_email' => 'a@b.c',
+			'contact_name' => 'Max',
+			'loc' => ['lat' => 52.0, 'lng' => 13.0],
+			'photo' => ['tmp_1'],
+			'desc' => "  Broken   lamp\npost ",
+		], ['id' => 5, 'ref' => 'DFC-ORPH-1', 'ticketId' => 9, 'ticketNumber' => 'HD-9']);
+		$rep->setFormId(41); // deleted form — stale id must ride along
+		$this->reports->method('findOrphanedFiltered')
+			->willReturnOnConsecutiveCalls([$rep], []);
+
+		$result = $this->svc->listOrphanedRows('', false, 200);
+
+		self::assertSame(1, $result['totalMatching']);
+		$row = $result['rows'][0];
+		self::assertSame(5, $row['id']);
+		self::assertSame(41, $row['formId']);
+		self::assertTrue($row['orphaned']);
+		self::assertNull($row['category']);
+		self::assertSame('HD-9', $row['ticketNumber']);
+		self::assertTrue($row['ticketLinked']);
+		// Contact keys + structured answers skipped; whitespace collapsed.
+		self::assertSame('Broken lamp post', $row['summary']);
+	}
+
+	public function testOrphanedSummaryTruncatesLikeListRows(): void
+	{
+		$this->ticketcheck->method('isAvailable')->willReturn(false);
+		$rep = $this->report(['desc' => str_repeat('y', 300)]);
+		$this->reports->method('findOrphanedFiltered')
+			->willReturnOnConsecutiveCalls([$rep], []);
+
+		$row = $this->svc->listOrphanedRows('', false, 200)['rows'][0];
+		self::assertLessThanOrEqual(120, mb_strlen($row['summary']));
+		self::assertStringEndsWith('…', $row['summary']);
+	}
+
+	public function testOrphanedSummaryBlankWhenOnlyContactOrStructured(): void
+	{
+		$this->ticketcheck->method('isAvailable')->willReturn(false);
+		$rep = $this->report([
+			'email' => 'a@b.c',
+			'phone' => '123',
+			'loc' => ['lat' => 1.0, 'lng' => 1.0],
+			'photo' => ['tmp_1'],
+			'flag' => true,
+		]);
+		$this->reports->method('findOrphanedFiltered')
+			->willReturnOnConsecutiveCalls([$rep], []);
+
+		$row = $this->svc->listOrphanedRows('', false, 200)['rows'][0];
+		self::assertSame('', $row['summary']);
+	}
+
+	public function testOrphanedUnlinkedForgedWhenTicketcheckAbsent(): void
+	{
+		$this->ticketcheck->method('isAvailable')->willReturn(false);
+		$this->reports->expects($this->once())
+			->method('findOrphanedFiltered')
+			->with('DFC-X', false, 500, 0)
+			->willReturn([]);
+
+		$result = $this->svc->listOrphanedRows('  DFC-X  ', true, 900);
+		self::assertSame(0, $result['totalMatching']);
+	}
+
+	public function testOrphanedUnlinkedForwardedWhenTicketcheckPresent(): void
+	{
+		$this->ticketcheck->method('isAvailable')->willReturn(true);
+		$this->reports->expects($this->once())
+			->method('findOrphanedFiltered')
+			->with(null, true, 500, 0)
+			->willReturn([]);
+
+		$this->svc->listOrphanedRows('', true, 200);
+	}
+
+	public function testOrphanedRowsCapButTotalCountsAll(): void
+	{
+		$this->ticketcheck->method('isAvailable')->willReturn(false);
+		$reps = [];
+		for ($i = 0; $i < 10; $i++) {
+			$reps[] = $this->report(['desc' => 'r' . $i], ['id' => $i + 1]);
+		}
+		$this->reports->method('findOrphanedFiltered')
+			->willReturnOnConsecutiveCalls($reps, []);
+
+		$result = $this->svc->listOrphanedRows('', false, 3);
+
+		self::assertCount(3, $result['rows']);
+		self::assertSame(10, $result['totalMatching']);
+	}
 }

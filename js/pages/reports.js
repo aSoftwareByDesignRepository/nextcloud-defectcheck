@@ -49,6 +49,9 @@
 	try { mapConfig = JSON.parse((overviewPanel && overviewPanel.getAttribute('data-dfc-map')) || '{}'); } catch (e) { mapConfig = {}; }
 
 	// Shared filter state — pills + search drive list AND map together.
+	// ORPHANED selects the "reports whose form was deleted" bucket promised
+	// by the delete-form confirm; it is not a numeric form id.
+	var ORPHANED = 'orphaned';
 	var state = { formId: 0, q: '', category: null, unlinked: false };
 	var geoLegend = null;       // {fieldKey, options:{wire:{locale:label}}}
 	var geoUnlinkedMeaningful = false;
@@ -68,19 +71,16 @@
 
 	api(urls.apiForms, 'GET').then(function (res) {
 		var forms = (res.body && res.body.forms) || [];
-		if (forms.length === 0) {
-			list.innerHTML = '<p class="dfc-empty">' + esc(t('No forms yet.')) + '</p>';
-			select.disabled = true;
-			return;
-		}
 		select.innerHTML = forms.map(function (f) {
 			var title = (f.title && (f.title.en || Object.values(f.title)[0])) || f.slug;
 			return '<option value="' + f.id + '">' + esc(title) + ' (' + esc(f.slug) + ')</option>';
-		}).join('');
+		}).join('') +
+			'<option value="' + ORPHANED + '">' + esc(t('Orphaned reports')) + '</option>';
+		var first = forms.length ? forms[0].id : ORPHANED;
 		if (deepLinkRef) {
-			resolveDeepLink(deepLinkRef, forms[0].id);
+			resolveDeepLink(deepLinkRef, first);
 		} else {
-			loadForm(forms[0].id);
+			loadForm(first);
 		}
 	});
 
@@ -89,7 +89,7 @@
 		state.category = null;
 		state.unlinked = false;
 		if (searchInput) { searchInput.value = ''; }
-		loadForm(parseInt(select.value, 10));
+		loadForm(select.value);
 	});
 
 	/**
@@ -102,13 +102,18 @@
 		api(u, 'GET').then(function (res) {
 			var hit = res.body || {};
 			if (res.status === 200 && hit.formId && hit.reportId) {
-				if ([].some.call(select.options, function (o) { return parseInt(o.value, 10) === hit.formId; })) {
-					select.value = String(hit.formId);
-				}
+				// A resolved ref whose form was deleted routes to the
+				// orphan bucket instead of the (404) form reports URL —
+				// by-ref stays identical for live forms (no oracle).
+				var live = [].some.call(select.options, function (o) {
+					return o.value !== ORPHANED && parseInt(o.value, 10) === hit.formId;
+				});
+				var target = live ? String(hit.formId) : ORPHANED;
+				select.value = target;
 				state.q = String(ref);
 				if (searchInput) { searchInput.value = String(ref); }
 				pendingExpandId = hit.reportId;
-				loadForm(hit.formId);
+				loadForm(target);
 				return;
 			}
 			if (DFC.toast) { DFC.toast('error', t('Report not found.')); }
@@ -120,8 +125,14 @@
 
 	/* ---------- shared state → parallel refresh ---------- */
 
-	function loadForm(formId) {
-		state.formId = formId;
+	function loadForm(sel) {
+		state.formId = sel === ORPHANED ? ORPHANED : parseInt(sel, 10);
+		if (state.formId === ORPHANED) {
+			// The bucket renders no pills — a stale hidden category/unlinked
+			// filter would narrow the list with no visible way to clear it.
+			state.category = null;
+			state.unlinked = false;
+		}
 		list.innerHTML = '<p class="dfc-hint">' + esc(t('Loading…')) + '</p>';
 		fetchGeo();
 		fetchList();
@@ -152,6 +163,9 @@
 	function fetchGeo() {
 		var seq = ++geoSeq;
 		var formId = state.formId;
+		// Orphan bucket has no form → no field layout → no pins/stats to
+		// consolidate; the overview panel stays hidden for it.
+		if (formId === ORPHANED) { hideOverview(); return; }
 		api((urls.apiFormReportsGeo || '').replace('__ID__', String(formId)) + geoQuery(), 'GET').then(function (res) {
 			if (seq !== geoSeq || formId !== state.formId) { return; }
 			var geo = res.body || {};
@@ -392,9 +406,13 @@
 	 */
 	function openReportByRef(ref, reportId) {
 		var apply = function (formId, rid) {
-			if (formId !== state.formId && [].some.call(select.options, function (o) { return parseInt(o.value, 10) === formId; })) {
-				select.value = String(formId);
-				state.formId = formId;
+			var live = [].some.call(select.options, function (o) {
+				return o.value !== ORPHANED && parseInt(o.value, 10) === formId;
+			});
+			var target = live ? formId : ORPHANED;
+			if (target !== state.formId) {
+				select.value = String(target);
+				state.formId = target;
 			}
 			state.q = String(ref || '');
 			if (searchInput) { searchInput.value = state.q; }
@@ -423,7 +441,10 @@
 	function fetchList() {
 		var seq = ++listSeq;
 		var formId = state.formId;
-		api((urls.apiFormReports || '').replace('__ID__', String(formId)) + listQuery(), 'GET').then(function (res) {
+		var listUrl = formId === ORPHANED
+			? (urls.apiReportsOrphaned || '')
+			: (urls.apiFormReports || '').replace('__ID__', String(formId));
+		api(listUrl + listQuery(), 'GET').then(function (res) {
 			if (seq !== listSeq || formId !== state.formId) { return; }
 			// Re-render drops every expanded row — destroy its map first so
 			// Leaflet instances never leak detached containers.
@@ -432,7 +453,8 @@
 			var totalMatching = (res.body && typeof res.body.totalMatching === 'number') ? res.body.totalMatching : reports.length;
 			var filtered = state.q !== '' || state.category !== null || state.unlinked;
 			if (reports.length === 0) {
-				var emptyText = filtered ? t('No reports match.') : t('No reports yet.');
+				var emptyText = filtered ? t('No reports match.')
+					: (formId === ORPHANED ? t('No orphaned reports.') : t('No reports yet.'));
 				list.innerHTML = '<p class="dfc-empty">' + esc(emptyText) + '</p>';
 				announce(emptyText);
 				return;
@@ -464,7 +486,10 @@
 					} else if (r.category) {
 						categoryLabel = esc(String(r.category));
 					}
-					return '<tr data-report-id="' + r.id + '" tabindex="0"><td data-cell="' + esc(t('Reference')) + '"><code>' + esc(r.referenceCode) + '</code></td>' +
+					var orphanBadge = r.orphaned === true
+						? ' <span class="dfc-badge dfc-badge--warning"><span class="dfc-badge__dot" aria-hidden="true"></span>' + esc(t('Orphaned')) + '</span>'
+						: '';
+					return '<tr data-report-id="' + r.id + '" tabindex="0"><td data-cell="' + esc(t('Reference')) + '"><code>' + esc(r.referenceCode) + '</code>' + orphanBadge + '</td>' +
 						'<td data-cell="' + esc(t('Category')) + '">' + categoryLabel + '</td>' +
 						'<td data-cell="' + esc(t('Summary')) + '">' + (r.summary ? esc(r.summary) : '—') + '</td>' +
 						'<td data-cell="' + esc(t('Ticket')) + '">' + ticketCell + '</td>' +

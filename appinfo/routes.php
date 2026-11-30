@@ -36,6 +36,7 @@ return [
 			'requirements' => ['id' => '\d+']],
 		['name' => 'adminApi#reportByRef', 'url' => '/api/v1/admin/reports/by-ref/{ref}', 'verb' => 'GET',
 			'requirements' => ['ref' => '[A-Za-z0-9-]{1,80}']],
+		['name' => 'adminApi#listOrphanedReports', 'url' => '/api/v1/admin/reports/orphaned', 'verb' => 'GET'],
 		['name' => 'adminApi#getReport', 'url' => '/api/v1/admin/reports/{id}', 'verb' => 'GET',
 			'requirements' => ['id' => '\d+']],
 		['name' => 'adminApi#importPreset', 'url' => '/api/v1/admin/presets/{presetId}', 'verb' => 'POST',

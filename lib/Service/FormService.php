@@ -172,12 +172,21 @@ class FormService
 
 	/**
 	 * Delete cascades to fields. Reports stay — their ticket link is
-	 * operational history, not form structure.
+	 * operational history, not form structure. Field-delete + form-delete
+	 * are one atomic write: a failure on the form leg must never leave a
+	 * field-less form row behind (atlas defectcheck-r5f-01).
 	 */
 	public function delete(Form $form): void
 	{
-		$this->fields->deleteByFormId((int)$form->getId());
-		$this->forms->delete($form);
+		$this->db->beginTransaction();
+		try {
+			$this->fields->deleteByFormId((int)$form->getId());
+			$this->forms->delete($form);
+			$this->db->commit();
+		} catch (\Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
 	}
 
 	/**
@@ -244,36 +253,51 @@ class FormService
 			throw new ValidationException(['fields' => 'Add at least one field.']);
 		}
 
-		$this->fields->deleteByFormId((int)$form->getId());
-		$out = [];
-		foreach ($clean as $i => $def) {
-			$f = new FormField();
-			$f->setFormId((int)$form->getId());
-			$f->setFieldKey($def['key']);
-			$f->setType($def['type']);
-			$f->setLabelI18n(LabelI18n::encode($def['label']));
-			$f->setHelpI18n($def['help'] === [] ? null : LabelI18n::encode($def['help']));
-			$f->setPlaceholderI18n($def['placeholder'] === [] ? null : LabelI18n::encode($def['placeholder']));
-			$f->setOptionsI18n($def['options'] === [] ? null : LabelI18n::encode($def['options']));
-			$f->setRequired($def['required']);
-			$f->setSortOrder($i);
-			$f->setConfigJson($def['config'] === [] ? null : json_encode($def['config']));
-			try {
-				$out[] = $this->fields->insert($f);
-			} catch (\OCP\DB\Exception $e) {
-				// (form_id, field_key) race — a concurrent save inserted the
-				// same key between deleteByFormId and this insert.
-				if ($e->getReason() === \OCP\DB\Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
-					throw new ValidationException(['fields' => 'The fields changed while saving — reload the form and try again.']);
+		// Replace-in-place is one atomic write: delete + N inserts + the
+		// schemaVersion bump commit together or not at all. A mid-loop DB
+		// failure (or the unique-race ValidationException below) must never
+		// leave a torn field set behind (atlas defectcheck-r5f-01). Nested
+		// under createFromPreset's outer txn this join is savepoint-safe —
+		// an inner failure still surfaces and rolls the whole unit back.
+		$this->db->beginTransaction();
+		try {
+			$this->fields->deleteByFormId((int)$form->getId());
+			$out = [];
+			foreach ($clean as $i => $def) {
+				$f = new FormField();
+				$f->setFormId((int)$form->getId());
+				$f->setFieldKey($def['key']);
+				$f->setType($def['type']);
+				$f->setLabelI18n(LabelI18n::encode($def['label']));
+				$f->setHelpI18n($def['help'] === [] ? null : LabelI18n::encode($def['help']));
+				$f->setPlaceholderI18n($def['placeholder'] === [] ? null : LabelI18n::encode($def['placeholder']));
+				$f->setOptionsI18n($def['options'] === [] ? null : LabelI18n::encode($def['options']));
+				$f->setRequired($def['required']);
+				$f->setSortOrder($i);
+				$f->setConfigJson($def['config'] === [] ? null : json_encode($def['config']));
+				try {
+					$out[] = $this->fields->insert($f);
+				} catch (\OCP\DB\Exception $e) {
+					// (form_id, field_key) race — a concurrent save inserted the
+					// same key between deleteByFormId and this insert. Thrown
+					// inside the txn so the torn state rolls back with the
+					// friendly error response.
+					if ($e->getReason() === \OCP\DB\Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+						throw new ValidationException(['fields' => 'The fields changed while saving — reload the form and try again.']);
+					}
+					throw $e;
 				}
-				throw $e;
 			}
+			// Field edits invalidate in-flight forms (schema_changed 409).
+			$form->setSchemaVersion($form->getSchemaVersion() + 1);
+			$form->setUpdatedAt(time());
+			$this->persistForm($form, false);
+			$this->db->commit();
+			return $out;
+		} catch (\Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
 		}
-		// Field edits invalidate in-flight forms (schema_changed 409).
-		$form->setSchemaVersion($form->getSchemaVersion() + 1);
-		$form->setUpdatedAt(time());
-		$this->persistForm($form, false);
-		return $out;
 	}
 
 	/**

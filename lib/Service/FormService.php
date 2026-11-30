@@ -12,6 +12,7 @@ use OCA\DefectCheck\Db\ReportMapper;
 use OCA\DefectCheck\Exception\DomainException;
 use OCA\DefectCheck\Exception\NotFoundException;
 use OCA\DefectCheck\Exception\ValidationException;
+use OCP\IDBConnection;
 use OCP\L10N\IFactory;
 
 /**
@@ -29,6 +30,7 @@ class FormService
 		private readonly LicenseService $license,
 		private readonly SettingsService $settings,
 		private readonly IFactory $l10nFactory,
+		private readonly IDBConnection $db,
 	) {
 	}
 
@@ -92,6 +94,28 @@ class FormService
 		$form->setCreatedAt($now);
 		$form->setUpdatedAt($now);
 		return $this->persistForm($form, true);
+	}
+
+	/**
+	 * Preset import: form + fields are one atomic write. A license or
+	 * validation failure inside setFields() must never leave a draft
+	 * form row behind (atlas intake 20261130T024051Z).
+	 * @param array<string,mixed> $formIn
+	 * @param list<array<string,mixed>> $defs
+	 * @throws ValidationException
+	 */
+	public function createFromPreset(array $formIn, array $defs): Form
+	{
+		$this->db->beginTransaction();
+		try {
+			$form = $this->create($formIn);
+			$this->setFields($form, $defs);
+			$this->db->commit();
+			return $form;
+		} catch (\Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
 	}
 
 	/**

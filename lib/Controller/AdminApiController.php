@@ -254,8 +254,7 @@ class AdminApiController extends Controller
 		}
 		$body = $this->body();
 		$slug = $this->forms->normalizeSlug((string)($body['slug'] ?? $presetId));
-		$form = $this->forms->create(array_merge($preset['form'], ['slug' => $slug]));
-		$this->forms->setFields($form, $preset['fields']);
+		$form = $this->forms->createFromPreset(array_merge($preset['form'], ['slug' => $slug]), $preset['fields']);
 		return $this->ok(['form' => $this->adminDescriptor((int)$form->getId())], 201);
 	}
 

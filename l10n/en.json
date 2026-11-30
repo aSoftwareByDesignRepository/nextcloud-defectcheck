@@ -8,6 +8,50 @@
 		"%s stays free (AGPL) on your Nextcloud. Bug reports and ideas on GitHub stay welcome — that is free open-source care. If your organisation needs bookable help on an invoice, choose an option below:": "%s stays free (AGPL) on your Nextcloud. Bug reports and ideas on GitHub stay welcome — that is free open-source care. If your organisation needs bookable help on an invoice, choose an option below:",
 		"(opens in a new tab)": "(opens in a new tab)",
 		"(unknown — skipped)": "(unknown — skipped)",
+		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
+			"(1 env-bound value emptied)",
+			"(%n env-bound values emptied)"
+		],
+		"_(1 filtered)_::_(%n filtered)_": [
+			"(1 filtered)",
+			"(%n filtered)"
+		],
+		"_(1 secret redacted)_::_(%n secrets redacted)_": [
+			"(1 secret redacted)",
+			"(%n secrets redacted)"
+		],
+		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
+			"(1 unresolved ref)",
+			"(%n unresolved refs)"
+		],
+		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
+			"%n reference unresolved — see the groups below.",
+			"%n references unresolved — see the groups below."
+		],
+		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
+			"%n row needs a value on this instance",
+			"%n rows need a value on this instance"
+		],
+		"_1 row skipped._::_%n rows skipped._": [
+			"%n row skipped.",
+			"%n rows skipped."
+		],
+		"_1 row_::_%n rows_": [
+			"%n row",
+			"%n rows"
+		],
+		"_1 setting_::_%n settings_": [
+			"%n setting",
+			"%n settings"
+		],
+		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
+			"Warning: 1 row will be permanently deleted, then the file data is loaded.",
+			"Warning: %n rows will be permanently deleted, then the file data is loaded."
+		],
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Your plan allows %n published form. Upgrade to publish more.",
+			"Your plan allows %n published forms. Upgrade to publish more."
+		],
 		"A license key is stored, but this server cannot verify its signature with the vendor public key. The companion apps will reject the license until the key was signed with the matching vendor signing key. Re-apply a correctly signed license, or contact support if this persists after an app update.": "A license key is stored, but this server cannot verify its signature with the vendor public key. The companion apps will reject the license until the key was signed with the matching vendor signing key. Re-apply a correctly signed license, or contact support if this persists after an app update.",
 		"A pre-flight check failed — see the report for details.": "A pre-flight check failed — see the report for details.",
 		"A scoped change with acceptance criteria and a delivery date — billed as project work.": "A scoped change with acceptance criteria and a delivery date — billed as project work.",
@@ -21,6 +65,7 @@
 		"Active": "Active",
 		"Active filters": "Active filters",
 		"Active session context": "Active session context",
+		"add and update; nothing is deleted": "add and update; nothing is deleted",
 		"Add at least one field before publishing.": "Add at least one field before publishing.",
 		"Add at least one field.": "Add at least one field.",
 		"Add field": "Add field",
@@ -37,6 +82,7 @@
 		"Allowed users": "Allowed users",
 		"Allowed users (one user id per line)": "Allowed users (one user id per line)",
 		"An attachment is no longer available. Please upload it again.": "An attachment is no longer available. Please upload it again.",
+		"an_error_occurred": "Something went wrong. Please try again.",
 		"Annual hour packs — Small, Standard, or Premium — with priority email for your organisation. This is invoiceable service — not a donation. See packages on our support page.": "Annual hour packs — Small, Standard, or Premium — with priority email for your organisation. This is invoiceable service — not a donation. See packages on our support page.",
 		"App admin": "App admin",
 		"App admin required.": "App admin required.",
@@ -44,6 +90,7 @@
 		"App administrators and Nextcloud admins always have access. In Restricted mode only the people and groups below may open DefectCheck.": "App administrators and Nextcloud admins always have access. In Restricted mode only the people and groups below may open DefectCheck.",
 		"App administrators configure all settings and are always allowed in.": "App administrators configure all settings and are always allowed in.",
 		"App admins (one user id per line)": "App admins (one user id per line)",
+		"applied": "applied",
 		"Apply import": "Apply import",
 		"Applying import": "Applying import",
 		"Ask about setup or training": "Ask about setup or training",
@@ -109,7 +156,6 @@
 		"Current license": "Current license",
 		"Customer": "Customer",
 		"Customer ID": "Customer ID",
-		"DFC2 license key": "DFC2 license key",
 		"Data changes": "Data changes",
 		"Date": "Date",
 		"Default category": "Default category",
@@ -126,6 +172,7 @@
 		"Device revoked.": "Device revoked.",
 		"Devices": "Devices",
 		"Devices in use": "Devices in use",
+		"DFC2 license key": "DFC2 license key",
 		"Disable": "Disable",
 		"Disabled": "Disabled",
 		"Discard": "Discard",
@@ -163,12 +210,14 @@
 		"Expected a positive integer.": "Expected a positive integer.",
 		"Expired": "Expired",
 		"Expired or invalid": "Expired or invalid",
+		"expires soon": "expires soon",
 		"Export configuration": "Export configuration",
 		"Exported from %1$s at %2$s": "Exported from %1$s at %2$s",
 		"External embeds": "External embeds",
 		"External embeds used": "External embeds used",
 		"Facility management": "Facility management",
 		"Failed": "Failed",
+		"failed": "failed",
 		"Field %d": "Field %d",
 		"Fields": "Fields",
 		"File passphrase": "File passphrase",
@@ -212,6 +261,7 @@
 		"Invalid location.": "Invalid location.",
 		"Invalid value.": "Invalid value.",
 		"Keep your reference code — it identifies this report.": "Keep your reference code — it identifies this report.",
+		"kept as-is": "kept as-is",
 		"Key": "Key",
 		"Label": "Label",
 		"Label (DE)": "Label (DE)",
@@ -240,6 +290,7 @@
 		"Long text": "Long text",
 		"Longitude": "Longitude",
 		"Low": "Low",
+		"make identical to the file; prod-only rows are deleted": "make identical to the file; prod-only rows are deleted",
 		"Manage devices": "Manage devices",
 		"Map": "Map",
 		"Map could not load — enter the coordinates below.": "Map could not load — enter the coordinates below.",
@@ -294,8 +345,8 @@
 		"Number": "Number",
 		"Number is too large.": "Number is too large.",
 		"Number is too small.": "Number is too small.",
-		"OK — a longer passphrase is safer.": "OK — a longer passphrase is safer.",
 		"Official mobile & terminal licenses": "Official mobile & terminal licenses",
+		"OK — a longer passphrase is safer.": "OK — a longer passphrase is safer.",
 		"Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.": "Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.",
 		"Only used to send you a link where you can follow the status.": "Only used to send you a link where you can follow the status.",
 		"Open": "Open",
@@ -335,6 +386,8 @@
 		"Print": "Print",
 		"Print QR": "Print QR",
 		"Priority": "Priority",
+		"Privacy note (DE)": "Privacy note (DE)",
+		"Privacy note (EN)": "Privacy note (EN)",
 		"Provide this ID when ordering a license so the key can be bound to this server.": "Provide this ID when ordering a license so the key can be bound to this server.",
 		"Public defect reporting": "Public defect reporting",
 		"Public space: potholes, litter, broken signs, playground damage.": "Public space: potholes, litter, broken signs, playground damage.",
@@ -361,6 +414,8 @@
 		"Remove mobile seat for this person?": "Remove mobile seat for this person?",
 		"Remove the license? Licensed forms and embeds are disabled until a new key is saved.": "Remove the license? Licensed forms and embeds are disabled until a new key is saved.",
 		"Remove the organisation license and revoke all seats and devices? This cannot be undone.": "Remove the organisation license and revoke all seats and devices? This cannot be undone.",
+		"removed": "removed",
+		"removed from the list": "removed from the list",
 		"Replace": "Replace",
 		"Replace is available to Nextcloud system administrators only.": "Replace is available to Nextcloud system administrators only.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.",
@@ -410,11 +465,13 @@
 		"Send me a tracking link": "Send me a tracking link",
 		"Send report": "Send report",
 		"Sending…": "Sending…",
+		"set it on this instance": "set it on this instance",
 		"Settings": "Settings",
 		"Setup & training": "Setup & training",
 		"Show": "Show",
 		"Showing {shown} of {total} located reports": "Showing {shown} of {total} located reports",
 		"Showing {shown} of {total} matching reports": "Showing {shown} of {total} matching reports",
+		"Shown to reporters on the public form — for example how you handle their data.": "Shown to reporters on the public form — for example how you handle their data.",
 		"Signature mismatch": "Signature mismatch",
 		"Single choice": "Single choice",
 		"Site defects: safety, damage, missing work.": "Site defects: safety, damage, missing work.",
@@ -440,9 +497,11 @@
 		"Support & us": "Support & us",
 		"Text": "Text",
 		"Thank you — your report was sent.": "Thank you — your report was sent.",
+		"the companion apps": "the companion apps",
 		"The fields changed while saving — reload the form and try again.": "The fields changed while saving — reload the form and try again.",
 		"The file is too large (max %s MB).": "The file is too large (max %s MB).",
 		"The license signature is invalid.": "The license signature is invalid.",
+		"the mobile companion app": "the mobile companion app",
 		"The preview expired — pick the file and enter the passphrase again.": "The preview expired — pick the file and enter the passphrase again.",
 		"The report changed while saving — please try again.": "The report changed while saving — please try again.",
 		"The ticket system is currently unavailable.": "The ticket system is currently unavailable.",
@@ -490,9 +549,10 @@
 		"Transfer file": "Transfer file",
 		"Transfer file downloaded — store it and the passphrase safely.": "Transfer file downloaded — store it and the passphrase safely.",
 		"Type": "Type",
+		"Type at least two characters, tick several people, then assign them together.": "Type at least two characters, tick several people, then assign them together.",
 		"Type REPLACE to confirm": "Type REPLACE to confirm",
 		"Type REPLACE to confirm.": "Type REPLACE to confirm.",
-		"Type at least two characters, tick several people, then assign them together.": "Type at least two characters, tick several people, then assign them together.",
+		"undo via snapshot": "undo via snapshot",
 		"Unexpected error": "Unexpected error",
 		"Unknown field type.": "Unknown field type.",
 		"Unknown tables skipped": "Unknown tables skipped",
@@ -520,6 +580,7 @@
 		"Want to track this report?": "Want to track this report?",
 		"Website": "Website",
 		"Who may open DefectCheck in Nextcloud.": "Who may open DefectCheck in Nextcloud.",
+		"will be skipped": "will be skipped",
 		"With attachments": "With attachments",
 		"Without ticket": "Without ticket",
 		"Writing data": "Writing data",
@@ -533,71 +594,13 @@
 		"Your forms": "Your forms",
 		"Your license expires within 30 days. Contact your vendor to renew.": "Your license expires within 30 days. Contact your vendor to renew.",
 		"Your license has expired.": "Your license has expired.",
-		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
-			"Your plan allows %n published form. Upgrade to publish more.",
-			"Your plan allows %n published forms. Upgrade to publish more."
-		],
+		"Your plan allows %n published form. Upgrade to publish more.": "Your plan allows %n published form. Upgrade to publish more.",
+		"Your plan allows %n published forms. Upgrade to publish more.": "Your plan allows %n published forms. Upgrade to publish more.",
 		"Your reference code:": "Your reference code:",
 		"Your report could not be filed right now. Please try again.": "Your report could not be filed right now. Please try again.",
 		"Your report was sent.": "Your report was sent.",
 		"Zoom must be between 1 and 19.": "Zoom must be between 1 and 19.",
-		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
-			"(1 env-bound value emptied)",
-			"(%n env-bound values emptied)"
-		],
-		"_(1 filtered)_::_(%n filtered)_": [
-			"(1 filtered)",
-			"(%n filtered)"
-		],
-		"_(1 secret redacted)_::_(%n secrets redacted)_": [
-			"(1 secret redacted)",
-			"(%n secrets redacted)"
-		],
-		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
-			"(1 unresolved ref)",
-			"(%n unresolved refs)"
-		],
-		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
-			"%n reference unresolved — see the groups below.",
-			"%n references unresolved — see the groups below."
-		],
-		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
-			"%n row needs a value on this instance",
-			"%n rows need a value on this instance"
-		],
-		"_1 row skipped._::_%n rows skipped._": [
-			"%n row skipped.",
-			"%n rows skipped."
-		],
-		"_1 row_::_%n rows_": [
-			"%n row",
-			"%n rows"
-		],
-		"_1 setting_::_%n settings_": [
-			"%n setting",
-			"%n settings"
-		],
-		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
-			"Warning: 1 row will be permanently deleted, then the file data is loaded.",
-			"Warning: %n rows will be permanently deleted, then the file data is loaded."
-		],
-		"add and update; nothing is deleted": "add and update; nothing is deleted",
-		"an_error_occurred": "Something went wrong. Please try again.",
-		"applied": "applied",
-		"expires soon": "expires soon",
-		"failed": "failed",
-		"kept as-is": "kept as-is",
-		"make identical to the file; prod-only rows are deleted": "make identical to the file; prod-only rows are deleted",
-		"removed": "removed",
-		"removed from the list": "removed from the list",
-		"set it on this instance": "set it on this instance",
-		"the companion apps": "the companion apps",
-		"the mobile companion app": "the mobile companion app",
-		"undo via snapshot": "undo via snapshot",
-		"will be skipped": "will be skipped",
 		"{n} reports": "{n} reports",
-		"{{APP_ID}}": "{{APP_ID}}",
-		"Your plan allows %n published form. Upgrade to publish more.": "Your plan allows %n published form. Upgrade to publish more.",
-		"Your plan allows %n published forms. Upgrade to publish more.": "Your plan allows %n published forms. Upgrade to publish more."
+		"{{APP_ID}}": "{{APP_ID}}"
 	}
 }

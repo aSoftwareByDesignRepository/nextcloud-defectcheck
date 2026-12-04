@@ -37,7 +37,7 @@ class SettingsService
 	public const DEFAULT_UPLOAD_MAX_MB = 10;
 	public const DEFAULT_FORM_LIMIT = 120;
 	public const DEFAULT_RETENTION_DAYS = 90;
-	public const DEFAULT_MAP_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+	public const DEFAULT_MAP_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 	public const DEFAULT_MAP_TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
 	public const DEFAULT_MAP_CENTER_LAT = 51.1657;   // Germany centroid — neutral start
 	public const DEFAULT_MAP_CENTER_LNG = 10.4515;
@@ -121,7 +121,7 @@ class SettingsService
 	public function getMapTileUrl(): string
 	{
 		$v = trim((string)$this->config->getAppValue(self::APP_ID, self::KEY_MAP_TILE_URL, self::DEFAULT_MAP_TILE_URL));
-		return preg_match('/^https:\/\/[^\s]+$/', $v) === 1 ? $v : self::DEFAULT_MAP_TILE_URL;
+		return $this->normalizeTileUrl($v) ?? self::DEFAULT_MAP_TILE_URL;
 	}
 
 	public function getMapTileAttribution(): string
@@ -154,27 +154,33 @@ class SettingsService
 	 */
 	public function getMapTileImageDomain(): ?string
 	{
-		$host = parse_url($this->getMapTileUrl(), PHP_URL_HOST);
+		$parts = parse_url($this->getMapTileUrl());
+		$host = is_array($parts) ? ($parts['host'] ?? null) : null;
 		if (!is_string($host) || $host === '') {
 			return null;
 		}
 		$host = str_starts_with($host, '{s}.') ? '*.' . substr($host, 4) : $host;
-		return 'https://' . $host;
+		$port = is_array($parts) && isset($parts['port']) && is_int($parts['port']) ? $parts['port'] : null;
+		return 'https://' . $host . ($port !== null && $port !== 443 ? ':' . $port : '');
 	}
 
 	/**
 	 * Persist the admin-editable settings. Only keys present in $in are touched.
+	 * Validation is intentionally two-phase: every supplied value is normalized
+	 * and validated before the first appconfig write, so one invalid field can
+	 * never leave a half-saved settings batch behind.
 	 * @param array<string,mixed> $in
 	 */
 	public function save(array $in): void
 	{
+		$writes = [];
 		if (array_key_exists('accessMode', $in)) {
-			$this->config->setAppValue(self::APP_ID, self::KEY_ACCESS_MODE, $in['accessMode'] === 'restricted' ? 'restricted' : 'open');
+			$writes[self::KEY_ACCESS_MODE] = $in['accessMode'] === 'restricted' ? 'restricted' : 'open';
 		}
 		foreach ([['accessGroups', self::KEY_ACCESS_GROUPS], ['accessUsers', self::KEY_ACCESS_USERS], ['appAdmins', self::KEY_APP_ADMINS]] as [$k, $key]) {
 			if (array_key_exists($k, $in) && is_array($in[$k])) {
 				$clean = array_values(array_filter(array_map(static fn ($v) => trim((string)$v), $in[$k]), static fn ($v) => $v !== ''));
-				$this->config->setAppValue(self::APP_ID, $key, json_encode($clean));
+				$writes[$key] = json_encode($clean);
 			}
 		}
 		foreach ([
@@ -185,27 +191,29 @@ class SettingsService
 			['abuseLogDays', self::KEY_RETENTION_DAYS],
 		] as [$k, $key]) {
 			if (array_key_exists($k, $in)) {
-				$this->config->setAppValue(self::APP_ID, $key, (string)max(1, (int)$in[$k]));
+				$writes[$key] = (string)max(1, (int)$in[$k]);
 			}
 		}
 		if (array_key_exists('honeypotField', $in) && is_string($in['honeypotField']) && preg_match('/^[a-z0-9_]{3,32}$/', $in['honeypotField']) === 1) {
-			$this->config->setAppValue(self::APP_ID, self::KEY_HONEYPOT_FIELD, $in['honeypotField']);
+			$writes[self::KEY_HONEYPOT_FIELD] = $in['honeypotField'];
 		}
+
+		$l10n = $this->l10nFactory->get(self::APP_ID);
 		if (array_key_exists('mapTileUrl', $in)) {
 			$v = is_string($in['mapTileUrl']) ? trim($in['mapTileUrl']) : '';
-			if ($v === '' || preg_match('/^https:\/\/[^\s]+$/', $v) !== 1 || !str_contains($v, '{z}')) {
-				throw new ValidationException(['mapTileUrl' => 'Enter an https tile URL containing {z} — e.g. https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png']);
+			$normalized = $this->normalizeTileUrl($v);
+			if ($normalized === null) {
+				throw new ValidationException(['mapTileUrl' => $l10n->t('Enter an HTTPS tile URL containing {z}, {x}, and {y} — for example https://tile.openstreetmap.org/{z}/{x}/{y}.png')]);
 			}
-			$this->config->setAppValue(self::APP_ID, self::KEY_MAP_TILE_URL, $v);
+			$writes[self::KEY_MAP_TILE_URL] = $normalized;
 		}
-		$l10n = $this->l10nFactory->get(self::APP_ID);
 		if (array_key_exists('mapTileAttribution', $in)) {
 			$v = is_string($in['mapTileAttribution']) ? trim($in['mapTileAttribution']) : '';
 			$v = $this->sanitizeAttribution($v);
 			if ($v === '' || mb_strlen($v) > 500) {
 				throw new ValidationException(['mapTileAttribution' => $l10n->t('Attribution is required (max 500 characters).')]);
 			}
-			$this->config->setAppValue(self::APP_ID, self::KEY_MAP_TILE_ATTR, $v);
+			$writes[self::KEY_MAP_TILE_ATTR] = $v;
 		}
 		foreach ([['mapCenterLat', self::KEY_MAP_CENTER_LAT, -90.0, 90.0], ['mapCenterLng', self::KEY_MAP_CENTER_LNG, -180.0, 180.0]] as [$k, $key, $min, $max]) {
 			if (array_key_exists($k, $in)) {
@@ -213,7 +221,7 @@ class SettingsService
 				if ($v === null || $v < $min || $v > $max) {
 					throw new ValidationException([$k => $l10n->t('Value out of range (%s to %s).', [(string)$min, (string)$max])]);
 				}
-				$this->config->setAppValue(self::APP_ID, $key, (string)$v);
+				$writes[$key] = (string)$v;
 			}
 		}
 		if (array_key_exists('mapZoom', $in)) {
@@ -221,7 +229,11 @@ class SettingsService
 			if ($v === null || $v < 1 || $v > 19) {
 				throw new ValidationException(['mapZoom' => $l10n->t('Zoom must be between 1 and 19.')]);
 			}
-			$this->config->setAppValue(self::APP_ID, self::KEY_MAP_ZOOM, (string)$v);
+			$writes[self::KEY_MAP_ZOOM] = (string)$v;
+		}
+
+		foreach ($writes as $key => $value) {
+			$this->config->setAppValue(self::APP_ID, $key, $value);
 		}
 	}
 
@@ -266,6 +278,89 @@ class SettingsService
 		}
 		$i = (int)$v;
 		return $i > 0 ? $i : $default;
+	}
+
+	/**
+	 * Validate and normalize an XYZ raster tile template. This value is
+	 * exposed to anonymous public-form visitors and also drives the page CSP,
+	 * so credentials, malformed hosts, fragments and non-XYZ templates are
+	 * rejected instead of being silently persisted.
+	 */
+	private function normalizeTileUrl(string $url): ?string
+	{
+		if ($url === '' || mb_strlen($url) > 2048 || preg_match('/\s/', $url) === 1) {
+			return null;
+		}
+		if (!str_starts_with($url, 'https://') || str_contains($url, '#')) {
+			return null;
+		}
+		foreach (['{z}', '{x}', '{y}'] as $required) {
+			if (!str_contains($url, $required)) {
+				return null;
+			}
+		}
+		$parts = parse_url($url);
+		if (!is_array($parts) || ($parts['scheme'] ?? '') !== 'https' || isset($parts['user']) || isset($parts['pass'])) {
+			return null;
+		}
+		$host = strtolower((string)($parts['host'] ?? ''));
+		$port = $parts['port'] ?? null;
+		if ($host === '' || !$this->validTileHost($host) || ($port !== null && (!is_int($port) || $port < 1 || $port > 65535))) {
+			return null;
+		}
+		$host = $this->canonicalOsmHost($host);
+		$out = 'https://' . $host;
+		if (is_int($port) && $port !== 443) {
+			$out .= ':' . $port;
+		}
+		$out .= (string)($parts['path'] ?? '');
+		if (isset($parts['query']) && $parts['query'] !== '') {
+			$out .= '?' . $parts['query'];
+		}
+		return $out;
+	}
+
+	private function validTileHost(string $host): bool
+	{
+		// Leaflet's subdomain placeholder is supported only as the leading
+		// label; that is also the single shape the CSP wildcard can represent.
+		$validate = $host;
+		if (str_starts_with($validate, '{s}.')) {
+			$validate = 'a' . substr($validate, 3);
+		} elseif (str_contains($validate, '{') || str_contains($validate, '}')) {
+			return false;
+		}
+		if (preg_match('/^\[(.+)\]$/', $validate, $m) === 1) {
+			return filter_var($m[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false;
+		}
+		if (filter_var($validate, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+			return true;
+		}
+		if (!preg_match('/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/', $validate) || strlen($validate) > 253) {
+			return false;
+		}
+		foreach (explode('.', $validate) as $label) {
+			if ($label === '' || strlen($label) > 63 || preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/', $label) !== 1) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private function canonicalOsmHost(string $host): string
+	{
+		$aliases = [
+			'{s}.tile.openstreetmap.org',
+			'a.tile.openstreetmap.org',
+			'b.tile.openstreetmap.org',
+			'c.tile.openstreetmap.org',
+			'tile.osm.org',
+			'{s}.tile.osm.org',
+			'a.tile.osm.org',
+			'b.tile.osm.org',
+			'c.tile.osm.org',
+		];
+		return in_array($host, $aliases, true) ? 'tile.openstreetmap.org' : $host;
 	}
 
 	/**

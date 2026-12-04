@@ -19,6 +19,7 @@ use OCA\DefectCheck\Support\SupportUsLinks;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Http\NotFoundResponse;
@@ -81,7 +82,7 @@ class PageController extends Controller
 		if (!$this->access->isAppAdmin($this->uid())) {
 			return new RedirectResponse($this->url->linkToRoute('defectcheck.page.index'));
 		}
-		return new TemplateResponse('defectcheck', 'pages/reports', [
+		$response = new TemplateResponse('defectcheck', 'pages/reports', [
 			'ticketcheckAvailable' => $this->ticketcheck->isAvailable(),
 			'isAppAdmin' => $this->access->isAppAdmin($this->uid()),
 			// Resolved map settings for the detail viewer + overview map —
@@ -94,6 +95,8 @@ class PageController extends Controller
 				'zoom' => $this->settings->getMapZoom(),
 			],
 		]);
+		$this->allowMapTiles($response);
+		return $response;
 	}
 
 	/**
@@ -175,6 +178,8 @@ class PageController extends Controller
 			$params += $this->accessParams();
 		} elseif ($section === 'license') {
 			$params += $this->licenseParams();
+		} elseif ($section === 'map') {
+			$params += $this->mapParams();
 		} elseif ($section === 'support') {
 			$params += ['supportUsLinks' => new SupportUsLinks(
 				'DefectCheck',
@@ -182,9 +187,36 @@ class PageController extends Controller
 				$this->url->linkToRoute('defectcheck.page.settings', ['section' => 'license']),
 			)];
 		}
-		return new TemplateResponse('defectcheck', 'pages/settings-' . $section, $params + [
+		$response = new TemplateResponse('defectcheck', 'pages/settings-' . $section, $params + [
 			'isAppAdmin' => $isAppAdmin,
 		]);
+		if ($section === 'map') {
+			$this->allowMapTiles($response);
+		}
+		return $response;
+	}
+
+	/** @return array<string,mixed> */
+	private function mapParams(): array
+	{
+		return [
+			'mapTileUrl' => $this->settings->getMapTileUrl(),
+			'mapTileAttribution' => $this->settings->getMapTileAttribution(),
+			'mapCenterLat' => $this->settings->getMapCenterLat(),
+			'mapCenterLng' => $this->settings->getMapCenterLng(),
+			'mapZoom' => $this->settings->getMapZoom(),
+		];
+	}
+
+	private function allowMapTiles(TemplateResponse $response): void
+	{
+		$tileDomain = $this->settings->getMapTileImageDomain();
+		if ($tileDomain === null) {
+			return;
+		}
+		$csp = new ContentSecurityPolicy();
+		$csp->addAllowedImageDomain($tileDomain);
+		$response->setContentSecurityPolicy($csp);
 	}
 
 	/** Resolved directory entries for the access pickers (chips need names). */

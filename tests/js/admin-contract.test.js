@@ -132,6 +132,9 @@ describe('map pin picker (mark-a-spot)', () => {
 		expect(geoMap).toContain('vendor/leaflet/leaflet.js');
 		expect(geoMap).not.toMatch(/https?:\/\/[^'"]*leaflet/);
 		expect(geoMap).toContain('mountPinPicker');
+		expect(geoMap).toContain("referrerPolicy: 'strict-origin-when-cross-origin'");
+		expect(geoMap).toContain('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
+		expect(geoMap).not.toContain('https://{s}.tile.openstreetmap.org');
 		expect(geoMap).toContain('latInput');
 		expect(geoMap).toContain('lngInput');
 	});
@@ -145,6 +148,9 @@ describe('map pin picker (mark-a-spot)', () => {
 		expect(settings).toContain('mapTileUrl');
 		expect(settings).toContain('mapCenterLat');
 		expect(settings).toContain('DFCGeoMap.loadLeaflet');
+		expect(settings).toContain('zoomInput: zoomEl');
+		expect(tplMap).toContain('name="mapTileUrl"');
+		expect(tplMap).toContain('name="mapTileAttribution"');
 	});
 });
 

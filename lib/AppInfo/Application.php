@@ -10,7 +10,6 @@ use OCA\DefectCheck\Db\FormMapper;
 use OCA\DefectCheck\Db\RateHitMapper;
 use OCA\DefectCheck\Db\ReportMapper;
 use OCA\DefectCheck\Db\TempFileMapper;
-use OCA\DefectCheck\Listener\CSPListener;
 use OCA\DefectCheck\Middleware\ApiExceptionMiddleware;
 use OCA\DefectCheck\Repair\BackupBeforeUpdate;
 use OCA\DefectCheck\Repair\EnsureDefectCheckSchema;
@@ -36,7 +35,6 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\Lock\ILockingProvider;
-use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use OCP\IServerContainer;
 use Psr\Log\LoggerInterface;
 
@@ -65,7 +63,6 @@ class Application extends App implements IBootstrap
 
 	public function register(IRegistrationContext $context): void
 	{
-		$context->registerEventListener(AddContentSecurityPolicyEvent::class, CSPListener::class);
 		$context->registerMiddleware(ApiExceptionMiddleware::class);
 
 		// ── Repair steps (explicit DI — the upgrade path resolves these by

@@ -262,63 +262,95 @@
 	}
 
 
-	/* ---------- map: tile source + default view, preview doubles as input ---------- */
+	/* ---------- map: server-rendered tile source + default view ---------- */
 
 	function initMap() {
-		var body = document.getElementById('dfc-settings-body');
-		if (!body || !saveBtn) { return; }
-		api(urls.apiSettings, 'GET').then(function (res) {
-			if (!res.body.success) {
-				body.innerHTML = '<p class="dfc-error">' + esc(t('Could not load settings.')) + '</p>';
+		var form = document.getElementById('dfc-map-settings-form');
+		var host = document.getElementById('dfc-map-preview');
+		if (!form || !host || !saveBtn) { return; }
+		var tileUrlEl = document.getElementById('dfc-map-tile-url');
+		var attributionEl = document.getElementById('dfc-map-attribution');
+		var latEl = document.getElementById('dfc-map-lat');
+		var lngEl = document.getElementById('dfc-map-lng');
+		var zoomEl = document.getElementById('dfc-map-zoom');
+		var resetBtn = document.getElementById('dfc-map-reset-osm');
+		var picker = null;
+		var mountSeq = 0;
+		var reloadTimer = null;
+		var osmTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+		var osmAttribution = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
+
+		function val(el) { return el ? el.value : ''; }
+		function tileTemplateUsable() {
+			var v = val(tileUrlEl).trim();
+			return v.indexOf('https://') === 0 && v.indexOf('{z}') !== -1 && v.indexOf('{x}') !== -1 && v.indexOf('{y}') !== -1;
+		}
+		function mountPreview() {
+			if (!window.DFCGeoMap) {
+				host.className = 'dfc-geo-map dfc-geo-map--unavailable';
+				host.setAttribute('role', 'status');
+				host.textContent = t('Map could not load. Enter latitude and longitude manually.');
 				return;
 			}
-			var s = res.body.settings || {};
-			body.innerHTML =
-				field('dfc-map-tile-url', t('Tile server URL'),
-					'<input type="url" id="dfc-map-tile-url" value="' + esc(s.mapTileUrl || '') + '" placeholder="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" spellcheck="false">') +
-				field('dfc-map-attribution', t('Tile attribution'),
-					'<input type="text" id="dfc-map-attribution" value="' + esc(s.mapTileAttribution || '') + '" maxlength="500">') +
-				'<div class="dfc-field-row">' +
-					field('dfc-map-lat', t('Center latitude'), '<input type="number" id="dfc-map-lat" step="any" min="-90" max="90" value="' + esc(String(s.mapCenterLat)) + '">') +
-					field('dfc-map-lng', t('Center longitude'), '<input type="number" id="dfc-map-lng" step="any" min="-180" max="180" value="' + esc(String(s.mapCenterLng)) + '">') +
-					field('dfc-map-zoom', t('Default zoom'), '<input type="number" id="dfc-map-zoom" min="1" max="19" value="' + esc(String(s.mapZoom)) + '">') +
-				'</div>' +
-				'<p class="dfc-hint">' + esc(t('Click the map to set the default center reporters see. Drag the pin to fine-tune.')) + '</p>' +
-				'<div id="dfc-map-preview" class="dfc-map-preview" data-zoom="13"></div>';
-			var latEl = document.getElementById('dfc-map-lat');
-			var lngEl = document.getElementById('dfc-map-lng');
-			var host = document.getElementById('dfc-map-preview');
-			if (window.DFCGeoMap && latEl && lngEl && host) {
-				window.DFCGeoMap.loadLeaflet().then(function (ok) {
-					if (!ok || !document.getElementById('dfc-map-preview')) { return; }
-					window.DFCGeoMap.mountPinPicker({
-						host: host,
-						latInput: latEl,
-						lngInput: lngEl,
-						tileUrl: s.mapTileUrl,
-						attribution: s.mapTileAttribution,
-						centerLat: s.mapCenterLat,
-						centerLng: s.mapCenterLng,
-						zoom: s.mapZoom
-					});
-				});
+			var seq = ++mountSeq;
+			if (picker) {
+				try { picker.destroy(); } catch (e) { /* ignore */ }
+				picker = null;
 			}
-		});
-		saveBtn.addEventListener('click', function () {
+			host.textContent = '';
+			window.DFCGeoMap.loadLeaflet().then(function () {
+				if (seq !== mountSeq || !host.isConnected) { return; }
+				picker = window.DFCGeoMap.mountPinPicker({
+					host: host,
+					latInput: latEl,
+					lngInput: lngEl,
+					zoomInput: zoomEl,
+					tileUrl: val(tileUrlEl).trim(),
+					attribution: val(attributionEl).trim(),
+					centerLat: parseFloat(val(latEl)),
+					centerLng: parseFloat(val(lngEl)),
+					zoom: parseInt(val(zoomEl), 10)
+				});
+			});
+		}
+		function scheduleTilePreviewReload() {
+			if (reloadTimer) { window.clearTimeout(reloadTimer); }
+			reloadTimer = window.setTimeout(function () {
+				if (tileTemplateUsable()) { mountPreview(); }
+			}, 350);
+		}
+
+		if (tileUrlEl) { tileUrlEl.addEventListener('change', scheduleTilePreviewReload); }
+		if (attributionEl) { attributionEl.addEventListener('change', scheduleTilePreviewReload); }
+		if (resetBtn) {
+			resetBtn.addEventListener('click', function () {
+				if (tileUrlEl) { tileUrlEl.value = osmTileUrl; }
+				if (attributionEl) { attributionEl.value = osmAttribution; }
+				if (status) { status.textContent = t('Recommended values filled in — save to apply them.'); }
+				mountPreview();
+			});
+		}
+		mountPreview();
+
+		form.addEventListener('submit', function (ev) {
+			ev.preventDefault();
 			if (guard && !guard.tryStart()) { return; }
 			if (status) { status.textContent = ''; }
-			var val = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
 			api(urls.apiSettings, 'POST', {
-				mapTileUrl: val('dfc-map-tile-url').trim(),
-				mapTileAttribution: val('dfc-map-attribution').trim(),
-				mapCenterLat: parseFloat(val('dfc-map-lat')),
-				mapCenterLng: parseFloat(val('dfc-map-lng')),
-				mapZoom: parseInt(val('dfc-map-zoom'), 10)
+				mapTileUrl: val(tileUrlEl).trim(),
+				mapTileAttribution: val(attributionEl).trim(),
+				mapCenterLat: parseFloat(val(latEl)),
+				mapCenterLng: parseFloat(val(lngEl)),
+				mapZoom: parseInt(val(zoomEl), 10)
 			}).then(function (res) {
 				if (guard) { guard.end(); }
 				if (res.body.success) {
+					var saved = res.body.settings || {};
+					if (tileUrlEl && saved.mapTileUrl) { tileUrlEl.value = saved.mapTileUrl; }
+					if (attributionEl && saved.mapTileAttribution) { attributionEl.value = saved.mapTileAttribution; }
 					if (status) { status.textContent = t('Saved.'); }
 					toast('success', t('Map settings saved.'));
+					mountPreview();
 				} else {
 					fieldErrors(res.body.fields);
 					var msg = res.body.message || t('Could not save.');

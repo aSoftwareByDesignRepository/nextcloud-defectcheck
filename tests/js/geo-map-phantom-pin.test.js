@@ -34,6 +34,7 @@ function fakeEl(tag) {
 		getAttribute(k) { return this.attrs[k]; },
 		appendChild(c) { this.children.push(c); return c; },
 		addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
+		removeEventListener(type, fn) { this.listeners[type] = (this.listeners[type] || []).filter((f) => f !== fn); },
 		dispatch(type, ev) { (this.listeners[type] || []).forEach((f) => f(ev || { type })); },
 	};
 }
@@ -44,6 +45,7 @@ function makeLeaflet(state) {
 		setView(latlng, zoom) { state.views.push({ latlng, zoom }); return this; },
 		on(type, fn) { this.handlers[type] = fn; },
 		panTo() {},
+		setZoom(z) { state.zooms.push(z); },
 		invalidateSize() {},
 		remove() {},
 		fitBounds() {},
@@ -51,7 +53,7 @@ function makeLeaflet(state) {
 	};
 	return {
 		map(host) { state.maps.push({ host, handlers: map.handlers }); return map; },
-		tileLayer() { return { addTo() { return this; } }; },
+		tileLayer(url, options) { state.tileLayers.push({ url, options }); return { addTo() { return this; } }; },
 		layerGroup() {
 			return {
 				addTo() { return this; },
@@ -80,7 +82,7 @@ function makeLeaflet(state) {
 }
 
 function freshState() {
-	return { maps: [], views: [], markerCalls: [] };
+	return { maps: [], views: [], markerCalls: [], zooms: [], tileLayers: [] };
 }
 
 let DFCGeoMap;
@@ -221,6 +223,28 @@ describe('phantom-pin regression (required location field)', () => {
 		latInput.value = '52.3935';
 		lngInput.value = '13.0566';
 		expect(picker.getDraft()).toEqual({ lat: 52.3935, lng: 13.0566 });
+	});
+
+
+	it('zoom input and map zoom stay bidirectionally synchronized', () => {
+		const state = freshState();
+		const zoomInput = fakeEl('input');
+		zoomInput.value = '7';
+		mount(state, { zoomInput });
+		expect(state.views[0].zoom).toBe(7);
+		zoomInput.value = '12';
+		zoomInput.dispatch('change');
+		expect(state.zooms).toContain(12);
+		state.maps[0].handlers.zoomend();
+		expect(zoomInput.value).toBe('10');
+	});
+
+	it('tile layers use the canonical OSM host and explicit least-privilege referrer policy', () => {
+		const state = freshState();
+		mount(state);
+		expect(state.tileLayers).toHaveLength(1);
+		expect(state.tileLayers[0].url).toBe('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
+		expect(state.tileLayers[0].options.referrerPolicy).toBe('strict-origin-when-cross-origin');
 	});
 
 	it('mountPinViewer refuses empty-string coordinates instead of rendering Null Island', () => {

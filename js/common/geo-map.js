@@ -8,6 +8,8 @@
 	const DEFAULT_CENTER = [51.1657, 10.4515]; // Germany centroid — neutral start
 	const DEFAULT_ZOOM = 5;
 	const DRAFT_ZOOM = 16;
+	const DEFAULT_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+	const DEFAULT_TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
 
 	function t(key) {
 		return typeof window.t === 'function' ? window.t('defectcheck', key) : key;
@@ -33,7 +35,7 @@
 			const script = document.createElement('script');
 			script.src = window.OC.filePath('defectcheck', 'js', 'vendor/leaflet/leaflet.js');
 			script.onload = done;
-			script.onerror = () => resolve(false);
+			script.onerror = () => { leafletPromise = null; resolve(false); };
 			document.head.appendChild(script);
 		});
 		return leafletPromise;
@@ -41,6 +43,22 @@
 
 	function leafletReady() {
 		return typeof window.L !== 'undefined' && window.L && window.L.map;
+	}
+
+	function addTileLayer(map, candidateUrl, candidateAttribution) {
+		const tileUrl = typeof candidateUrl === 'string' && /^https:\/\//.test(candidateUrl)
+			? candidateUrl
+			: DEFAULT_TILE_URL;
+		window.L.tileLayer(tileUrl, {
+			maxZoom: 19,
+			// Nextcloud pages send Referrer-Policy: no-referrer. OSM requires
+			// an origin referrer on tile requests; this image-level policy is
+			// deliberately least-privilege (origin only, never the form URL).
+			referrerPolicy: 'strict-origin-when-cross-origin',
+			attribution: typeof candidateAttribution === 'string' && candidateAttribution !== ''
+				? candidateAttribution
+				: DEFAULT_TILE_ATTRIBUTION,
+		}).addTo(map);
 	}
 
 	/**
@@ -159,7 +177,10 @@
 			startLat = cfgLat;
 			startLng = cfgLng;
 		}
-		const cfgZoom = parseCoordinate(o.zoom);
+		const zoomInput = o.zoomInput || null;
+		const configuredZoom = parseCoordinate(o.zoom);
+		const inputZoom = zoomInput ? parseCoordinate(zoomInput.value) : null;
+		const cfgZoom = configuredZoom !== null ? configuredZoom : inputZoom;
 		if (cfgZoom !== null) {
 			startZoom = Math.min(19, Math.max(1, cfgZoom));
 		}
@@ -169,15 +190,7 @@
 			attributionControl: true,
 		}).setView([startLat, startLng], startZoom);
 
-		const tileUrl = typeof o.tileUrl === 'string' && /^https:\/\//.test(o.tileUrl)
-			? o.tileUrl
-			: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-		window.L.tileLayer(tileUrl, {
-			maxZoom: 19,
-			attribution: typeof o.attribution === 'string' && o.attribution !== ''
-				? o.attribution
-				: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
-		}).addTo(map);
+		addTileLayer(map, o.tileUrl, o.attribution);
 
 		const existingLayer = window.L.layerGroup().addTo(map);
 		existing.forEach((p) => {
@@ -252,6 +265,19 @@
 		latInput.addEventListener('change', readInputsToDraft);
 		lngInput.addEventListener('change', readInputsToDraft);
 
+		function readZoomInputToMap() {
+			if (!zoomInput) return;
+			const z = parseCoordinate(zoomInput.value);
+			if (z === null) return;
+			map.setZoom(Math.min(19, Math.max(1, z)));
+		}
+		if (zoomInput && typeof zoomInput.addEventListener === 'function') {
+			zoomInput.addEventListener('change', readZoomInputToMap);
+			map.on('zoomend', () => {
+				zoomInput.value = String(map.getZoom());
+			});
+		}
+
 		const seedLat = parseCoordinate(latInput.value);
 		const seedLng = parseCoordinate(lngInput.value);
 		if (seedLat !== null && seedLng !== null) {
@@ -270,6 +296,11 @@
 
 		return {
 			destroy() {
+				latInput.removeEventListener('change', readInputsToDraft);
+				lngInput.removeEventListener('change', readInputsToDraft);
+				if (zoomInput && typeof zoomInput.removeEventListener === 'function') {
+					zoomInput.removeEventListener('change', readZoomInputToMap);
+				}
 				try { map.remove(); } catch (_) { /* ignore */ }
 				host.textContent = '';
 			},
@@ -368,15 +399,7 @@
 			attributionControl: true,
 		}).setView([startLat, startLng], startZoom);
 
-		const tileUrl = typeof o.tileUrl === 'string' && /^https:\/\//.test(o.tileUrl)
-			? o.tileUrl
-			: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-		window.L.tileLayer(tileUrl, {
-			maxZoom: 19,
-			attribution: typeof o.attribution === 'string' && o.attribution !== ''
-				? o.attribution
-				: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
-		}).addTo(map);
+		addTileLayer(map, o.tileUrl, o.attribution);
 
 		const layer = window.L.layerGroup().addTo(map);
 		const markers = {};
@@ -473,15 +496,7 @@
 			tap: false,
 			touchZoom: false,
 		}).setView([lat, lng], parseCoordinate(o.zoom) !== null ? Math.min(19, Math.max(1, parseCoordinate(o.zoom))) : 16);
-		const tileUrl = typeof o.tileUrl === 'string' && /^https:\/\//.test(o.tileUrl)
-			? o.tileUrl
-			: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-		window.L.tileLayer(tileUrl, {
-			maxZoom: 19,
-			attribution: typeof o.attribution === 'string' && o.attribution !== ''
-				? o.attribution
-				: '&copy; OpenStreetMap',
-		}).addTo(map);
+		addTileLayer(map, o.tileUrl, o.attribution);
 		window.L.marker([lat, lng], { keyboard: false }).addTo(map);
 		const invalidate = () => {
 			try { map.invalidateSize(true); } catch (_) { /* ignore */ }

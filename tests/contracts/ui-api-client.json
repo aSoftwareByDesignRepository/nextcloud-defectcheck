@@ -9,19 +9,27 @@
       "server": [
         {
           "file": "lib/Service/SubmissionService.php",
-          "needles": ["schemaVersion", "Missing schema version"]
+          "needles": [
+            "schemaVersion",
+            "Missing schema version"
+          ]
         }
       ],
       "web": [
         {
           "file": "js/pages/report.js",
-          "needles": ["schemaVersion", "state.descriptor.form.schemaVersion"]
+          "needles": [
+            "schemaVersion",
+            "state.descriptor.form.schemaVersion"
+          ]
         }
       ],
       "mobile": [
         {
           "file": "src/api/client.ts",
-          "needles": ["schemaVersion"]
+          "needles": [
+            "schemaVersion"
+          ]
         }
       ]
     },
@@ -31,19 +39,72 @@
       "server": [
         {
           "file": "lib/Service/SubmissionService.php",
-          "needles": ["idempotencyKey", "Missing idempotency key"]
+          "needles": [
+            "idempotencyKey",
+            "Missing idempotency key"
+          ]
         }
       ],
       "web": [
         {
           "file": "js/pages/report.js",
-          "needles": ["idempotencyKey", "mintKey"]
+          "needles": [
+            "idempotencyKey",
+            "mintKey"
+          ]
         }
       ],
       "mobile": [
         {
           "file": "src/api/client.ts",
-          "needles": ["idempotencyKey"]
+          "needles": [
+            "idempotencyKey"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tracking.tracking_token",
+      "param": "trackingToken",
+      "server": [
+        {
+          "file": "lib/Controller/PublicApiController.php",
+          "needles": [
+            "$out['trackingToken']",
+            "$body['trackingToken']"
+          ]
+        },
+        {
+          "file": "lib/Service/SubmissionService.php",
+          "needles": [
+            "'trackingToken' => $linkToken",
+            "hash_equals($tokenHash, hash('sha256', $trackingToken))"
+          ]
+        }
+      ],
+      "web": [
+        {
+          "file": "js/pages/report.js",
+          "needles": [
+            "state.trackingToken = body.trackingToken",
+            "trackingToken: state.trackingToken"
+          ]
+        }
+      ],
+      "mobile": [
+        {
+          "file": "src/api/client.ts",
+          "needles": [
+            "trackingToken: (body.trackingToken as string | null) ?? null",
+            "...(trackingToken ? { trackingToken } : {})"
+          ]
+        },
+        {
+          "file": "src/screens/ReportScreen.tsx",
+          "needles": [
+            "trackingTokenRef.current = result.trackingToken",
+            "trackReport(serverUrl, formSlug, reference, email, trackingTokenRef.current)"
+          ]
         }
       ]
     },
@@ -53,19 +114,25 @@
       "server": [
         {
           "file": "lib/Service/SubmissionService.php",
-          "needles": ["answers"]
+          "needles": [
+            "answers"
+          ]
         }
       ],
       "web": [
         {
           "file": "js/pages/report.js",
-          "needles": ["answers"]
+          "needles": [
+            "answers"
+          ]
         }
       ],
       "mobile": [
         {
           "file": "src/api/client.ts",
-          "needles": ["answers"]
+          "needles": [
+            "answers"
+          ]
         }
       ]
     },
@@ -75,17 +142,23 @@
       "server": [
         {
           "file": "lib/Service/AbuseService.php",
-          "needles": ["honeypotTriggered"]
+          "needles": [
+            "honeypotTriggered"
+          ]
         },
         {
           "file": "lib/Controller/PublicApiController.php",
-          "needles": ["honeypotField"]
+          "needles": [
+            "honeypotField"
+          ]
         }
       ],
       "web": [
         {
           "file": "js/pages/report.js",
-          "needles": ["honeypotField"]
+          "needles": [
+            "honeypotField"
+          ]
         }
       ],
       "mobile": null
@@ -96,31 +169,47 @@
       "server": [
         {
           "file": "lib/Service/FormService.php",
-          "needles": ["privacy", "setPrivacyI18n"]
+          "needles": [
+            "privacy",
+            "setPrivacyI18n"
+          ]
         },
         {
           "file": "lib/Controller/AdminApiController.php",
-          "needles": ["'privacy'"]
+          "needles": [
+            "'privacy'"
+          ]
         }
       ],
       "web": [
         {
           "file": "js/pages/forms.js",
-          "needles": ["dfc-ed-privacy-en", "privacy: f.privacy"]
+          "needles": [
+            "dfc-ed-privacy-en",
+            "privacy: f.privacy"
+          ]
         },
         {
           "file": "js/pages/report.js",
-          "needles": ["dfc-privacy-note", "form.privacy"]
+          "needles": [
+            "dfc-privacy-note",
+            "form.privacy"
+          ]
         }
       ],
       "mobile": [
         {
           "file": "src/api/client.ts",
-          "needles": ["privacy"]
+          "needles": [
+            "privacy"
+          ]
         },
         {
           "file": "src/screens/ReportScreen.tsx",
-          "needles": ["privacy", "privacyPrefix"]
+          "needles": [
+            "privacy",
+            "privacyPrefix"
+          ]
         }
       ]
     }

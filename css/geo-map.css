@@ -225,7 +225,7 @@ body[data-theme-dark-highcontrast] .dfc-legend__dot {
 	color: var(--color-text-maxcontrast);
 	font-weight: 600;
 }
-@media (max-width: 768px) {
+@media (max-width: 767.98px) {
 	.dfc-map-coordinate-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {

@@ -149,6 +149,45 @@ final class SubmissionPipelineTest extends TestCase
 		self::assertTrue($again['linked']);
 	}
 
+	public function testTrackingValidationPrecedesReferenceLookupAndNegativePathsDoNotMutate(): void
+	{
+		$p = $this->payload('e2e-link-key-00000009');
+		unset($p['contact']);
+		$out = $this->submissions->submit($this->form, $p, '10.0.0.9', 'en');
+		$ref = $out['referenceCode'];
+		$missingRef = 'DFC-AAAA-BBBB-CCCC';
+
+		foreach ([$ref, $missingRef] as $candidate) {
+			try {
+				$this->submissions->linkTracking($this->form, $candidate, 'not-an-email', null, 'en');
+				self::fail('invalid email must be rejected before reference lookup for ' . $candidate);
+			} catch (ValidationException $e) {
+				self::assertSame('VALIDATION', $e->getErrorCode());
+				self::assertArrayHasKey('email', $e->getFields());
+			}
+		}
+
+		$before = $this->reports->findByReferenceCode($ref);
+		self::assertFalse($before->getTrackingOptIn());
+		self::assertNull($before->getContactEmailHash());
+		self::assertNull($before->getGuestIdentityId());
+
+		foreach ([$ref, $missingRef] as $candidate) {
+			try {
+				$this->submissions->linkTracking($this->form, $candidate, 'wrong@example.org', null, 'en');
+				self::fail('valid-format wrong-email/no-token must stay uniform-not-found for ' . $candidate);
+			} catch (NotFoundException $e) {
+				self::assertSame('NOT_FOUND', $e->getErrorCode());
+				self::assertSame([], $e->getFields());
+			}
+		}
+
+		$after = $this->reports->findByReferenceCode($ref);
+		self::assertFalse($after->getTrackingOptIn());
+		self::assertNull($after->getContactEmailHash());
+		self::assertNull($after->getGuestIdentityId());
+	}
+
 	public function testStoredEmailLinkTrackingStillWorksWithoutToken(): void
 	{
 		// Non-anonymous reports keep the email-match flow: the submit-time

@@ -357,6 +357,10 @@ class SubmissionService
 	public function linkTracking(Form $form, string $referenceCode, string $email, ?string $trackingToken = null, string $locale = 'en'): array
 	{
 		$l10n = $this->l10nFactory->get('defectcheck', $locale);
+		$email = trim($email);
+		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+			throw new ValidationException(['email' => $l10n->t('Enter a valid e-mail address.')]);
+		}
 		try {
 			$report = $this->reports->findByReferenceCode($referenceCode);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
@@ -364,10 +368,6 @@ class SubmissionService
 		}
 		if ((int)$report->getFormId() !== (int)$form->getId() || $report->getTicketId() === null) {
 			throw new \OCA\DefectCheck\Exception\NotFoundException();
-		}
-		$email = trim($email);
-		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-			throw new ValidationException(['email' => $l10n->t('Enter a valid e-mail address.')]);
 		}
 		// Bind only when the stored contact email matches — prevents anyone
 		// who learned a reference code from hijacking tracking to their own

@@ -45,6 +45,24 @@
 		return typeof window.L !== 'undefined' && window.L && window.L.map;
 	}
 
+	function decorateAttributionLinks(host) {
+		if (!host || typeof host.querySelectorAll !== 'function') return;
+		const hint = t('(opens in a new tab)');
+		const decorate = () => {
+			host.querySelectorAll('.leaflet-control-attribution a[target="_blank"]').forEach((link) => {
+				const existing = typeof link.querySelector === 'function' ? link.querySelector('.dfc-sr-only') : null;
+				if ((existing && String(existing.textContent || '').indexOf(hint) !== -1)
+					|| String(link.textContent || '').indexOf(hint) !== -1) return;
+				const span = document.createElement('span');
+				span.className = 'dfc-sr-only';
+				span.textContent = ' ' + hint;
+				link.appendChild(span);
+			});
+		};
+		decorate();
+		requestAnimationFrame(decorate);
+	}
+
 	function addTileLayer(map, candidateUrl, candidateAttribution) {
 		const tileUrl = typeof candidateUrl === 'string' && /^https:\/\//.test(candidateUrl)
 			? candidateUrl
@@ -191,6 +209,7 @@
 		}).setView([startLat, startLng], startZoom);
 
 		addTileLayer(map, o.tileUrl, o.attribution);
+		decorateAttributionLinks(host);
 
 		const existingLayer = window.L.layerGroup().addTo(map);
 		existing.forEach((p) => {
@@ -400,6 +419,7 @@
 		}).setView([startLat, startLng], startZoom);
 
 		addTileLayer(map, o.tileUrl, o.attribution);
+		decorateAttributionLinks(host);
 
 		const layer = window.L.layerGroup().addTo(map);
 		const markers = {};
@@ -497,6 +517,7 @@
 			touchZoom: false,
 		}).setView([lat, lng], parseCoordinate(o.zoom) !== null ? Math.min(19, Math.max(1, parseCoordinate(o.zoom))) : 16);
 		addTileLayer(map, o.tileUrl, o.attribution);
+		decorateAttributionLinks(host);
 		window.L.marker([lat, lng], { keyboard: false }).addTo(map);
 		const invalidate = () => {
 			try { map.invalidateSize(true); } catch (_) { /* ignore */ }

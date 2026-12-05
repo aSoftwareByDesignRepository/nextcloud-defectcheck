@@ -72,6 +72,8 @@
 	 * This is the only intentional non-theme surface in DefectCheck feature CSS.
 	 */
 	--dfc-qr-canvas: #ffffff;
+
+	--dfc-pin-hue: 210;
 }
 
 /*

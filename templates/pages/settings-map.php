@@ -31,7 +31,7 @@ script('defectcheck', 'pages/settings');
 	<div class="dfc-callout dfc-callout--info dfc-map-policy">
 		<h3 class="dfc-callout__title"><?php p($l->t('Map tiles and privacy')); ?></h3>
 		<p><?php p($l->t('Every visitor’s browser contacts the tile server directly. The standard OpenStreetMap tiles are only for light use and require visible attribution. For a busy or production site, use your own tile server or a commercial provider.')); ?></p>
-		<p><a href="https://operations.osmfoundation.org/policies/tiles/" target="_blank" rel="noopener noreferrer"><?php p($l->t('OpenStreetMap tile usage policy (external link)')); ?></a></p>
+		<p><a href="https://operations.osmfoundation.org/policies/tiles/" target="_blank" rel="noopener noreferrer"><?php p($l->t('OpenStreetMap tile usage policy (external link)')); ?><span class="dfc-sr-only"><?php p($l->t('(opens in a new tab)')); ?></span></a></p>
 	</div>
 
 	<form id="dfc-map-settings-form" class="dfc-map-settings" novalidate>

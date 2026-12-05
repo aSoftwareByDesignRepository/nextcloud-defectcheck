@@ -99,7 +99,7 @@
 	width: 26px;
 	height: 30px;
 	box-sizing: border-box;
-	background: hsl(var(--dfc-pin-hue, 210) 72% 42%);
+	background: hsl(var(--dfc-pin-hue) 72% 42%);
 	border: 2px solid var(--color-main-background);
 	border-radius: 50% 50% 50% 0;
 	transform: rotate(-45deg);
@@ -107,7 +107,7 @@
 }
 body[data-theme-dark] .dfc-pin__dot,
 body[data-theme-dark-highcontrast] .dfc-pin__dot {
-	background: hsl(var(--dfc-pin-hue, 210) 80% 55%);
+	background: hsl(var(--dfc-pin-hue) 80% 55%);
 }
 @media (forced-colors: active) {
 	.dfc-pin__dot { background: Highlight; border-color: Canvas; forced-color-adjust: none; }
@@ -134,12 +134,12 @@ body[data-theme-dark-highcontrast] .dfc-pin__dot {
 	width: 12px;
 	height: 12px;
 	border-radius: 50%;
-	background: hsl(var(--dfc-pin-hue, 210) 72% 42%);
+	background: hsl(var(--dfc-pin-hue) 72% 42%);
 	border: 1px solid var(--color-border);
 }
 body[data-theme-dark] .dfc-legend__dot,
 body[data-theme-dark-highcontrast] .dfc-legend__dot {
-	background: hsl(var(--dfc-pin-hue, 210) 80% 55%);
+	background: hsl(var(--dfc-pin-hue) 80% 55%);
 }
 
 .dfc-pin-popup { display: flex; flex-direction: column; gap: 4px; min-width: 160px; }

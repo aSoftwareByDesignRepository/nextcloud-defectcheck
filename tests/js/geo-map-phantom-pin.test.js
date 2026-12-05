@@ -247,6 +247,22 @@ describe('phantom-pin regression (required location field)', () => {
 		expect(state.tileLayers[0].options.referrerPolicy).toBe('strict-origin-when-cross-origin');
 	});
 
+	it('rendered target-blank attribution links carry a localized sr-only new-tab hint', () => {
+		const state = freshState();
+		const host = fakeEl('div');
+		const link = fakeEl('a');
+		link.textContent = 'OpenStreetMap';
+		link.querySelector = (selector) => selector === '.dfc-sr-only'
+			? (link.children.find((child) => child.className === 'dfc-sr-only') || null)
+			: null;
+		host.querySelectorAll = (selector) => selector === '.leaflet-control-attribution a[target="_blank"]' ? [link] : [];
+		globalThis.window.L = makeLeaflet(state);
+		DFCGeoMap.mountPinPicker({ host, latInput: fakeEl('input'), lngInput: fakeEl('input') });
+		const hints = link.children.filter((child) => child.className === 'dfc-sr-only');
+		expect(hints).toHaveLength(1);
+		expect(hints[0].textContent).toBe(' (opens in a new tab)');
+	});
+
 	it('mountPinViewer refuses empty-string coordinates instead of rendering Null Island', () => {
 		const state = freshState();
 		globalThis.window.L = makeLeaflet(state);
@@ -267,5 +283,9 @@ describe('source contract (mutation backstop)', () => {
 	it('mount-restore only seeds a draft when both inputs carry real values', () => {
 		expect(src).toMatch(/seedLat\s*=\s*parseCoordinate\(latInput\.value\)/);
 		expect(src).toMatch(/seedLng\s*=\s*parseCoordinate\(lngInput\.value\)/);
+	});
+	it('every Leaflet mount decorates attribution links after adding tiles', () => {
+		expect(src).toContain('function decorateAttributionLinks(host)');
+		expect((src.match(/\t\tdecorateAttributionLinks\(host\);/g) || [])).toHaveLength(3);
 	});
 });

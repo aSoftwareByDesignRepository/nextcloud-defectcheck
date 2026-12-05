@@ -278,7 +278,7 @@
 		var mountSeq = 0;
 		var reloadTimer = null;
 		var osmTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-		var osmAttribution = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
+		var osmAttribution = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'; // newtab:ok — DFCGeoMap decorates rendered attribution anchors with the localized sr-only hint
 
 		function val(el) { return el ? el.value : ''; }
 		function tileTemplateUsable() {

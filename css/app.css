@@ -754,3 +754,78 @@ fieldset { border: none; padding: 0; margin: 0 0 var(--dfc-space-4); }
 .dfc-report-ticket {
 	font-weight: 600;
 }
+
+/* Responsive report cards: the shared table-card base gives long values an
+   overflow-wrap path, but flex items also need explicit shrink permission and
+   the label must yield its rigid width. Otherwise atomic references wrap one
+   glyph per line at 320px while badges can overflow their cell. This mirrors
+   the family responsive-table card recipe app-side until the donor pack absorbs
+   the same hardening. */
+@media (max-width: 768.98px) {
+	#app-content.dfc-app .dfc-table--cards td {
+		flex-wrap: wrap;
+		min-width: 0;
+	}
+
+	#app-content.dfc-app .dfc-table--cards td[data-cell]::before {
+		flex: 0 1 8rem;
+		min-width: 5rem;
+	}
+
+	#app-content.dfc-app .dfc-table--cards td > * {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	#app-content.dfc-app .dfc-table--cards td .dfc-badge {
+		flex: 0 1 auto;
+		max-width: 100%;
+		white-space: normal;
+		overflow-wrap: break-word;
+	}
+
+	#app-content.dfc-app .dfc-table--cards td .dfc-badge__label {
+		min-width: 0;
+		overflow-wrap: break-word;
+	}
+}
+
+/* Desktop reports fit the navigation-reduced content column as well: fixed
+   layout lets text/badge cells wrap instead of pushing View outside the
+   viewport around 1024px. The width hints keep reference/summary readable
+   while preserving a full-width action cell. */
+@media (min-width: 769px) {
+	#app-content.dfc-app .dfc-table--cards {
+		table-layout: fixed;
+		width: 100%;
+	}
+
+	#app-content.dfc-app .dfc-table--cards th,
+	#app-content.dfc-app .dfc-table--cards td {
+		min-width: 0;
+		overflow-wrap: break-word;
+		white-space: normal;
+	}
+
+	#app-content.dfc-app .dfc-table--cards th:nth-child(1),
+	#app-content.dfc-app .dfc-table--cards td:nth-child(1) {
+		width: 16%;
+	}
+
+	#app-content.dfc-app .dfc-table--cards th:nth-child(3),
+	#app-content.dfc-app .dfc-table--cards td:nth-child(3) {
+		width: 18%;
+	}
+
+	#app-content.dfc-app .dfc-table--cards th:nth-child(8),
+	#app-content.dfc-app .dfc-table--cards td:nth-child(8) {
+		width: 13%;
+	}
+
+	#app-content.dfc-app .dfc-table--cards td .dfc-badge,
+	#app-content.dfc-app .dfc-table--cards td .dfc-badge__label {
+		max-width: 100%;
+		white-space: normal;
+		overflow-wrap: break-word;
+	}
+}

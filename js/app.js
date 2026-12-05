@@ -48,11 +48,17 @@
 		var node = document.createElement(tag);
 		if (attrs) {
 			Object.keys(attrs).forEach(function (k) {
-				if (k === 'class') node.className = attrs[k];
-				else if (k === 'text') node.textContent = attrs[k];
-				else if (k === 'html') node.innerHTML = attrs[k];
-				else if (k.slice(0, 2) === 'on' && typeof attrs[k] === 'function') node.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
-				else node.setAttribute(k, attrs[k]);
+				var v = attrs[k];
+				// null/false/undefined must NOT become a stringified attribute —
+				// setAttribute('selected','null') still marks the option selected
+				// (boolean-attribute presence wins). Skip, so `cond ? 'x' : null`
+				// call sites behave like real conditionals.
+				if (v === null || v === undefined || v === false) return;
+				if (k === 'class') node.className = v;
+				else if (k === 'text') node.textContent = v;
+				else if (k === 'html') node.innerHTML = v;
+				else if (k.slice(0, 2) === 'on' && typeof v === 'function') node.addEventListener(k.slice(2).toLowerCase(), v);
+				else node.setAttribute(k, v === true ? '' : v);
 			});
 		}
 		(children || []).forEach(function (c) {
@@ -66,7 +72,7 @@
 	function ApiError(payload, status) {
 		this.code = (payload && (payload.error_code || payload.error)) || 'SERVER_ERROR';
 		this.error = this.code;
-		this.message = (payload && payload.message) || t('Unexpected error');
+		this.message = (payload && (payload.message || (payload.error && payload.error.message))) || t('Unexpected error');
 		this.fields = (payload && payload.fields) || {};
 		this.status = status || 0;
 	}
@@ -122,6 +128,36 @@
 		});
 	}
 
+	/**
+	 * download(path, opts) → Promise<Blob> — api()'s sibling for non-JSON
+	 * responses (posters, exports). Errors still surface as ApiError.
+	 */
+	function download(path, opts) {
+		opts = opts || {};
+		var headers = { 'OCS-APIREQUEST': 'true', 'requesttoken': requestToken() };
+		var init = { method: opts.method || 'GET', headers: headers, credentials: 'same-origin' };
+		if (opts.json !== undefined) {
+			headers['Content-Type'] = 'application/json';
+			init.body = JSON.stringify(opts.json);
+		}
+		return fetch(appBase() + (boot.apiBase || '/api') + path, init).then(function (res) {
+			if (!res.ok) {
+				return res.json().catch(function () { return {}; })
+					.then(function (b) { throw new ApiError(b, res.status); });
+			}
+			return res.blob();
+		});
+	}
+
+	function saveBlob(blob, filename) {
+		var a = document.createElement('a');
+		a.href = URL.createObjectURL(blob);
+		a.download = filename;
+		document.body.appendChild(a);
+		a.click();
+		setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+	}
+
 	/* ---------- formatting ---------- */
 
 	function fmtDate(iso) {
@@ -155,10 +191,20 @@
 	/* ---------- badges ---------- */
 
 	var VARIANTS = ['neutral', 'success', 'warn', 'danger', 'info'];
+	// Legacy aliases older callers still pass — normalize instead of
+	// silently degrading every status pill to neutral (variant-mismatch
+	// defect class: 'muted'/'warning' never styled).
+	var VARIANT_ALIASES = { muted: 'neutral', warning: 'warn' };
 
 	function badge(variant, text) {
+		if (VARIANT_ALIASES[variant]) variant = VARIANT_ALIASES[variant];
 		if (VARIANTS.indexOf(variant) === -1) variant = 'neutral';
-		return el('span', { class: 'dfc-badge dfc-badge--' + variant, text: text });
+		// Design-system badge recipe: pill + leading dot + label. The dot is
+		// pure decoration (the label carries the meaning), hence aria-hidden.
+		return el('span', { class: 'dfc-badge dfc-badge--' + variant }, [
+			el('span', { class: 'dfc-badge__dot', 'aria-hidden': 'true' }),
+			el('span', { class: 'dfc-badge__label', text: text })
+		]);
 	}
 
 	/* ---------- misc helpers ---------- */
@@ -232,6 +278,38 @@
 			results.innerHTML = '';
 			results.hidden = true;
 			input.setAttribute('aria-expanded', 'false');
+			unanchorResults();
+		}
+
+		/* Inside a <dialog> the absolute dropdown is clipped by the dialog's
+		   own overflow + max-height — it can only be *scrolled* into view,
+		   never shown whole. Render it position:fixed against the viewport
+		   instead (top layer escapes every overflow ancestor), anchored to
+		   the picker's bottom edge; re-anchor while open on scroll/resize. */
+		var dlg = input.closest('dialog');
+		function anchorResults() {
+			if (!dlg) return;
+			var r = results.parentElement.getBoundingClientRect();
+			results.style.position = 'fixed';
+			results.style.left = r.left + 'px';
+			results.style.right = 'auto';
+			results.style.width = r.width + 'px';
+			results.style.top = r.bottom + 'px';
+			results.style.maxHeight = Math.max(96, window.innerHeight - r.bottom - 8) + 'px';
+			document.addEventListener('scroll', anchorResults, true);
+			window.addEventListener('resize', anchorResults);
+		}
+		function unanchorResults() {
+			if (!dlg) return;
+			results.style.position = results.style.left = results.style.right =
+				results.style.width = results.style.top = results.style.maxHeight = '';
+			document.removeEventListener('scroll', anchorResults, true);
+			window.removeEventListener('resize', anchorResults);
+		}
+		function showResults() {
+			results.hidden = false;
+			input.setAttribute('aria-expanded', 'true');
+			anchorResults();
 		}
 
 		function choose(item) {
@@ -274,8 +352,7 @@
 						text: cfg.emptyText || t('No matches')
 					}));
 				}
-				results.hidden = false;
-				input.setAttribute('aria-expanded', 'true');
+				showResults();
 			}).catch(function (e) {
 				if (e && e.name === 'AbortError') return;
 				results.innerHTML = '';
@@ -284,8 +361,7 @@
 					'aria-disabled': 'true', tabindex: '-1',
 					text: cfg.errorText || t('Search failed')
 				}));
-				results.hidden = false;
-				input.setAttribute('aria-expanded', 'true');
+				showResults();
 			});
 		}, 250);
 
@@ -342,6 +418,8 @@
 			}
 		};
 	}
+
+
 
 	/* ---------- field errors ---------- */
 
@@ -541,6 +619,41 @@
 		});
 	}
 
+	/**
+	 * inputDialog(title, label, { submitLabel, placeholder, required })
+	 *   → Promise<string|null> — the trimmed value, or null on cancel.
+	 */
+	function inputDialog(title, label, opts) {
+		opts = opts || {};
+		var input = el('input', {
+			class: 'dfc-input', type: 'text', name: 'value', maxlength: '200',
+			id: 'dfc-input-dlg-v',
+			placeholder: opts.placeholder || '', autocomplete: 'off'
+		});
+		if (opts.required !== false) input.required = true;
+		return new Promise(function (resolve) {
+			var resolved = false;
+			openDialog({
+				title: title,
+				body: el('div', { class: 'dfc-field' }, [
+					el('label', { class: 'dfc-label', text: label, 'for': 'dfc-input-dlg-v' }),
+					input
+				]),
+				submitLabel: opts.submitLabel || t('Save'),
+				cancelLabel: t('Cancel'),
+				danger: false,
+				onSubmit: function (fd) {
+					var v = String(fd.get('value') || '').trim();
+					if (v === '') return false;
+					resolved = true;
+					resolve(v);
+				}
+			}).dialog.addEventListener('close', function () {
+				if (!resolved) resolve(null);
+			});
+		});
+	}
+
 	/* ---------- page actions ---------- */
 
 	/**
@@ -691,6 +804,16 @@
 		return { apply: apply, reset: reset, params: readParams };
 	}
 
+
+	function applyAccessibilityPreferences() {
+		var prefs = (boot && boot.preferences) || {};
+		var root = document.documentElement;
+		if (!root || !root.classList) return;
+		root.classList.toggle('dfc-large-text', prefs.accessibility_large_text === '1');
+		root.classList.toggle('dfc-reduced-motion', prefs.accessibility_reduced_motion === '1');
+	}
+	applyAccessibilityPreferences();
+
 	/* ---------- field errors ---------- */
 	if (window.CheckFieldErrors) {
 		CheckFieldErrors.install({ prefix: 'dfc' });
@@ -709,6 +832,8 @@
 		esc: esc,
 		el: el,
 		api: api,
+		download: download,
+		saveBlob: saveBlob,
 		appBase: appBase,
 		fmtDate: fmtDate,
 		fmtDateTime: fmtDateTime,
@@ -721,8 +846,10 @@
 		busyGuard: busyGuard,
 		openDialog: openDialog,
 		confirmDialog: confirmDialog,
+		inputDialog: inputDialog,
 		pageActions: pageActions,
 		initFilterPanel: initFilterPanel,
+		applyAccessibilityPreferences: applyAccessibilityPreferences,
 		markFieldError: markFieldError,
 		clearFieldError: clearFieldError
 	};

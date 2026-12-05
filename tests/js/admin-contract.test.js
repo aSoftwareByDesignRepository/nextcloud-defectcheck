@@ -18,6 +18,7 @@ const tplForms = readFileSync(join(root, 'templates/pages/forms.php'), 'utf8');
 const report = readFileSync(join(root, 'js/pages/report.js'), 'utf8');
 const geoMap = readFileSync(join(root, 'js/common/geo-map.js'), 'utf8');
 const tplMap = readFileSync(join(root, 'templates/pages/settings-map.php'), 'utf8');
+const appCss = readFileSync(join(root, 'css/app.css'), 'utf8');
 
 describe('route URL sentinels (api-security §9)', () => {
 	it('substitutes __ID__ instead of concatenating ids', () => {
@@ -124,6 +125,19 @@ describe('reports table: cards collapse on mobile (spec §table rule)', () => {
 	it('table earns dfc-table--cards with data-cell labels', () => {
 		expect(reports).toContain('dfc-table--cards');
 		expect(reports).toContain('data-cell');
+	});
+});
+
+describe('responsive report cards', () => {
+	it('keeps the donor card recipe but adds local flex shrink/wrap hardening', () => {
+		expect(reports).toContain('dfc-table--cards');
+		expect(appCss).toContain('.dfc-table--cards td[data-cell]::before');
+		expect(appCss).toContain('flex: 0 1 8rem');
+		expect(appCss).toContain('.dfc-table--cards td > *');
+		expect(appCss).toContain('min-width: 0');
+		expect(appCss).toContain('.dfc-table--cards td .dfc-badge__label');
+		expect(appCss).toContain('overflow-wrap: break-word');
+		expect(appCss).toContain('table-layout: fixed');
 	});
 });
 

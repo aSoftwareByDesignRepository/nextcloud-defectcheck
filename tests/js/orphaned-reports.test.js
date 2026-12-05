@@ -59,6 +59,7 @@ describe('orphaned reports surface', () => {
 	it('badges orphaned rows and names the empty bucket honestly', () => {
 		expect(js).toContain('r.orphaned === true');
 		expect(js).toContain("t('Orphaned')");
+		expect(js).toContain('dfc-badge__label');
 		expect(js).toContain("t('No orphaned reports.')");
 	});
 });

@@ -487,7 +487,7 @@
 						categoryLabel = esc(String(r.category));
 					}
 					var orphanBadge = r.orphaned === true
-						? ' <span class="dfc-badge dfc-badge--warning"><span class="dfc-badge__dot" aria-hidden="true"></span>' + esc(t('Orphaned')) + '</span>'
+						? ' <span class="dfc-badge dfc-badge--warning"><span class="dfc-badge__dot" aria-hidden="true"></span><span class="dfc-badge__label">' + esc(t('Orphaned')) + '</span></span>'
 						: '';
 					return '<tr data-report-id="' + r.id + '" tabindex="0"><td data-cell="' + esc(t('Reference')) + '"><code>' + esc(r.referenceCode) + '</code>' + orphanBadge + '</td>' +
 						'<td data-cell="' + esc(t('Category')) + '">' + categoryLabel + '</td>' +

@@ -470,10 +470,10 @@
 	border: 2px solid var(--dfc-border);
 	border-top-color: var(--color-primary-element);
 	border-radius: 50%;
-	animation: dc-spin 0.8s linear infinite;
+	animation: dfc-spin 0.8s linear infinite;
 }
 
-@keyframes dc-spin {
+@keyframes dfc-spin {
 	to {
 		transform: rotate(360deg);
 	}
@@ -572,28 +572,30 @@
 	table-layout: auto;
 }
 
-/* Desktop: fill available width; scroll horizontally only when columns need more space */
-@media (min-width: 769px) {
-	#app-content.dfc-app .table-container .table:not(.dfc-table--matrix),
-	#app-content.dfc-app .table-container .grid-table:not(.dfc-table--matrix),
-	#app-content.dfc-app .table-container .defectcheck-table:not(.dfc-table--matrix),
-	#app-content.dfc-app .table-container .dfc-table:not(.dfc-table--matrix),
-	#app-content.dfc-app .table-responsive .table:not(.dfc-table--matrix),
-	#app-content.dfc-app .table-responsive .grid-table:not(.dfc-table--matrix),
-	#app-content.dfc-app .dfc-table-wrap .table:not(.dfc-table--matrix),
-	#app-content.dfc-app .dfc-table-wrap .grid-table:not(.dfc-table--matrix),
-	#app-content.dfc-app .dfc-table-wrap .dfc-table:not(.dfc-table--matrix) {
-		width: 100%;
-		min-width: max-content;
-	}
-}
+/* Desktop: tables fill the wrap and free-text cells reflow (white-space:
+   normal below) — a min-width:max-content floor froze every wrapped table at
+   intrinsic width, pushing the actions column behind horizontal scroll at
+   rest (cardless_form_table_hidden_mobile; row actions must paint without
+   sideways scrolling). The wrap's overflow-x:auto stays as the last-resort
+   fallback when summed column min-contents genuinely exceed the card. */
 
 /* Legacy alias tables keep NC core's td { white-space: nowrap } — give
    their cells an explicit wrap path so long values never clip at the
-   screen edge (WCAG 1.4.10 reflow; the farm's table_actions_fit gate). */
+   screen edge (WCAG 1.4.10 reflow; the farm's table_actions_fit gate).
+   overflow-wrap:anywhere additionally lowers the min-content floor of
+   unbreakable tokens (SKUs, EANs, URLs) — header cells get the same wrap
+   path so a 'Scan code'-style label cannot pin its column to full width
+   while the data underneath is already wrapping (measured: items table
+   712→690 on th wrap, →686 wrap-fit once anywhere joins). */
 #app-content.dfc-app .grid-table td,
 #app-content.dfc-app .dfc-table td,
 .dfc-pub .dfc-table td {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+#app-content.dfc-app .grid-table th,
+#app-content.dfc-app .dfc-table th,
+.dfc-pub .dfc-table th {
 	white-space: normal;
 }
 
@@ -845,9 +847,13 @@
 	}
 
 	:is(#app-content.dfc-app, .dfc-dialog) :is(.table, .dfc-table) tbody tr:hover td.actions-cell .dfc-table-actions,
+	:is(#app-content.dfc-app, .dfc-dialog) :is(.table, .dfc-table) tbody tr:hover td.dfc-table-actions-col .dfc-table-actions,
 	:is(#app-content.dfc-app, .dfc-dialog) :is(.table, .dfc-table) tbody tr:focus-within td.actions-cell .dfc-table-actions,
+	:is(#app-content.dfc-app, .dfc-dialog) :is(.table, .dfc-table) tbody tr:focus-within td.dfc-table-actions-col .dfc-table-actions,
 	:is(#app-content.dfc-app, .dfc-dialog) .grid-table tbody tr:hover td.actions-cell .dfc-table-actions,
-	:is(#app-content.dfc-app, .dfc-dialog) .grid-table tbody tr:focus-within td.actions-cell .dfc-table-actions {
+	:is(#app-content.dfc-app, .dfc-dialog) .grid-table tbody tr:hover td.dfc-table-actions-col .dfc-table-actions,
+	:is(#app-content.dfc-app, .dfc-dialog) .grid-table tbody tr:focus-within td.actions-cell .dfc-table-actions,
+	:is(#app-content.dfc-app, .dfc-dialog) .grid-table tbody tr:focus-within td.dfc-table-actions-col .dfc-table-actions {
 		opacity: 1;
 		pointer-events: auto;
 		background-color: var(--color-background-hover, var(--dfc-bg-card, var(--color-main-background)));
@@ -859,7 +865,9 @@
 	}
 
 	:is(#app-content.dfc-app, .dfc-dialog) :is(.table, .dfc-table) tbody tr.dfc-row-actions-dismissed td.actions-cell .dfc-table-actions,
-	:is(#app-content.dfc-app, .dfc-dialog) .grid-table tbody tr.dfc-row-actions-dismissed td.actions-cell .dfc-table-actions {
+	:is(#app-content.dfc-app, .dfc-dialog) :is(.table, .dfc-table) tbody tr.dfc-row-actions-dismissed td.dfc-table-actions-col .dfc-table-actions,
+	:is(#app-content.dfc-app, .dfc-dialog) .grid-table tbody tr.dfc-row-actions-dismissed td.actions-cell .dfc-table-actions,
+	:is(#app-content.dfc-app, .dfc-dialog) .grid-table tbody tr.dfc-row-actions-dismissed td.dfc-table-actions-col .dfc-table-actions {
 		opacity: 0;
 		pointer-events: none;
 	}
@@ -867,7 +875,9 @@
 
 @media (min-width: 769px) and (hover: hover) and (prefers-reduced-motion: reduce) {
 	:is(#app-content.dfc-app, .dfc-dialog) :is(.table, .dfc-table) td.actions-cell .dfc-table-actions,
-	:is(#app-content.dfc-app, .dfc-dialog) .grid-table td.actions-cell .dfc-table-actions {
+	:is(#app-content.dfc-app, .dfc-dialog) :is(.table, .dfc-table) td.dfc-table-actions-col .dfc-table-actions,
+	:is(#app-content.dfc-app, .dfc-dialog) .grid-table td.actions-cell .dfc-table-actions,
+	:is(#app-content.dfc-app, .dfc-dialog) .grid-table td.dfc-table-actions-col .dfc-table-actions {
 		transition: none;
 	}
 }
@@ -975,15 +985,18 @@
 
 	#app-content.dfc-app .table.dfc-table--responsive tbody td {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: baseline;
-		gap: var(--dfc-space-4, 1rem);
+		gap: var(--dfc-space-2, 0.5rem) var(--dfc-space-4, 1rem);
 		padding: var(--dfc-space-2, 0.5rem) 0;
 		border-bottom: 1px solid var(--dfc-border, var(--color-border));
 		text-align: right;
 		max-width: none;
+		min-width: 0;
 		overflow: visible;
 		white-space: normal;
+		overflow-wrap: break-word;
 		text-overflow: clip;
 	}
 
@@ -994,10 +1007,22 @@
 
 	#app-content.dfc-app .table.dfc-table--responsive tbody td::before {
 		content: attr(data-label);
-		flex: 0 0 auto;
+		flex: 0 1 8rem;
+		min-width: 5rem;
 		text-align: left;
 		font-weight: 600;
 		color: var(--dfc-muted, var(--color-text-maxcontrast));
+	}
+
+	#app-content.dfc-app .table.dfc-table--responsive tbody td > * {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	#app-content.dfc-app .table.dfc-table--responsive tbody td .dfc-badge {
+		flex: 0 1 auto;
+		white-space: normal;
+		overflow-wrap: break-word;
 	}
 
 	#app-content.dfc-app .table.dfc-table--responsive tbody td.description-cell,

@@ -146,11 +146,13 @@
 	border-color: var(--color-error-text, var(--color-error)) !important;
 }
 
+
 .dfc-hint {
 	color: var(--color-text-maxcontrast);
 	font-size: var(--dfc-fs-sm, 0.9rem);
 	margin: 0;
 }
+
 .dfc-field-error {
 	color: var(--color-error-text, var(--color-error));
 	font-size: var(--dfc-fs-sm, 0.9rem);

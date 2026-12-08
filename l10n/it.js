@@ -584,6 +584,10 @@ OC.L10N.register(
 	"Your report was sent." : "La Sua segnalazione è stata inviata.",
 	"Zoom must be between 1 and 19." : "Lo zoom deve essere compreso tra 1 e 19.",
 	"{n} reports" : "{n} report",
-	"{{APP_ID}}" : "{{APP_ID}}"
+	"{{APP_ID}}" : "{{APP_ID}}",
+	"License saved, but it has expired. Please renew your license." : "Licenza salvata, ma è scaduta. Rinnova la licenza.",
+	"License signature could not be verified. Please check that you copied the complete, unchanged key." : "Impossibile verificare la firma della licenza. Verifica di aver copiato la chiave completa e invariata.",
+	"The license key format is invalid. Please paste the complete key as a single line." : "Il formato della chiave di licenza non è valido. Incolla la chiave completa su una sola riga.",
+	"The license key is invalid. Please check the key and try again." : "La chiave di licenza non è valida. Controlla la chiave e riprova."
 	}
 );

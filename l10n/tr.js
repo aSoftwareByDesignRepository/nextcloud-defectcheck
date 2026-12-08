@@ -584,6 +584,10 @@ OC.L10N.register(
 	"Your report was sent." : "Raporunuz gönderildi.",
 	"Zoom must be between 1 and 19." : "Yakınlaştırma 1 ile 19 arasında olmalıdır.",
 	"{n} reports" : "{n} rapor",
-	"{{APP_ID}}" : "{{APP_ID}}"
+	"{{APP_ID}}" : "{{APP_ID}}",
+	"License saved, but it has expired. Please renew your license." : "Lisans kaydedildi ancak süresi dolmuş. Lütfen lisansınızı yenileyin.",
+	"License signature could not be verified. Please check that you copied the complete, unchanged key." : "Lisans imzası doğrulanamadı. Lütfen anahtarın tamamını, değiştirilmemiş hâliyle kopyaladığınızı kontrol edin.",
+	"The license key format is invalid. Please paste the complete key as a single line." : "Lisans anahtarı biçimi geçersiz. Lütfen anahtarın tamamını tek bir satır olarak yapıştırın.",
+	"The license key is invalid. Please check the key and try again." : "Lisans anahtarı geçersiz. Lütfen anahtarı kontrol edin ve tekrar deneyin."
 	}
 );

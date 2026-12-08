@@ -584,6 +584,10 @@ OC.L10N.register(
 	"Your report was sent." : "Din felanmälan skickades.",
 	"Zoom must be between 1 and 19." : "Zoom måste vara mellan 1 och 19.",
 	"{n} reports" : "{n} anmälningar",
-	"{{APP_ID}}" : "{{APP_ID}}"
+	"{{APP_ID}}" : "{{APP_ID}}",
+	"License saved, but it has expired. Please renew your license." : "Licensen har sparats, men den har löpt ut. Förnya din licens.",
+	"License signature could not be verified. Please check that you copied the complete, unchanged key." : "Licenssignaturen kunde inte verifieras. Kontrollera att du har kopierat hela nyckeln utan ändringar.",
+	"The license key format is invalid. Please paste the complete key as a single line." : "Licensnyckelns format är ogiltigt. Vänligen klistra in hela nyckeln på en enda rad.",
+	"The license key is invalid. Please check the key and try again." : "Licensnyckeln är ogiltig. Kontrollera nyckeln och försök igen."
 	}
 );

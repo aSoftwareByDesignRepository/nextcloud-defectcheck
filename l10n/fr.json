@@ -10,6 +10,50 @@
 		"(unknown — skipped)": "(inconnu — ignoré)",
 		"1. Choose the tile service": "1. Choisir le service de tuiles",
 		"2. Choose the first map view": "2. Choisir la première vue de la carte",
+		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
+			"(%n valeur liée à l’instance vidée)",
+			"(%n valeurs liées à l’instance vidées)"
+		],
+		"_(1 filtered)_::_(%n filtered)_": [
+			"(%n filtrée)",
+			"(%n filtrées)"
+		],
+		"_(1 secret redacted)_::_(%n secrets redacted)_": [
+			"(%n secret masqué)",
+			"(%n secrets masqués)"
+		],
+		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
+			"(%n référence non résolue)",
+			"(%n références non résolues)"
+		],
+		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
+			"%n référence non résolue — voir les groupes ci-dessous.",
+			"%n références non résolues — voir les groupes ci-dessous."
+		],
+		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
+			"%n ligne nécessite une valeur sur cette instance",
+			"%n lignes nécessitent une valeur sur cette instance"
+		],
+		"_1 row skipped._::_%n rows skipped._": [
+			"%n ligne ignorée.",
+			"%n lignes ignorées."
+		],
+		"_1 row_::_%n rows_": [
+			"%n ligne",
+			"%n lignes"
+		],
+		"_1 setting_::_%n settings_": [
+			"%n paramètre",
+			"%n paramètres"
+		],
+		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
+			"Avertissement : %n ligne sera définitivement supprimée, puis les données du fichier seront chargées.",
+			"Avertissement : %n lignes seront définitivement supprimées, puis les données du fichier seront chargées."
+		],
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Votre offre autorise %n formulaire publié. Passez à une offre supérieure pour en publier davantage.",
+			"Votre offre autorise %n formulaires publiés. Passez à une offre supérieure pour en publier davantage."
+		],
 		"A license key is stored, but this server cannot verify its signature with the vendor public key. The companion apps will reject the license until the key was signed with the matching vendor signing key. Re-apply a correctly signed license, or contact support if this persists after an app update.": "Une clé de licence est enregistrée, mais ce serveur ne peut pas vérifier sa signature avec la clé publique du fournisseur. Les applications compagnon rejetteront la licence tant que la clé n’aura pas été signée avec la clé de signature du fournisseur correspondante. Appliquez à nouveau une licence correctement signée, ou contactez le support si le problème persiste après une mise à jour de l’application.",
 		"A pre-flight check failed — see the report for details.": "Une vérification préalable a échoué — voir le rapport pour les détails.",
 		"A scoped change with acceptance criteria and a delivery date — billed as project work.": "Une évolution délimitée, avec critères d'acceptation et date de livraison — facturée comme travail de projet.",
@@ -23,6 +67,7 @@
 		"Active": "Actif",
 		"Active filters": "Filtres actifs",
 		"Active session context": "Contexte de session active",
+		"add and update; nothing is deleted": "ajouter et mettre à jour ; rien n’est supprimé",
 		"Add at least one field before publishing.": "Ajoutez au moins un champ avant de publier.",
 		"Add at least one field.": "Ajoutez au moins un champ.",
 		"Add field": "Ajouter un champ",
@@ -39,6 +84,7 @@
 		"Allowed users": "Utilisateurs autorisés",
 		"Allowed users (one user id per line)": "Utilisateurs autorisés (un id d’utilisateur par ligne)",
 		"An attachment is no longer available. Please upload it again.": "Une pièce jointe n'est plus disponible. Veuillez la téléverser à nouveau.",
+		"an_error_occurred": "Une erreur est survenue. Veuillez réessayer.",
 		"Annual hour packs — Small, Standard, or Premium — with priority email for your organisation. This is invoiceable service — not a donation. See packages on our support page.": "Forfaits d'heures annuels — Small, Standard ou Premium — avec e-mail prioritaire pour votre organisation. Prestation facturable, pas un don. Voir les forfaits sur notre page d'assistance.",
 		"App admin": "Administrateur de l'application",
 		"App admin required.": "Administrateur de l'application requis.",
@@ -46,6 +92,7 @@
 		"App administrators and Nextcloud admins always have access. In Restricted mode only the people and groups below may open DefectCheck.": "Les administrateurs de l’application et les administrateurs Nextcloud ont toujours accès. En mode restreint, seules les personnes et les groupes ci-dessous peuvent ouvrir DefectCheck.",
 		"App administrators configure all settings and are always allowed in.": "Les administrateurs de l’application configurent tous les paramètres et ont toujours accès.",
 		"App admins (one user id per line)": "Administrateurs de l’app (un id d’utilisateur par ligne)",
+		"applied": "appliqué",
 		"Apply import": "Appliquer l’import",
 		"Applying import": "Application de l’import",
 		"Ask about setup or training": "Demander une installation ou une formation",
@@ -112,7 +159,6 @@
 		"Current license": "Licence actuelle",
 		"Customer": "Client",
 		"Customer ID": "ID client",
-		"DFC2 license key": "Clé de licence DFC2",
 		"Data changes": "Modifications de données",
 		"Date": "Date",
 		"Default category": "Catégorie par défaut",
@@ -129,6 +175,7 @@
 		"Device revoked.": "Appareil révoqué.",
 		"Devices": "Appareils",
 		"Devices in use": "Appareils utilisés",
+		"DFC2 license key": "Clé de licence DFC2",
 		"Disable": "Désactiver",
 		"Disabled": "Désactivé",
 		"Discard": "Abandonner",
@@ -155,8 +202,8 @@
 		"Enter a valid date (YYYY-MM-DD).": "Saisissez une date valide (AAAA-MM-JJ).",
 		"Enter a valid e-mail address.": "Saisissez une adresse e-mail valide.",
 		"Enter a valid phone number.": "Saisissez un numéro de téléphone valide.",
-		"Enter an HTTPS tile URL containing {z}, {x}, and {y} — for example https://tile.openstreetmap.org/{z}/{x}/{y}.png": "Saisissez une URL de tuiles HTTPS contenant {z}, {x} et {y} — par exemple https://tile.openstreetmap.org/{z}/{x}/{y}.png",
 		"Enter an e-mail address.": "Saisissez une adresse e-mail.",
+		"Enter an HTTPS tile URL containing {z}, {x}, and {y} — for example https://tile.openstreetmap.org/{z}/{x}/{y}.png": "Saisissez une URL de tuiles HTTPS contenant {z}, {x} et {y} — par exemple https://tile.openstreetmap.org/{z}/{x}/{y}.png",
 		"Enter coordinates manually": "Saisir les coordonnées manuellement",
 		"Enter text.": "Saisissez du texte.",
 		"Enter the same e-mail address you used in the report (or any address if you reported anonymously). We will send you a private tracking link.": "Saisissez la même adresse e-mail que celle utilisée dans le signalement (ou une adresse quelconque si vous avez signalé anonymement). Nous vous enverrons un lien de suivi privé.",
@@ -168,12 +215,14 @@
 		"Expected a positive integer.": "Un entier positif était attendu.",
 		"Expired": "Expiré",
 		"Expired or invalid": "Expiré ou invalide",
+		"expires soon": "expire bientôt",
 		"Export configuration": "Exporter la configuration",
 		"Exported from %1$s at %2$s": "Exporté depuis %1$s le %2$s",
 		"External embeds": "Intégrations externes",
 		"External embeds used": "Intégrations externes utilisées",
 		"Facility management": "Gestion des installations",
 		"Failed": "Échec",
+		"failed": "échoué",
 		"Field %d": "Champ %d",
 		"Fields": "Champs",
 		"File passphrase": "Phrase secrète du fichier",
@@ -217,6 +266,7 @@
 		"Invalid location.": "Emplacement non valide.",
 		"Invalid value.": "Valeur invalide.",
 		"Keep your reference code — it identifies this report.": "Conservez votre code de référence, il identifie ce signalement.",
+		"kept as-is": "conservé tel quel",
 		"Key": "Clé",
 		"Label": "Étiquette",
 		"Label (DE)": "Libellé (DE)",
@@ -247,6 +297,7 @@
 		"Long text": "Texte long",
 		"Longitude": "Longitude",
 		"Low": "Basse",
+		"make identical to the file; prod-only rows are deleted": "rendre identique au fichier ; les lignes propres à la prod sont supprimées",
 		"Manage devices": "Gérer les appareils",
 		"Map": "Carte",
 		"Map could not load — enter the coordinates below.": "La carte n’a pas pu être chargée — saisissez les coordonnées ci-dessous.",
@@ -304,8 +355,8 @@
 		"Number": "Nombre",
 		"Number is too large.": "Le nombre est trop grand.",
 		"Number is too small.": "Le nombre est trop petit.",
-		"OK — a longer passphrase is safer.": "OK — une phrase secrète plus longue est plus sûre.",
 		"Official mobile & terminal licenses": "Licences mobiles et terminal officielles",
+		"OK — a longer passphrase is safer.": "OK — une phrase secrète plus longue est plus sûre.",
 		"Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.": "Seules les photos aux formats JPEG, PNG, WebP ou HEIC peuvent être téléversées.",
 		"Only used to send you a link where you can follow the status.": "Utilisée uniquement pour vous envoyer un lien permettant de suivre l’état.",
 		"Open": "Ouvert",
@@ -377,6 +428,8 @@
 		"Remove mobile seat for this person?": "Retirer la place mobile de cette personne ?",
 		"Remove the license? Licensed forms and embeds are disabled until a new key is saved.": "Retirer la licence ? Les formulaires et intégrations sous licence sont désactivés jusqu’à l’enregistrement d’une nouvelle clé.",
 		"Remove the organisation license and revoke all seats and devices? This cannot be undone.": "Supprimer la licence d’organisation et révoquer toutes les places et appareils ? Cette action est irréversible.",
+		"removed": "supprimée",
+		"removed from the list": "retiré de la liste",
 		"Replace": "Remplacer",
 		"Replace is available to Nextcloud system administrators only.": "Le remplacement est réservé aux administrateurs système Nextcloud.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Le remplacement exige le mode maintenance activé (occ maintenance:mode --on) — vous taperez REPLACE dans l’aperçu pour confirmer.",
@@ -427,6 +480,7 @@
 		"Send me a tracking link": "Envoyez-moi un lien de suivi",
 		"Send report": "Envoyer le signalement",
 		"Sending…": "Envoi…",
+		"set it on this instance": "le définir sur cette instance",
 		"Settings": "Paramètres",
 		"Setup & training": "Mise en place et formation",
 		"Show": "Afficher",
@@ -459,11 +513,13 @@
 		"Support & us": "Assistance et nous",
 		"Text": "Texte",
 		"Thank you — your report was sent.": "Merci, votre signalement a été envoyé.",
+		"the companion apps": "les applications compagnon",
 		"The fields changed while saving — reload the form and try again.": "Les champs ont été modifiés pendant l'enregistrement — rechargez le formulaire et réessayez.",
 		"The file is too large (max %s MB).": "Le fichier est trop volumineux (max %s Mo).",
 		"The license key format is invalid. Please paste the complete key as a single line.": "Le format de la clé de licence n'est pas valide. Veuillez coller la clé complète sur une seule ligne.",
 		"The license key is invalid. Please check the key and try again.": "La clé de licence n'est pas valide. Veuillez vérifier la clé et réessayer.",
 		"The license signature is invalid.": "La signature de la licence est invalide.",
+		"the mobile companion app": "l’application compagnon mobile",
 		"The preview expired — pick the file and enter the passphrase again.": "L’aperçu a expiré — choisissez le fichier et saisissez la phrase secrète à nouveau.",
 		"The report changed while saving — please try again.": "Le signalement a changé pendant l'enregistrement — veuillez réessayer.",
 		"The ticket system is currently unavailable.": "Le système de tickets est actuellement indisponible.",
@@ -511,9 +567,10 @@
 		"Transfer file": "Fichier de transfert",
 		"Transfer file downloaded — store it and the passphrase safely.": "Fichier de transfert téléchargé — conservez-le ainsi que la phrase secrète en lieu sûr.",
 		"Type": "Catégorie",
+		"Type at least two characters, tick several people, then assign them together.": "Saisissez au moins deux caractères, cochez plusieurs personnes, puis assignez-les ensemble.",
 		"Type REPLACE to confirm": "Tapez REPLACE pour confirmer",
 		"Type REPLACE to confirm.": "Tapez REPLACE pour confirmer.",
-		"Type at least two characters, tick several people, then assign them together.": "Saisissez au moins deux caractères, cochez plusieurs personnes, puis assignez-les ensemble.",
+		"undo via snapshot": "annuler via un instantané",
 		"Unexpected error": "Erreur inattendue",
 		"Unknown field type.": "Type de champ inconnu.",
 		"Unknown tables skipped": "Tables inconnues ignorées",
@@ -543,6 +600,7 @@
 		"Want to track this report?": "Voulez-vous suivre ce signalement ?",
 		"Website": "Site web",
 		"Who may open DefectCheck in Nextcloud.": "Qui peut ouvrir DefectCheck dans Nextcloud.",
+		"will be skipped": "sera ignoré",
 		"With attachments": "Avec pièces jointes",
 		"Without ticket": "Sans ticket",
 		"Writing data": "Écriture des données",
@@ -562,64 +620,6 @@
 		"Your report could not be filed right now. Please try again.": "Votre signalement n'a pas pu être envoyé pour le moment. Veuillez réessayer.",
 		"Your report was sent.": "Votre rapport a été envoyé.",
 		"Zoom must be between 1 and 19.": "Le zoom doit être compris entre 1 et 19.",
-		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
-			"(%n valeur liée à l’instance vidée)",
-			"(%n valeurs liées à l’instance vidées)"
-		],
-		"_(1 filtered)_::_(%n filtered)_": [
-			"(%n filtrée)",
-			"(%n filtrées)"
-		],
-		"_(1 secret redacted)_::_(%n secrets redacted)_": [
-			"(%n secret masqué)",
-			"(%n secrets masqués)"
-		],
-		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
-			"(%n référence non résolue)",
-			"(%n références non résolues)"
-		],
-		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
-			"%n référence non résolue — voir les groupes ci-dessous.",
-			"%n références non résolues — voir les groupes ci-dessous."
-		],
-		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
-			"%n ligne nécessite une valeur sur cette instance",
-			"%n lignes nécessitent une valeur sur cette instance"
-		],
-		"_1 row skipped._::_%n rows skipped._": [
-			"%n ligne ignorée.",
-			"%n lignes ignorées."
-		],
-		"_1 row_::_%n rows_": [
-			"%n ligne",
-			"%n lignes"
-		],
-		"_1 setting_::_%n settings_": [
-			"%n paramètre",
-			"%n paramètres"
-		],
-		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
-			"Avertissement : %n ligne sera définitivement supprimée, puis les données du fichier seront chargées.",
-			"Avertissement : %n lignes seront définitivement supprimées, puis les données du fichier seront chargées."
-		],
-		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
-			"Votre offre autorise %n formulaire publié. Passez à une offre supérieure pour en publier davantage.",
-			"Votre offre autorise %n formulaires publiés. Passez à une offre supérieure pour en publier davantage."
-		],
-		"add and update; nothing is deleted": "ajouter et mettre à jour ; rien n’est supprimé",
-		"an_error_occurred": "Une erreur est survenue. Veuillez réessayer.",
-		"applied": "appliqué",
-		"expires soon": "expire bientôt",
-		"failed": "échoué",
-		"kept as-is": "conservé tel quel",
-		"make identical to the file; prod-only rows are deleted": "rendre identique au fichier ; les lignes propres à la prod sont supprimées",
-		"removed": "supprimée",
-		"removed from the list": "retiré de la liste",
-		"set it on this instance": "le définir sur cette instance",
-		"the companion apps": "les applications compagnon",
-		"the mobile companion app": "l’application compagnon mobile",
-		"undo via snapshot": "annuler via un instantané",
-		"will be skipped": "sera ignoré",
 		"{n} reports": "{n} rapports",
 		"{{APP_ID}}": "{{APP_ID}}"
 	}

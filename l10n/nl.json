@@ -10,6 +10,50 @@
 		"(unknown — skipped)": "(onbekend — overgeslagen)",
 		"1. Choose the tile service": "1. Kies de tegelservice",
 		"2. Choose the first map view": "2. Kies de eerste kaartweergave",
+		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
+			"(%n installatiegebonden waarde geleegd)",
+			"(%n installatiegebonden waarden geleegd)"
+		],
+		"_(1 filtered)_::_(%n filtered)_": [
+			"(%n gefilterd)",
+			"(%n gefilterd)"
+		],
+		"_(1 secret redacted)_::_(%n secrets redacted)_": [
+			"(%n geheim gemaskeerd)",
+			"(%n geheimen gemaskeerd)"
+		],
+		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
+			"(%n onopgeloste verwijzing)",
+			"(%n onopgeloste verwijzingen)"
+		],
+		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
+			"%n verwijzing onopgelost — zie de groepen hieronder.",
+			"%n verwijzingen onopgelost — zie de groepen hieronder."
+		],
+		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
+			"%n rij heeft een waarde nodig op deze installatie",
+			"%n rijen hebben een waarde nodig op deze installatie"
+		],
+		"_1 row skipped._::_%n rows skipped._": [
+			"%n rij overgeslagen.",
+			"%n rijen overgeslagen."
+		],
+		"_1 row_::_%n rows_": [
+			"%n rij",
+			"%n rijen"
+		],
+		"_1 setting_::_%n settings_": [
+			"%n instelling",
+			"%n instellingen"
+		],
+		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
+			"Waarschuwing: %n rij wordt definitief verwijderd, daarna worden de bestandsgegevens geladen.",
+			"Waarschuwing: %n rijen worden definitief verwijderd, daarna worden de bestandsgegevens geladen."
+		],
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Uw abonnement staat %n gepubliceerd formulier toe. Upgrade om meer te publiceren.",
+			"Uw abonnement staat %n gepubliceerde formulieren toe. Upgrade om meer te publiceren."
+		],
 		"A license key is stored, but this server cannot verify its signature with the vendor public key. The companion apps will reject the license until the key was signed with the matching vendor signing key. Re-apply a correctly signed license, or contact support if this persists after an app update.": "Er is een licentiesleutel opgeslagen, maar deze server kan de handtekening niet verifiëren met de openbare sleutel van de leverancier. De companion-apps weigeren de licentie totdat de sleutel met de overeenkomstige ondertekeningssleutel van de leverancier is ondertekend. Pas een correct ondertekende licentie opnieuw toe of neem contact op met support als dit na een app-update blijft voorkomen.",
 		"A pre-flight check failed — see the report for details.": "Een pre-flightcontrole is mislukt — zie het rapport voor details.",
 		"A scoped change with acceptance criteria and a delivery date — billed as project work.": "Een afgebakende wijziging met acceptatiecriteria en leverdatum — factureerbaar als projectwerk.",
@@ -23,6 +67,7 @@
 		"Active": "Actief",
 		"Active filters": "Actieve filters",
 		"Active session context": "Actieve sessiecontext",
+		"add and update; nothing is deleted": "toevoegen en bijwerken; niets wordt verwijderd",
 		"Add at least one field before publishing.": "Voeg minstens één veld toe vóór publicatie.",
 		"Add at least one field.": "Voeg minstens één veld toe.",
 		"Add field": "Veld toevoegen",
@@ -39,6 +84,7 @@
 		"Allowed users": "Toegestane gebruikers",
 		"Allowed users (one user id per line)": "Toegestane gebruikers (één gebruikers-id per regel)",
 		"An attachment is no longer available. Please upload it again.": "Een bijlage is niet meer beschikbaar. Upload deze opnieuw.",
+		"an_error_occurred": "Er is iets misgegaan. Probeer het opnieuw.",
 		"Annual hour packs — Small, Standard, or Premium — with priority email for your organisation. This is invoiceable service — not a donation. See packages on our support page.": "Jaarlijkse urenbundels — Small, Standard of Premium — plus prioritaire e-mail voor uw organisatie. Factureerbare dienstverlening, geen donatie. Pakketten op onze ondersteuningspagina.",
 		"App admin": "App-beheerder",
 		"App admin required.": "App-beheerder vereist.",
@@ -46,6 +92,7 @@
 		"App administrators and Nextcloud admins always have access. In Restricted mode only the people and groups below may open DefectCheck.": "App-beheerders en Nextcloud-beheerders hebben altijd toegang. In de beperkte modus kunnen alleen de onderstaande personen en groepen DefectCheck openen.",
 		"App administrators configure all settings and are always allowed in.": "App-beheerders configureren alle instellingen en hebben altijd toegang.",
 		"App admins (one user id per line)": "App-beheerders (één gebruikers-id per regel)",
+		"applied": "toegepast",
 		"Apply import": "Import toepassen",
 		"Applying import": "Import wordt toegepast",
 		"Ask about setup or training": "Informeren over inrichting of training",
@@ -112,7 +159,6 @@
 		"Current license": "Huidige licentie",
 		"Customer": "Klant",
 		"Customer ID": "Klant-ID",
-		"DFC2 license key": "DFC2-licentiesleutel",
 		"Data changes": "Gegevenswijzigingen",
 		"Date": "Datum",
 		"Default category": "Standaardcategorie",
@@ -129,6 +175,7 @@
 		"Device revoked.": "Apparaat ingetrokken.",
 		"Devices": "Apparaten",
 		"Devices in use": "Apparaten in gebruik",
+		"DFC2 license key": "DFC2-licentiesleutel",
 		"Disable": "Uitschakelen",
 		"Disabled": "Uitgeschakeld",
 		"Discard": "Verwerpen",
@@ -155,8 +202,8 @@
 		"Enter a valid date (YYYY-MM-DD).": "Voer een geldige datum in (JJJJ-MM-DD).",
 		"Enter a valid e-mail address.": "Voer een geldig e-mailadres in.",
 		"Enter a valid phone number.": "Voer een geldig telefoonnummer in.",
-		"Enter an HTTPS tile URL containing {z}, {x}, and {y} — for example https://tile.openstreetmap.org/{z}/{x}/{y}.png": "Voer een HTTPS-tegel-URL in met {z}, {x} en {y}, bijvoorbeeld https://tile.openstreetmap.org/{z}/{x}/{y}.png",
 		"Enter an e-mail address.": "Voer een e-mailadres in.",
+		"Enter an HTTPS tile URL containing {z}, {x}, and {y} — for example https://tile.openstreetmap.org/{z}/{x}/{y}.png": "Voer een HTTPS-tegel-URL in met {z}, {x} en {y}, bijvoorbeeld https://tile.openstreetmap.org/{z}/{x}/{y}.png",
 		"Enter coordinates manually": "Coördinaten handmatig invoeren",
 		"Enter text.": "Voer tekst in.",
 		"Enter the same e-mail address you used in the report (or any address if you reported anonymously). We will send you a private tracking link.": "Voer hetzelfde e-mailadres in dat u in de melding gebruikte (of een willekeurig adres als u anoniem meldde). Wij sturen u een privé-volglink.",
@@ -168,12 +215,14 @@
 		"Expected a positive integer.": "Een positief geheel getal werd verwacht.",
 		"Expired": "Verlopen",
 		"Expired or invalid": "Verlopen of ongeldig",
+		"expires soon": "verloopt binnenkort",
 		"Export configuration": "Configuratie exporteren",
 		"Exported from %1$s at %2$s": "Geëxporteerd van %1$s om %2$s",
 		"External embeds": "Externe embeds",
 		"External embeds used": "Externe embeds gebruikt",
 		"Facility management": "Facilitair beheer",
 		"Failed": "Mislukt",
+		"failed": "mislukt",
 		"Field %d": "Veld %d",
 		"Fields": "Velden",
 		"File passphrase": "Bestandswachtwoordzin",
@@ -217,6 +266,7 @@
 		"Invalid location.": "Ongeldige locatie.",
 		"Invalid value.": "Ongeldige waarde.",
 		"Keep your reference code — it identifies this report.": "Bewaar uw referentiecode – die identificeert deze melding.",
+		"kept as-is": "ongewijzigd behouden",
 		"Key": "Sleutel",
 		"Label": "Etiket",
 		"Label (DE)": "Etiket (DE)",
@@ -247,6 +297,7 @@
 		"Long text": "Lange tekst",
 		"Longitude": "Lengtegraad",
 		"Low": "Laag",
+		"make identical to the file; prod-only rows are deleted": "identiek aan het bestand maken; alleen-prod-rijen worden verwijderd",
 		"Manage devices": "Apparaten beheren",
 		"Map": "Kaart",
 		"Map could not load — enter the coordinates below.": "De kaart kon niet worden geladen — voer hieronder de coördinaten in.",
@@ -304,8 +355,8 @@
 		"Number": "Nummer",
 		"Number is too large.": "Het getal is te groot.",
 		"Number is too small.": "Het getal is te klein.",
-		"OK — a longer passphrase is safer.": "OK — een langere wachtwoordzin is veiliger.",
 		"Official mobile & terminal licenses": "Officiële mobiele en terminal-licenties",
+		"OK — a longer passphrase is safer.": "OK — een langere wachtwoordzin is veiliger.",
 		"Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.": "Alleen foto's (JPEG, PNG, WebP, HEIC) kunnen worden geüpload.",
 		"Only used to send you a link where you can follow the status.": "Wordt alleen gebruikt om je een link te sturen waar je de status kunt volgen.",
 		"Open": "Openen",
@@ -377,6 +428,8 @@
 		"Remove mobile seat for this person?": "Mobiele plaats voor deze persoon verwijderen?",
 		"Remove the license? Licensed forms and embeds are disabled until a new key is saved.": "Licentie verwijderen? Gelicenseerde formulieren en embeds worden uitgeschakeld totdat een nieuwe sleutel is opgeslagen.",
 		"Remove the organisation license and revoke all seats and devices? This cannot be undone.": "Organisatielicentie verwijderen en alle plaatsen en apparaten intrekken? Dit kan niet ongedaan worden gemaakt.",
+		"removed": "verwijderd",
+		"removed from the list": "van de lijst verwijderd",
 		"Replace": "Vervangen",
 		"Replace is available to Nextcloud system administrators only.": "Vervangen is alleen beschikbaar voor Nextcloud-systeembeheerders.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Vervangen vereist onderhoudsmodus AAN (occ maintenance:mode --on) — u typt REPLACE in het voorbeeld om te bevestigen.",
@@ -427,6 +480,7 @@
 		"Send me a tracking link": "Stuur mij een volglink",
 		"Send report": "Melding versturen",
 		"Sending…": "Verzenden…",
+		"set it on this instance": "het op deze instantie instellen",
 		"Settings": "Instellingen",
 		"Setup & training": "Inrichting en training",
 		"Show": "Tonen",
@@ -459,11 +513,13 @@
 		"Support & us": "Ondersteuning en wij",
 		"Text": "Tekst",
 		"Thank you — your report was sent.": "Bedankt – uw melding is verstuurd.",
+		"the companion apps": "de companion-apps",
 		"The fields changed while saving — reload the form and try again.": "De velden zijn gewijzigd tijdens het opslaan — vernieuw het formulier en probeer opnieuw.",
 		"The file is too large (max %s MB).": "Het bestand is te groot (max %s MB).",
 		"The license key format is invalid. Please paste the complete key as a single line.": "Het formaat van de licentiesleutel is ongeldig. Plak de volledige sleutel als één regel.",
 		"The license key is invalid. Please check the key and try again.": "De licentiesleutel is ongeldig. Controleer de sleutel en probeer het opnieuw.",
 		"The license signature is invalid.": "De licentiehandtekening is ongeldig.",
+		"the mobile companion app": "de mobiele companion-app",
 		"The preview expired — pick the file and enter the passphrase again.": "Het voorbeeld is verlopen — kies het bestand en voer de wachtwoordzin opnieuw in.",
 		"The report changed while saving — please try again.": "De melding is gewijzigd tijdens het opslaan — probeer het opnieuw.",
 		"The ticket system is currently unavailable.": "Het ticketsysteem is momenteel niet beschikbaar.",
@@ -511,9 +567,10 @@
 		"Transfer file": "Overdrachtsbestand",
 		"Transfer file downloaded — store it and the passphrase safely.": "Overdrachtsbestand gedownload — bewaar het en de wachtwoordzin veilig.",
 		"Type": "Soort",
+		"Type at least two characters, tick several people, then assign them together.": "Typ minstens twee tekens, vink meerdere personen aan en wijs ze samen toe.",
 		"Type REPLACE to confirm": "Typ REPLACE om te bevestigen",
 		"Type REPLACE to confirm.": "Typ REPLACE om te bevestigen.",
-		"Type at least two characters, tick several people, then assign them together.": "Typ minstens twee tekens, vink meerdere personen aan en wijs ze samen toe.",
+		"undo via snapshot": "ongedaan maken via momentopname",
 		"Unexpected error": "Onverwachte fout",
 		"Unknown field type.": "Onbekend veldtype.",
 		"Unknown tables skipped": "Onbekende tabellen overgeslagen",
@@ -543,6 +600,7 @@
 		"Want to track this report?": "Wilt u deze melding volgen?",
 		"Website": "Website",
 		"Who may open DefectCheck in Nextcloud.": "Wie DefectCheck in Nextcloud mag openen.",
+		"will be skipped": "wordt overgeslagen",
 		"With attachments": "Met bijlagen",
 		"Without ticket": "Zonder ticket",
 		"Writing data": "Gegevens worden geschreven",
@@ -562,64 +620,6 @@
 		"Your report could not be filed right now. Please try again.": "Uw melding kon nu niet worden verzonden. Probeer het opnieuw.",
 		"Your report was sent.": "Uw melding is verzonden.",
 		"Zoom must be between 1 and 19.": "Zoom moet tussen 1 en 19 liggen.",
-		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
-			"(%n installatiegebonden waarde geleegd)",
-			"(%n installatiegebonden waarden geleegd)"
-		],
-		"_(1 filtered)_::_(%n filtered)_": [
-			"(%n gefilterd)",
-			"(%n gefilterd)"
-		],
-		"_(1 secret redacted)_::_(%n secrets redacted)_": [
-			"(%n geheim gemaskeerd)",
-			"(%n geheimen gemaskeerd)"
-		],
-		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
-			"(%n onopgeloste verwijzing)",
-			"(%n onopgeloste verwijzingen)"
-		],
-		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
-			"%n verwijzing onopgelost — zie de groepen hieronder.",
-			"%n verwijzingen onopgelost — zie de groepen hieronder."
-		],
-		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
-			"%n rij heeft een waarde nodig op deze installatie",
-			"%n rijen hebben een waarde nodig op deze installatie"
-		],
-		"_1 row skipped._::_%n rows skipped._": [
-			"%n rij overgeslagen.",
-			"%n rijen overgeslagen."
-		],
-		"_1 row_::_%n rows_": [
-			"%n rij",
-			"%n rijen"
-		],
-		"_1 setting_::_%n settings_": [
-			"%n instelling",
-			"%n instellingen"
-		],
-		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
-			"Waarschuwing: %n rij wordt definitief verwijderd, daarna worden de bestandsgegevens geladen.",
-			"Waarschuwing: %n rijen worden definitief verwijderd, daarna worden de bestandsgegevens geladen."
-		],
-		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
-			"Uw abonnement staat %n gepubliceerd formulier toe. Upgrade om meer te publiceren.",
-			"Uw abonnement staat %n gepubliceerde formulieren toe. Upgrade om meer te publiceren."
-		],
-		"add and update; nothing is deleted": "toevoegen en bijwerken; niets wordt verwijderd",
-		"an_error_occurred": "Er is iets misgegaan. Probeer het opnieuw.",
-		"applied": "toegepast",
-		"expires soon": "verloopt binnenkort",
-		"failed": "mislukt",
-		"kept as-is": "ongewijzigd behouden",
-		"make identical to the file; prod-only rows are deleted": "identiek aan het bestand maken; alleen-prod-rijen worden verwijderd",
-		"removed": "verwijderd",
-		"removed from the list": "van de lijst verwijderd",
-		"set it on this instance": "het op deze instantie instellen",
-		"the companion apps": "de companion-apps",
-		"the mobile companion app": "de mobiele companion-app",
-		"undo via snapshot": "ongedaan maken via momentopname",
-		"will be skipped": "wordt overgeslagen",
 		"{n} reports": "{n} meldingen",
 		"{{APP_ID}}": "{{APP_ID}}"
 	}

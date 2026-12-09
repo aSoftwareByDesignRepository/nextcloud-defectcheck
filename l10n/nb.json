@@ -10,6 +10,50 @@
 		"(unknown — skipped)": "(ukjent — hoppet over)",
 		"1. Choose the tile service": "1. Velg flisetjenesten",
 		"2. Choose the first map view": "2. Velg første kartvisning",
+		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
+			"(%n instansbunden verdi tømt)",
+			"(%n instansbundne verdier tømt)"
+		],
+		"_(1 filtered)_::_(%n filtered)_": [
+			"(%n filtrert)",
+			"(%n filtrert)"
+		],
+		"_(1 secret redacted)_::_(%n secrets redacted)_": [
+			"(%n hemmelighet sladdet)",
+			"(%n hemmeligheter sladdet)"
+		],
+		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
+			"(%n uløst referanse)",
+			"(%n uløste referanser)"
+		],
+		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
+			"%n referanse uløst — se gruppene nedenfor.",
+			"%n referanser uløst — se gruppene nedenfor."
+		],
+		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
+			"%n rad trenger en verdi på denne instansen",
+			"%n rader trenger en verdi på denne instansen"
+		],
+		"_1 row skipped._::_%n rows skipped._": [
+			"%n rad hoppet over.",
+			"%n rader hoppet over."
+		],
+		"_1 row_::_%n rows_": [
+			"%n rad",
+			"%n rader"
+		],
+		"_1 setting_::_%n settings_": [
+			"%n innstilling",
+			"%n innstillinger"
+		],
+		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
+			"Advarsel: %n rad slettes permanent, deretter lastes fildataene inn.",
+			"Advarsel: %n rader slettes permanent, deretter lastes fildataene inn."
+		],
+		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
+			"Abonnementet ditt tillater %n publisert skjema. Oppgrader for å publisere flere.",
+			"Abonnementet ditt tillater %n publiserte skjemaer. Oppgrader for å publisere flere."
+		],
 		"A license key is stored, but this server cannot verify its signature with the vendor public key. The companion apps will reject the license until the key was signed with the matching vendor signing key. Re-apply a correctly signed license, or contact support if this persists after an app update.": "En lisensnøkkel er lagret, men denne serveren kan ikke verifisere signaturen med leverandørens offentlige nøkkel. Følge-appene avviser lisensen til nøkkelen er signert med den samsvarende leverandørsignernøkkelen. Bruk en korrekt signert lisens på nytt, eller kontakt brukerstøtte hvis problemet vedvarer etter en app-oppdatering.",
 		"A pre-flight check failed — see the report for details.": "En før-sjekk mislyktes — se rapporten for detaljer.",
 		"A scoped change with acceptance criteria and a delivery date — billed as project work.": "En avgrenset endring med akseptkriterier og leveringsdato — faktureres som prosjektarbeid.",
@@ -23,6 +67,7 @@
 		"Active": "Aktiv",
 		"Active filters": "Aktive filtre",
 		"Active session context": "Aktiv øktkontekst",
+		"add and update; nothing is deleted": "legg til og oppdater; ingenting slettes",
 		"Add at least one field before publishing.": "Legg til minst ett felt før publisering.",
 		"Add at least one field.": "Legg til minst ett felt.",
 		"Add field": "Legg til felt",
@@ -39,6 +84,7 @@
 		"Allowed users": "Tillatte brukere",
 		"Allowed users (one user id per line)": "Tillatte brukere (én bruker-id per linje)",
 		"An attachment is no longer available. Please upload it again.": "Et vedlegg er ikke lenger tilgjengelig. Last det opp på nytt.",
+		"an_error_occurred": "Noe gikk galt. Prøv igjen.",
 		"Annual hour packs — Small, Standard, or Premium — with priority email for your organisation. This is invoiceable service — not a donation. See packages on our support page.": "Årlige timepakker — Small, Standard eller Premium — med prioritert e-post for organisasjonen. Dette er fakturerbar tjeneste — ikke en donasjon. Se pakker på støttesiden.",
 		"App admin": "App-admin",
 		"App admin required.": "App-administrator kreves.",
@@ -46,6 +92,7 @@
 		"App administrators and Nextcloud admins always have access. In Restricted mode only the people and groups below may open DefectCheck.": "App-administratorer og Nextcloud-administratorer har alltid tilgang. I begrenset modus kan bare personer og grupper nedenfor åpne DefectCheck.",
 		"App administrators configure all settings and are always allowed in.": "App-administratorer konfigurerer alle innstillinger og har alltid tilgang.",
 		"App admins (one user id per line)": "App-administratorer (én bruker-id per linje)",
+		"applied": "brukt",
 		"Apply import": "Bruk import",
 		"Applying import": "Bruker import",
 		"Ask about setup or training": "Spør om oppsett eller opplæring",
@@ -112,7 +159,6 @@
 		"Current license": "Nåværende lisens",
 		"Customer": "Kunde",
 		"Customer ID": "Kunde-ID",
-		"DFC2 license key": "DFC2-lisensnøkkel",
 		"Data changes": "Dataendringer",
 		"Date": "Dato",
 		"Default category": "Standardkategori",
@@ -129,6 +175,7 @@
 		"Device revoked.": "Enhet tilbakekalt.",
 		"Devices": "Enheter",
 		"Devices in use": "Enheter i bruk",
+		"DFC2 license key": "DFC2-lisensnøkkel",
 		"Disable": "Deaktivere",
 		"Disabled": "Deaktivert",
 		"Discard": "Forkast",
@@ -155,8 +202,8 @@
 		"Enter a valid date (YYYY-MM-DD).": "Skriv inn en gyldig dato (ÅÅÅÅ-MM-DD).",
 		"Enter a valid e-mail address.": "Skriv inn en gyldig e-postadresse.",
 		"Enter a valid phone number.": "Skriv inn et gyldig telefonnummer.",
-		"Enter an HTTPS tile URL containing {z}, {x}, and {y} — for example https://tile.openstreetmap.org/{z}/{x}/{y}.png": "Skriv inn en HTTPS-flise-URL som inneholder {z}, {x} og {y} — for eksempel https://tile.openstreetmap.org/{z}/{x}/{y}.png",
 		"Enter an e-mail address.": "Skriv inn en e-postadresse.",
+		"Enter an HTTPS tile URL containing {z}, {x}, and {y} — for example https://tile.openstreetmap.org/{z}/{x}/{y}.png": "Skriv inn en HTTPS-flise-URL som inneholder {z}, {x} og {y} — for eksempel https://tile.openstreetmap.org/{z}/{x}/{y}.png",
 		"Enter coordinates manually": "Skriv inn koordinater manuelt",
 		"Enter text.": "Skriv inn tekst.",
 		"Enter the same e-mail address you used in the report (or any address if you reported anonymously). We will send you a private tracking link.": "Skriv inn samme e-postadresse som du brukte i feilmeldingen (eller en hvilken som helst adresse hvis du meldte anonymt). Vi sender deg en privat sporingslenke.",
@@ -168,12 +215,14 @@
 		"Expected a positive integer.": "Forventet et positivt heltall.",
 		"Expired": "Utløpt",
 		"Expired or invalid": "Utløpt eller ugyldig",
+		"expires soon": "utløper snart",
 		"Export configuration": "Eksporter konfigurasjon",
 		"Exported from %1$s at %2$s": "Eksportert fra %1$s kl. %2$s",
 		"External embeds": "Eksterne innbygginger",
 		"External embeds used": "Eksterne innbygginger i bruk",
 		"Facility management": "Eiendomsdrift",
 		"Failed": "Mislyktes",
+		"failed": "mislyktes",
 		"Field %d": "Felt %d",
 		"Fields": "Felt",
 		"File passphrase": "Filpassordfrase",
@@ -217,6 +266,7 @@
 		"Invalid location.": "Ugyldig posisjon.",
 		"Invalid value.": "Ugyldig verdi.",
 		"Keep your reference code — it identifies this report.": "Ta vare på referansekoden din – den identifiserer denne feilmeldingen.",
+		"kept as-is": "bevart som det var",
 		"Key": "Nøkkel",
 		"Label": "Etikett",
 		"Label (DE)": "Etikett (DE)",
@@ -247,6 +297,7 @@
 		"Long text": "Lang tekst",
 		"Longitude": "Lengdegrad",
 		"Low": "Lav",
+		"make identical to the file; prod-only rows are deleted": "gjør identisk med filen; rader som bare finnes i prod slettes",
 		"Manage devices": "Administrer enheter",
 		"Map": "Kart",
 		"Map could not load — enter the coordinates below.": "Kartet kunne ikke lastes — skriv inn koordinatene nedenfor.",
@@ -304,8 +355,8 @@
 		"Number": "Tall",
 		"Number is too large.": "Tallet er for stort.",
 		"Number is too small.": "Tallet er for lite.",
-		"OK — a longer passphrase is safer.": "OK — en lengre passordfrase er sikrere.",
 		"Official mobile & terminal licenses": "Offisielle mobil- og terminallisenser",
+		"OK — a longer passphrase is safer.": "OK — en lengre passordfrase er sikrere.",
 		"Only photos (JPEG, PNG, WebP, HEIC) can be uploaded.": "Kun bilder (JPEG, PNG, WebP, HEIC) kan lastes opp.",
 		"Only used to send you a link where you can follow the status.": "Brukes bare til å sende deg en lenke der du kan følge statusen.",
 		"Open": "Åpen",
@@ -377,6 +428,8 @@
 		"Remove mobile seat for this person?": "Fjerne mobilplassen for denne personen?",
 		"Remove the license? Licensed forms and embeds are disabled until a new key is saved.": "Fjerne lisensen? Lisensierte skjemaer og innbygginger deaktiveres til en ny nøkkel lagres.",
 		"Remove the organisation license and revoke all seats and devices? This cannot be undone.": "Fjerne organisasjonslisensen og trekke tilbake alle plasser og enheter? Dette kan ikke angres.",
+		"removed": "fjernet",
+		"removed from the list": "fjernet fra listen",
 		"Replace": "Erstatt",
 		"Replace is available to Nextcloud system administrators only.": "Erstatning er kun tilgjengelig for Nextcloud-systemadministratorer.",
 		"Replace needs maintenance mode ON (occ maintenance:mode --on) — you will type REPLACE in the preview to confirm.": "Erstatning krever vedlikeholdsmodus PÅ (occ maintenance:mode --on) — du skriver REPLACE i forhåndsvisningen for å bekrefte.",
@@ -427,6 +480,7 @@
 		"Send me a tracking link": "Send meg en sporingslenke",
 		"Send report": "Send feilmelding",
 		"Sending…": "Sender…",
+		"set it on this instance": "sett det på denne instansen",
 		"Settings": "Innstillinger",
 		"Setup & training": "Oppsett og opplæring",
 		"Show": "Vis",
@@ -459,11 +513,13 @@
 		"Support & us": "Brukerstøtte og vi",
 		"Text": "Tekst",
 		"Thank you — your report was sent.": "Takk – feilmeldingen din ble sendt.",
+		"the companion apps": "følge-appene",
 		"The fields changed while saving — reload the form and try again.": "Feltene endret seg under lagring — last inn skjemaet på nytt og prøv igjen.",
 		"The file is too large (max %s MB).": "Filen er for stor (maks %s MB).",
 		"The license key format is invalid. Please paste the complete key as a single line.": "Formatet på lisensnøkkelen er ugyldig. Lim inn hele nøkkelen som én linje.",
 		"The license key is invalid. Please check the key and try again.": "Lisensnøkkelen er ugyldig. Kontroller nøkkelen og prøv på nytt.",
 		"The license signature is invalid.": "Lisenssignaturen er ugyldig.",
+		"the mobile companion app": "mobilfølge-appen",
 		"The preview expired — pick the file and enter the passphrase again.": "Forhåndsvisningen utløp — velg filen og skriv inn passordfrasen igjen.",
 		"The report changed while saving — please try again.": "Meldingen endret seg under lagring — prøv igjen.",
 		"The ticket system is currently unavailable.": "Billettsystemet er for øyeblikket utilgjengelig.",
@@ -511,9 +567,10 @@
 		"Transfer file": "Overføringsfil",
 		"Transfer file downloaded — store it and the passphrase safely.": "Overføringsfil lastet ned — oppbevar den og passordfrasen trygt.",
 		"Type": "Art",
+		"Type at least two characters, tick several people, then assign them together.": "Skriv minst to tegn, huk av flere personer, og tildel dem sammen.",
 		"Type REPLACE to confirm": "Skriv REPLACE for å bekrefte",
 		"Type REPLACE to confirm.": "Skriv REPLACE for å bekrefte.",
-		"Type at least two characters, tick several people, then assign them together.": "Skriv minst to tegn, huk av flere personer, og tildel dem sammen.",
+		"undo via snapshot": "angre via øyeblikksbilde",
 		"Unexpected error": "Uventet feil",
 		"Unknown field type.": "Ukjent felttype.",
 		"Unknown tables skipped": "Ukjente tabeller hoppet over",
@@ -543,6 +600,7 @@
 		"Want to track this report?": "Vil du følge denne feilmeldingen?",
 		"Website": "Nettside",
 		"Who may open DefectCheck in Nextcloud.": "Hvem kan åpne DefectCheck i Nextcloud.",
+		"will be skipped": "hoppes over",
 		"With attachments": "Med vedlegg",
 		"Without ticket": "Uten sak",
 		"Writing data": "Skriver data",
@@ -562,64 +620,6 @@
 		"Your report could not be filed right now. Please try again.": "Meldingen din kunne ikke sendes nå. Prøv igjen.",
 		"Your report was sent.": "Feilmeldingen din ble sendt.",
 		"Zoom must be between 1 and 19.": "Zoom må være mellom 1 og 19.",
-		"_(1 env-bound value emptied)_::_(%n env-bound values emptied)_": [
-			"(%n instansbunden verdi tømt)",
-			"(%n instansbundne verdier tømt)"
-		],
-		"_(1 filtered)_::_(%n filtered)_": [
-			"(%n filtrert)",
-			"(%n filtrert)"
-		],
-		"_(1 secret redacted)_::_(%n secrets redacted)_": [
-			"(%n hemmelighet sladdet)",
-			"(%n hemmeligheter sladdet)"
-		],
-		"_(1 unresolved ref)_::_(%n unresolved refs)_": [
-			"(%n uløst referanse)",
-			"(%n uløste referanser)"
-		],
-		"_1 reference unresolved — see the groups below._::_%n references unresolved — see the groups below._": [
-			"%n referanse uløst — se gruppene nedenfor.",
-			"%n referanser uløst — se gruppene nedenfor."
-		],
-		"_1 row needs a value on this instance_::_%n rows need a value on this instance_": [
-			"%n rad trenger en verdi på denne instansen",
-			"%n rader trenger en verdi på denne instansen"
-		],
-		"_1 row skipped._::_%n rows skipped._": [
-			"%n rad hoppet over.",
-			"%n rader hoppet over."
-		],
-		"_1 row_::_%n rows_": [
-			"%n rad",
-			"%n rader"
-		],
-		"_1 setting_::_%n settings_": [
-			"%n innstilling",
-			"%n innstillinger"
-		],
-		"_Warning: 1 row will be permanently deleted, then the file data is loaded._::_Warning: %n rows will be permanently deleted, then the file data is loaded._": [
-			"Advarsel: %n rad slettes permanent, deretter lastes fildataene inn.",
-			"Advarsel: %n rader slettes permanent, deretter lastes fildataene inn."
-		],
-		"_Your plan allows %n published form. Upgrade to publish more._::_Your plan allows %n published forms. Upgrade to publish more._": [
-			"Abonnementet ditt tillater %n publisert skjema. Oppgrader for å publisere flere.",
-			"Abonnementet ditt tillater %n publiserte skjemaer. Oppgrader for å publisere flere."
-		],
-		"add and update; nothing is deleted": "legg til og oppdater; ingenting slettes",
-		"an_error_occurred": "Noe gikk galt. Prøv igjen.",
-		"applied": "brukt",
-		"expires soon": "utløper snart",
-		"failed": "mislyktes",
-		"kept as-is": "bevart som det var",
-		"make identical to the file; prod-only rows are deleted": "gjør identisk med filen; rader som bare finnes i prod slettes",
-		"removed": "fjernet",
-		"removed from the list": "fjernet fra listen",
-		"set it on this instance": "sett det på denne instansen",
-		"the companion apps": "følge-appene",
-		"the mobile companion app": "mobilfølge-appen",
-		"undo via snapshot": "angre via øyeblikksbilde",
-		"will be skipped": "hoppes over",
 		"{n} reports": "{n} rapporter",
 		"{{APP_ID}}": "{{APP_ID}}"
 	}

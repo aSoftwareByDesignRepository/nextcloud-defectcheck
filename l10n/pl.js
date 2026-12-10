@@ -325,7 +325,7 @@ OC.L10N.register(
 	"Official mobile & terminal licenses" : "Oficjalne licencje mobilne i terminalowe",
 	"OK — a longer passphrase is safer." : "OK — dłuższa fraza jest bezpieczniejsza.",
 	"Only photos (JPEG, PNG, WebP, HEIC) can be uploaded." : "Można przesyłać tylko zdjęcia (JPEG, PNG, WebP, HEIC).",
-	"Only used to send you a link where you can follow the status." : "Używany wyłącznie do wysłania Ci linku, pod którym mogą Państwo śledzić status.",
+	"Only used to send you a link where you can follow the status." : "Używany wyłącznie do wysłania Państwu linku, pod którym mogą Państwo śledzić status.",
 	"Open" : "Otwarte",
 	"Open GitHub Issues" : "Otwórz GitHub Issues",
 	"Open in TicketCheck" : "Otwórz w TicketCheck",

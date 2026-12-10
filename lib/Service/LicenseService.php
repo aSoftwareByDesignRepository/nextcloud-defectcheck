@@ -53,15 +53,32 @@ class LicenseService
 		return $parsed === null ? 0 : (int)($parsed['payload']['embeds'] ?? 0);
 	}
 
-	/** @return array{licensed:bool, maxForms:int, maxEmbeds:int, validUntil:?string, customerId:?string} */
+	/** @return array{licensed:bool, expired:bool, state:string, error:string, maxForms:int, maxEmbeds:int, validUntil:?string, customerId:?string} */
 	public function state(): array
 	{
 		$wire = $this->settings->getLicensePayload();
 		$parsed = $wire !== '' ? Dfc2Codec::parseAndVerify($wire) : null;
 		$expired = $parsed !== null && Dfc2Codec::isExpired($parsed['payload']);
+		$licensed = $parsed !== null && !$expired;
+		$state = 'missing';
+		$error = '';
+		if ($wire !== '') {
+			if ($parsed === null) {
+				$state = 'invalid';
+				$classification = Dfc2Codec::classifyApplyError($wire);
+				$error = strtolower($classification !== '' ? $classification : Dfc2Codec::ERROR_INVALID_PAYLOAD);
+			} elseif ($expired) {
+				$state = 'expired';
+				$error = 'expired';
+			} else {
+				$state = 'valid';
+			}
+		}
 		return [
-			'licensed' => $parsed !== null && !$expired,
+			'licensed' => $licensed,
 			'expired' => $expired,
+			'state' => $state,
+			'error' => $error,
 			'maxForms' => $this->maxForms(),
 			'maxEmbeds' => $this->maxEmbeds(),
 			'validUntil' => $parsed !== null ? (string)($parsed['payload']['validUntil'] ?? '') : null,
@@ -81,7 +98,8 @@ class LicenseService
 		}
 		$error = Dfc2Codec::classifyApplyError($wireKey);
 		if ($error !== '') {
-			throw new \OCA\DefectCheck\Exception\DomainException('LICENSE_' . $error, 'This license key could not be applied.', 400, ['license' => self::errorMessage($error)]);
+			$message = self::errorMessage($error);
+			throw new \OCA\DefectCheck\Exception\DomainException('LICENSE_' . $error, $message, 400, ['license' => $message]);
 		}
 		$this->settings->setLicensePayload($wireKey);
 	}

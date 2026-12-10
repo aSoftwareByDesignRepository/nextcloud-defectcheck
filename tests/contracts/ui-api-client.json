@@ -212,6 +212,38 @@
           ]
         }
       ]
+    },
+    {
+      "id": "license.save_key",
+      "param": "licenseKey",
+      "server": [
+        {
+          "file": "lib/Controller/AdminApiController.php",
+          "needles": [
+            "licenseKey",
+            "license_key",
+            "'key'",
+            "'license'"
+          ]
+        }
+      ],
+      "web": [
+        {
+          "file": "js/pages/settings.js",
+          "needles": [
+            "license: key"
+          ]
+        },
+        {
+          "file": "js/common/license-page.js",
+          "needles": [
+            "licenseKey: key",
+            "license_key: key",
+            "key: key"
+          ]
+        }
+      ],
+      "mobile": null
     }
   ]
 }

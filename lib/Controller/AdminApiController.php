@@ -347,7 +347,14 @@ class AdminApiController extends Controller
 	{
 		$this->assertAdmin();
 		$body = $this->body();
-		$this->license->apply((string)($body['license'] ?? ''));
+		$wireKey = '';
+		foreach (['licenseKey', 'license_key', 'key', 'license'] as $param) {
+			if (isset($body[$param]) && is_scalar($body[$param]) && trim((string)$body[$param]) !== '') {
+				$wireKey = (string)$body[$param];
+				break;
+			}
+		}
+		$this->license->apply($wireKey);
 		return $this->ok(['license' => $this->license->state()]);
 	}
 

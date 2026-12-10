@@ -1,5 +1,5 @@
 {
-	"pluralForm": "nplurals=2; plural=(n != 1);",
+	"pluralForm": "nplurals=2; plural=(n > 1);",
 	"translations": {
 		"%1$d of %2$d device slots in use.": "%1$d emplacements d’appareil sur %2$d utilisés.",
 		"%1$d of %2$d seats assigned": "%1$d sur %2$d places attribuées",

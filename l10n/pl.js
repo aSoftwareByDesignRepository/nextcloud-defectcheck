@@ -92,7 +92,7 @@ OC.L10N.register(
 	"Choose a passphrase of at least 12 characters." : "Wybierz frazę o długości co najmniej 12 znaków.",
 	"Choose a valid option." : "Wybierz prawidłową opcję.",
 	"Choose valid options." : "Wybierz prawidłowe opcje.",
-	"Choose which people may use %1$s. Only assigned users can sign in from their companion device." : "Wybierz, kto może używać %1$s. Tylko przypisani użytkownicy mogą logować się ze urządzenia towarzyszącego.",
+	"Choose which people may use %1$s. Only assigned users can sign in from their companion device." : "Wybierz, kto może używać %1$s. Tylko przypisani użytkownicy mogą logować się ze swojego urządzenia towarzyszącego.",
 	"Choose…" : "Proszę wybrać…",
 	"Clear all" : "Wyczyść wszystko",
 	"Click the map to drop a pin where the defect is, or use your current location." : "Kliknij na mapę, aby umieścić pinezkę w miejscu usterki, lub użyj bieżącej lokalizacji.",

@@ -94,6 +94,7 @@ DefectCheck ergänzt Ihre Nextcloud um eine konfigurierbare öffentliche Meldeob
 
 	<repair-steps>
 		<pre-migration>
+			<step>OCA\DefectCheck\Repair\VerifyDeployedTree</step>
 			<step>OCA\DefectCheck\Repair\BackupBeforeUpdate</step>
 		</pre-migration>
 		<install>

@@ -37,6 +37,7 @@ use OCP\IGroupManager;
 use OCP\Lock\ILockingProvider;
 use OCP\IServerContainer;
 use Psr\Log\LoggerInterface;
+use OCA\DefectCheck\Repair\VerifyDeployedTree;
 
 // Bundled splitbrain/phpQRCode lives under lib/Vendor — Nextcloud only
 // autoloads OCA\* classes, so map the vendored prefix here (appended —
@@ -63,6 +64,9 @@ class Application extends App implements IBootstrap
 
 	public function register(IRegistrationContext $context): void
 	{
+		$context->registerService(VerifyDeployedTree::class, function ($c): VerifyDeployedTree {
+			return new VerifyDeployedTree();
+		});
 		$context->registerMiddleware(ApiExceptionMiddleware::class);
 
 		// ── Repair steps (explicit DI — the upgrade path resolves these by

@@ -349,7 +349,7 @@
 					results.appendChild(el('li', {
 						class: 'dfc-picker__empty', role: 'option',
 						'aria-disabled': 'true', tabindex: '-1',
-						text: cfg.emptyText || t('No matches')
+						text: (typeof cfg.emptyText === 'function' ? cfg.emptyText() : cfg.emptyText) || t('No matches')
 					}));
 				}
 				showResults();

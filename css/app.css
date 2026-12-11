@@ -753,6 +753,26 @@ fieldset { border: none; padding: 0; margin: 0 0 var(--dfc-space-4); }
 }
 .dfc-report-ticket {
 	font-weight: 600;
+	white-space: nowrap;
+}
+
+#app-content.dfc-app .dfc-table--cards td:first-child code,
+.dfc-report-date,
+.dfc-report-time {
+	display: inline-block;
+	white-space: nowrap;
+}
+
+.dfc-report-datetime {
+	display: inline-block;
+}
+
+/* The list — not the viewport — decides whether the eight-column reports
+   table has enough room. At a 1024px viewport the visible Nextcloud
+   navigation leaves this container far below one desktop line per column. */
+#app-content.dfc-app #dfc-reports-list {
+	container-type: inline-size;
+	container-name: dfc-reports-list;
 }
 
 /* Responsive report cards: the shared table-card base gives long values an
@@ -790,10 +810,10 @@ fieldset { border: none; padding: 0; margin: 0 0 var(--dfc-space-4); }
 	}
 }
 
-/* Desktop reports fit the navigation-reduced content column as well: fixed
-   layout lets text/badge cells wrap instead of pushing View outside the
-   viewport around 1024px. The width hints keep reference/summary readable
-   while preserving a full-width action cell. */
+/* Wide desktop reports use fixed layout so text/badge cells wrap instead of
+   pushing View outside the viewport. The width hints keep reference/summary
+   readable while preserving a full-width action cell; narrow containers
+   override this table with stacked cards below. */
 @media (min-width: 769px) {
 	#app-content.dfc-app .dfc-table--cards {
 		table-layout: fixed;
@@ -809,7 +829,12 @@ fieldset { border: none; padding: 0; margin: 0 0 var(--dfc-space-4); }
 
 	#app-content.dfc-app .dfc-table--cards th:nth-child(1),
 	#app-content.dfc-app .dfc-table--cards td:nth-child(1) {
-		width: 16%;
+		width: 17%;
+	}
+
+	#app-content.dfc-app .dfc-table--cards th:nth-child(2),
+	#app-content.dfc-app .dfc-table--cards td:nth-child(2) {
+		width: 9%;
 	}
 
 	#app-content.dfc-app .dfc-table--cards th:nth-child(3),
@@ -817,9 +842,29 @@ fieldset { border: none; padding: 0; margin: 0 0 var(--dfc-space-4); }
 		width: 18%;
 	}
 
+	#app-content.dfc-app .dfc-table--cards th:nth-child(4),
+	#app-content.dfc-app .dfc-table--cards td:nth-child(4) {
+		width: 17%;
+	}
+
+	#app-content.dfc-app .dfc-table--cards th:nth-child(5),
+	#app-content.dfc-app .dfc-table--cards td:nth-child(5) {
+		width: 7%;
+	}
+
+	#app-content.dfc-app .dfc-table--cards th:nth-child(6),
+	#app-content.dfc-app .dfc-table--cards td:nth-child(6) {
+		width: 9%;
+	}
+
+	#app-content.dfc-app .dfc-table--cards th:nth-child(7),
+	#app-content.dfc-app .dfc-table--cards td:nth-child(7) {
+		width: 14%;
+	}
+
 	#app-content.dfc-app .dfc-table--cards th:nth-child(8),
 	#app-content.dfc-app .dfc-table--cards td:nth-child(8) {
-		width: 13%;
+		width: 9%;
 	}
 
 	#app-content.dfc-app .dfc-table--cards td .dfc-badge,
@@ -827,5 +872,111 @@ fieldset { border: none; padding: 0; margin: 0 0 var(--dfc-space-4); }
 		max-width: 100%;
 		white-space: normal;
 		overflow-wrap: break-word;
+	}
+}
+
+/* Extended card band: below one readable desktop line per column the reports
+   table must not squeeze eight columns into the navigation-reduced panel.
+   This repeats the synced table-card recipe only for this app's measured
+   sub-1024px container band; the shared donor remains byte-verbatim and the
+   wide desktop table above stays intact when the container reaches 1024px.
+   Below 769px viewport width this duplicates the synced card recipe with
+   identical declarations, so the cascade remains stable rather than dependent
+   on a viewport/container width mapping. */
+@container dfc-reports-list (width < 1024px) {
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards,
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards tbody {
+		display: block;
+		width: 100%;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards {
+		table-layout: auto;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards tr {
+		display: block;
+		border: 1px solid var(--dfc-border, var(--color-border));
+		border-radius: var(--dfc-radius-md, 12px);
+		padding: var(--dfc-space-2, 8px) var(--dfc-space-3, 12px);
+		margin-bottom: var(--dfc-space-3, 12px);
+		background: var(--dfc-bg-card, var(--color-main-background));
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards th,
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards td {
+		width: auto;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards td {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--dfc-space-3, 12px);
+		flex-wrap: wrap;
+		min-width: 0;
+		overflow-wrap: anywhere;
+		white-space: normal;
+		padding: var(--dfc-space-2, 8px) 0;
+		border: 0;
+		border-bottom: 1px solid var(--dfc-border, var(--color-border));
+		text-align: end;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards td:last-child {
+		border-bottom: 0;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards td[data-cell]::before {
+		content: attr(data-cell);
+		font-weight: 600;
+		font-size: var(--dfc-fs-sm, 0.875rem);
+		color: var(--dfc-muted, var(--color-text-maxcontrast));
+		text-align: start;
+		flex: 0 1 8rem;
+		min-width: 5rem;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards td > * {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards td .dfc-badge {
+		flex: 0 1 auto;
+		max-width: 100%;
+		white-space: normal;
+		overflow-wrap: break-word;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards td .dfc-badge__label {
+		min-width: 0;
+		overflow-wrap: break-word;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards td:not([data-cell]) {
+		justify-content: flex-end;
+		flex-wrap: wrap;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards td[colspan] {
+		display: block;
+		text-align: center;
+	}
+
+	#app-content.dfc-app #dfc-reports-list .dfc-table--cards td[colspan]::before {
+		content: none;
 	}
 }

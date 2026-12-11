@@ -21,6 +21,10 @@
 		return typeof window.t === 'function' ? window.t('defectcheck', text) : text;
 	}
 	function esc(s) { var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+	function dateTimeCell(epochSeconds) {
+		var d = new Date(epochSeconds * 1000);
+		return '<span class="dfc-report-datetime"><span class="dfc-report-date">' + esc(d.toLocaleDateString()) + '</span> <span class="dfc-report-time">' + esc(d.toLocaleTimeString()) + '</span></span>';
+	}
 
 	function api(path, method, payload) {
 		return fetch(path, {
@@ -495,7 +499,7 @@
 						'<td data-cell="' + esc(t('Ticket')) + '">' + ticketCell + '</td>' +
 						'<td data-cell="' + esc(t('Files')) + '">' + (r.attachmentCount || 0) + '</td>' +
 						'<td data-cell="' + esc(t('Tracking')) + '">' + (r.trackingOptIn ? esc(t('Yes')) : esc(t('No'))) + '</td>' +
-						'<td data-cell="' + esc(t('Received')) + '">' + esc(new Date(r.createdAt * 1000).toLocaleString()) + '</td>' +
+						'<td data-cell="' + esc(t('Received')) + '">' + dateTimeCell(r.createdAt) + '</td>' +
 						'<td data-cell="' + esc(t('Details')) + '"><button type="button" class="dfc-btn dfc-btn--secondary dfc-btn--sm" data-report-view="' + r.id + '" aria-expanded="false">' + esc(t('View')) + '</button></td></tr>';
 				}).join('') + '</tbody></table>' +
 				(totalMatching > reports.length

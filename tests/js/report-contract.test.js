@@ -53,6 +53,32 @@ describe('a11y contract (WCAG 2.1 AA)', () => {
 	});
 });
 
+describe('post-submit tracking error contract', () => {
+	it('maps the uniform 404 mismatch to corrective localized copy', () => {
+		expect(js).toContain("res.status === 404 && res.body && res.body.error === 'NOT_FOUND'");
+		expect(js).toContain("t('Report not found — check the reference code and e-mail address.')");
+		expect(js).toContain('fieldMsg || (res.body && res.body.message)');
+	});
+	it('links the inline error to the tracking e-mail input', () => {
+		expect(js).toContain('function showTrackError(msg, invalid)');
+		expect(js).toContain("els.trackEmail.setAttribute('aria-describedby', 'dfc-track-email-error')");
+		expect(js).toContain("els.trackEmail.setAttribute('aria-invalid', 'true')");
+		expect(tpl).toContain('id="dfc-track-email-error"');
+		expect(tpl).toContain('role="alert"');
+	});
+	it('clears tracking error state on edit and retry', () => {
+		expect(js).toContain('function clearTrackError()');
+		expect(js).toContain("els.trackEmail.removeAttribute('aria-invalid')");
+		expect(js).toContain("els.trackEmail.removeAttribute('aria-describedby')");
+		expect(js).toContain("els.trackEmail.addEventListener('input', clearTrackError)");
+		expect(js).toContain('clearTrackError();');
+	});
+	it('keeps network/server failure feedback distinct from invalid input', () => {
+		expect(js).toContain("showTrackError(t('Network error — please try again.'), false)");
+		expect(js).toContain('showTrackError(msg, mismatch || !!fieldMsg)');
+	});
+});
+
 describe('design-system constraints', () => {
 	it('uses native dialog-free flows (no prompt/confirm)', () => {
 		expect(js).not.toContain('window.prompt');

@@ -639,13 +639,31 @@
 		announce(t('Your report was sent.'));
 	}
 
+	function showTrackError(msg, invalid) {
+		els.trackError.textContent = msg;
+		els.trackError.hidden = false;
+		els.trackEmail.setAttribute('aria-describedby', 'dfc-track-email-error');
+		if (invalid) {
+			els.trackEmail.setAttribute('aria-invalid', 'true');
+		} else {
+			els.trackEmail.removeAttribute('aria-invalid');
+		}
+	}
+
+	function clearTrackError() {
+		els.trackError.hidden = true;
+		els.trackError.textContent = '';
+		els.trackEmail.removeAttribute('aria-invalid');
+		els.trackEmail.removeAttribute('aria-describedby');
+	}
+
+	els.trackEmail.addEventListener('input', clearTrackError);
+
 	els.trackBtn.addEventListener('click', function () {
 		var email = els.trackEmail.value.trim();
-		els.trackError.hidden = true;
+		clearTrackError();
 		if (email === '' || email.indexOf('@') < 0) {
-			els.trackError.textContent = t('Enter a valid e-mail address.');
-			els.trackError.hidden = false;
-			els.trackEmail.setAttribute('aria-invalid', 'true');
+			showTrackError(t('Enter a valid e-mail address.'), true);
 			return;
 		}
 		els.trackBtn.disabled = true;
@@ -656,14 +674,16 @@
 				els.trackBtn.hidden = true;
 				els.trackEmail.disabled = true;
 			} else {
-				var msg = (res.body.fields && res.body.fields.email) || res.body.message || t('Could not enable tracking.');
-				els.trackError.textContent = msg;
-				els.trackError.hidden = false;
+				var mismatch = res.status === 404 && res.body && res.body.error === 'NOT_FOUND';
+				var fieldMsg = res.body && res.body.fields && res.body.fields.email;
+				var msg = mismatch
+					? t('Report not found — check the reference code and e-mail address.')
+					: (fieldMsg || (res.body && res.body.message) || t('Could not enable tracking.'));
+				showTrackError(msg, mismatch || !!fieldMsg);
 			}
 		}).catch(function () {
 			els.trackBtn.disabled = false;
-			els.trackError.textContent = t('Network error — please try again.');
-			els.trackError.hidden = false;
+			showTrackError(t('Network error — please try again.'), false);
 		});
 	});
 

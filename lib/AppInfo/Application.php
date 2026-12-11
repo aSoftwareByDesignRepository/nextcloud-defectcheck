@@ -140,7 +140,9 @@ class Application extends App implements IBootstrap
 				$c->get(LoggerInterface::class),
 			);
 		});
-		$context->registerService(\OCA\DefectCheck\ConfigTransfer\TransferPendingStore::class, fn ($c) => new \OCA\DefectCheck\ConfigTransfer\TransferPendingStore($c->get(IRootFolder::class), $c->get(IConfig::class), 'defectcheck'));
+		$context->registerService(\OCA\DefectCheck\ConfigTransfer\TransferPendingStore::class, fn ($c) => new \OCA\DefectCheck\ConfigTransfer\TransferPendingStore($c->get(IRootFolder::class), $c->get(IConfig::class), 'defectcheck',
+			$c->get(\Psr\Log\LoggerInterface::class),
+		));
 		$context->registerService(\OCA\DefectCheck\ConfigTransfer\TransferReceiptStore::class, fn ($c) => new \OCA\DefectCheck\ConfigTransfer\TransferReceiptStore($c->get(IConfig::class), 'defectcheck'));
 		$context->registerService(\OCA\DefectCheck\ConfigTransfer\TransferService::class, function ($c): \OCA\DefectCheck\ConfigTransfer\TransferService {
 			return new \OCA\DefectCheck\ConfigTransfer\TransferService(
@@ -158,6 +160,7 @@ class Application extends App implements IBootstrap
 				$c->get(\OCA\DefectCheck\ConfigTransfer\TransferPendingStore::class),
 				$c->get(\OCA\DefectCheck\ConfigTransfer\TransferReceiptStore::class),
 				'defectcheck',
+				$c->get(\OCP\IAppConfig::class),
 			);
 		});
 		$context->registerService(\OCA\DefectCheck\BackgroundJob\TransferApplyJob::class, function ($c): \OCA\DefectCheck\BackgroundJob\TransferApplyJob {

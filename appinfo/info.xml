@@ -8,6 +8,19 @@
 	<name>DefectCheck</name>
 	<summary>Public defect reporting (Mängelmelder): admin-defined forms, anonymous intake, TicketCheck integration</summary>
 	<summary lang="de">Öffentliche Mängelmeldung (Mängelmelder): admin-definierbare Formulare, anonyme Erfassung, TicketCheck-Anbindung</summary>
+	<summary lang="fr">Signalement public de défauts : formulaires définis par l'admin, envoi anonyme, suivi vers TicketCheck</summary>
+	<summary lang="es">Informe público de defectos: formularios definidos por el admin, envío anónimo, seguimiento hacia TicketCheck</summary>
+	<summary lang="da">Offentlig fejlmelding: admin-definerede formularer, anonym indsendelse, sporing til TicketCheck</summary>
+	<summary lang="nl">Openbare defectmeldingen: door admin gedefinieerde formulieren, anoniem melden, doorverwijzing naar TicketCheck</summary>
+	<summary lang="it">Segnalazione pubblica dei difetti: moduli definiti dall'admin, invio anonimo, tracciamento verso TicketCheck</summary>
+	<summary lang="pl">Publiczne zgłaszanie usterek: formularze definiowane przez admina, anonimowe zgłoszenie, śledzenie do TicketCheck</summary>
+	<summary lang="sv">Offentlig felanmälan: admindefinierade formulär, anonym inlämning, spårning till TicketCheck</summary>
+	<summary lang="nb">Offentlig feilmelding: adminddefinerte skjemaer, anonym innsending, sporing til TicketCheck</summary>
+	<summary lang="pt">Comunicação pública de defeitos: formulários definidos pelo admin, envio anónimo, acompanhamento para o TicketCheck</summary>
+	<summary lang="tr">Herkese açık arıza bildirimi: yönetici tanımlı formlar, anonim gönderim, TicketCheck'e takip</summary>
+	<summary lang="ru">Публичные заявки на дефекты: формы, заданные админом, анонимная подача, передача в TicketCheck</summary>
+	<summary lang="zh-hans">公共缺陷上报：管理员自定义表单、匿名提交、流转至 TicketCheck</summary>
+	<summary lang="zh-hant">公共瑕疵回報：管理員自訂表單、匿名提交、轉入 TicketCheck</summary>
 	<description><![CDATA[
 # DefectCheck: structured defect reports from anyone, straight into TicketCheck
 
@@ -59,6 +72,344 @@ DefectCheck ergänzt Ihre Nextcloud um eine konfigurierbare öffentliche Meldeob
 - PHP 8.2–8.5
 - MySQL/MariaDB oder PostgreSQL
 - TicketCheck installiert und aktiviert
+	]]></description>
+	<description lang="zh-hant"><![CDATA[
+# DefectCheck: 任何人都能提交的結構化瑕疵回報，直達 TicketCheck
+
+DefectCheck 為您的 Nextcloud 增加一個可設定的公共提交入口：管理員定義表單（欄位、分類、隱私聲明），回報者用任何手機即可匿名提交瑕疵，每筆回報都成為 TicketCheck 中的一張工單。無需帳戶、沒有郵件往返、沒有試算表。
+
+## 團隊為什麼安裝它
+
+- **匿名公共回報**：市民、租戶和客戶在兩分鐘內報出瑕疵，無需 Nextcloud 帳戶
+- **管理員自訂表單**：文字、多行文字、數字、日期、選擇、多選、核取方塊、照片、位置，映射到 TicketCheck 分類
+- **參考編號**：每筆回報獲得一個無法猜出的編號；可透過 TicketCheck 訪客入口選擇郵件追蹤
+- **防濫用加固**：按 IP 限流、蜜罐、分階段附件上限、按表單緊急關停
+- **原生接入 TicketCheck**：回報成為普通工單；處理人員在原本的工作位置繼續處理
+
+## 明確邊界
+
+- 需要 TicketCheck（硬依賴：沒有它應用無法運作）。
+- 按設計，沒有電子郵件地址就無法追蹤回報者。
+- 免費檔：1 個已發佈表單。多表單、外部嵌入和進階欄位需要授權金鑰。
+
+## 環境需求
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB 或 PostgreSQL
+- 已安裝並啟用 TicketCheck
+	]]></description>
+	<description lang="zh-hans"><![CDATA[
+# DefectCheck: 任何人都能提交的结构化缺陷报告，直达 TicketCheck
+
+DefectCheck 为您的 Nextcloud 增加一个可配置的公共提交入口：管理员定义表单（字段、分类、隐私声明），报告者用任何手机即可匿名提交缺陷，每条报告都成为 TicketCheck 中的一张工单。无需账户、没有邮件往返、没有电子表格。
+
+## 团队为什么安装它
+
+- **匿名公共上报**：市民、租户和客户在两分钟内报出缺陷，无需 Nextcloud 账户
+- **管理员自定义表单**：文本、多行文本、数字、日期、选择、多选、复选框、照片、位置，映射到 TicketCheck 分类
+- **参考编号**：每条报告获得一个无法猜出的编号；可通过 TicketCheck 访客门户选择邮件跟踪
+- **防滥用加固**：按 IP 限流、蜜罐、分阶段附件上限、按表单紧急关停
+- **原生接入 TicketCheck**：报告成为普通工单；处理人员在原本的工作位置继续处理
+
+## 明确边界
+
+- 需要 TicketCheck（硬依赖：没有它应用无法运行）。
+- 按设计，没有邮箱地址就无法跟踪报告者。
+- 免费档：1 个已发布表单。多表单、外部嵌入和高级字段需要许可证密钥。
+
+## 环境要求
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB 或 PostgreSQL
+- 已安装并启用 TicketCheck
+	]]></description>
+	<description lang="ru"><![CDATA[
+# DefectCheck: структурированные заявки на дефекты от любого, прямо в TicketCheck
+
+DefectCheck добавляет в ваш Nextcloud настраиваемый публичный приём заявок: админы определяют формы (поля, категории, текст о конфиденциальности), заявители подают дефекты анонимно с любого телефона, и каждая заявка попадает в TicketCheck как тикет. Без аккаунтов, без почтового пинг-понга, без таблиц.
+
+## Почему команды её ставят
+
+- **Анонимная публичная подача**: граждане, арендаторы и клиенты подают дефект меньше чем за две минуты без аккаунта Nextcloud
+- **Формы, заданные админом**: текст, область текста, число, дата, выбор, множественный выбор, чекбокс, фото, геолокация, привязанные к категориям TicketCheck
+- **Референс-коды**: каждая заявка получает неугадываемую референцию; необязательное отслеживание по e-mail через гостевой портал TicketCheck
+- **Защищена от злоупотреблений**: лимиты на IP, honeypot, поэтапные потолки вложений, выключатель на форму
+- **Нативна для TicketCheck**: заявки становятся обычными тикетами; агенты работают там, где уже работают
+
+## Чёткие границы
+
+- Требует TicketCheck (жёсткая зависимость: без него приложение не работает).
+- Отслеживание заявителя без адреса e-mail невозможно по дизайну.
+- Бесплатный уровень: 1 опубликованная форма. Мультиформы, внешние встраивания и расширенные поля требуют лицензионного ключа.
+
+## Требования
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB или PostgreSQL
+- Установленный и включённый TicketCheck
+	]]></description>
+	<description lang="tr"><![CDATA[
+# DefectCheck: herkesten yapılandırılmış arıza bildirimi, doğrudan TicketCheck'e
+
+DefectCheck Nextcloud'unuza yapılandırılabilir bir herkese açık giriş noktası ekler: yöneticiler formlar tanımlar (alanlar, kategoriler, gizlilik metni), bildirenler herhangi bir telefondan anonim olarak arıza kaydeder ve her bildirim TicketCheck'e bir talep olarak düşer. Hesap yok, e-posta pin-ponu yok, tablo yok.
+
+## Ekipler neden kuruyor
+
+- **Anonim herkese açık bildirim**: vatandaşlar, kiracılar ve müşteriler iki dakikadan kısa sürede bir arıza bildirir, Nextcloud hesabı gerekmez
+- **Yönetici tanımlı formlar**: metin, metin alanı, sayı, tarih, seçim, çoklu seçim, onay kutusu, fotoğraf, konum; TicketCheck kategorilerine eşlenmiş
+- **Referans kodları**: her bildirim tahmin edilemez bir referans alır; TicketCheck misafir portalı üzerinden isteğe bağlı e-posta takibi
+- **Kötüye kullanıma dayanıklı**: IP başına oran sınırları, honeypot, kademeli ek dosya tavanları, form başına kapatma anahtarı
+- **TicketCheck yerli**: bildirimler normal taleplere dönüşür; temsilciler zaten çalıştıkları yerde çalışır
+
+## Net sınırlar
+
+- TicketCheck gerektirir (kesin bağımlılık: uygulama onsuz çalışamaz).
+- E-posta adresi olmadan bildiren takibi tasarım gereği mümkün değildir.
+- Ücretsiz katman: 1 yayınlanmış form. Çoklu form, harici gömmeler ve gelişmiş alanlar bir lisans anahtarı gerektirir.
+
+## Gereksinimler
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB veya PostgreSQL
+- TicketCheck kurulu ve etkin
+	]]></description>
+	<description lang="pt"><![CDATA[
+# DefectCheck: comunicações de defeitos estruturadas de qualquer pessoa, direto para o TicketCheck
+
+O DefectCheck adiciona uma entrada pública configurável ao vosso Nextcloud: os admins definem formulários (campos, categorias, texto de privacidade), os comunicadores registam defeitos anonimamente de qualquer telemóvel, e cada comunicação chega como ticket no TicketCheck. Sem contas, sem ping-pong de e-mails, sem folha de cálculo.
+
+## Porque as equipas o instalam
+
+- **Comunicação pública anónima**: cidadãos, inquilinos e clientes declaram um defeito em menos de dois minutos, sem conta Nextcloud
+- **Formulários definidos pelo admin**: texto, área de texto, número, data, seleção, multisseleção, checkbox, foto, localização, mapeados para categorias do TicketCheck
+- **Códigos de referência**: cada comunicação recebe uma referência impossível de adivinhar; acompanhamento por e-mail opcional via portal de convidados do TicketCheck
+- **Endurecido contra abuso**: limites por IP, honeypot, tetos de anexos por fases, interruptor de corte por formulário
+- **Nativo no TicketCheck**: as comunicações tornam-se tickets normais; os agentes trabalham onde já trabalham
+
+## Limites claros
+
+- Requer o TicketCheck (dependência forte: a app não funciona sem ele).
+- O acompanhamento do comunicador sem endereço de e-mail não é possível, por desígnio.
+- Nível gratuito: 1 formulário publicado. Multi-formulários, embeds externos e campos avançados requerem uma chave de licença.
+
+## Requisitos
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB ou PostgreSQL
+- TicketCheck instalado e ativado
+	]]></description>
+	<description lang="nb"><![CDATA[
+# DefectCheck: strukturerte feilmeldinger fra hvem som helst, rett inn i TicketCheck
+
+DefectCheck legger en konfigurerbar offentlig inntaksport til Nextcloud-en deres: adminer definerer skjemaer (felter, kategorier, personverntekst), meldere leverer feil anonymt fra hvilken som helst telefon, og hver melding lander som en sak i TicketCheck. Ingen kontoer, ingen e-post-ping-pong, ikke noe regneark.
+
+## Derfor installerer teamene den
+
+- **Anonym offentlig melding**: borgere, leietakere og kunder melder en feil på under to minutter uten Nextcloud-konto
+- **Admindefinerte skjemaer**: tekst, tekstområde, tall, dato, valg, multivalg, avkrysning, foto, sted, mappet til TicketCheck-kategorier
+- **Referansekoder**: hver melding får en umulig referanse; valgfri e-post-sporing via TicketChecks gjesteportal
+- **Herdet mot misbruk**: rate-grenser per IP, honeypot, trinnvise vedleggstak, kill-switch per skjema
+- **TicketCheck-nativ**: meldinger blir vanlige saker; agenter jobber der de allerede jobber
+
+## Klare grenser
+
+- Krever TicketCheck (hard avhengighet: appen kan ikke kjøre uten).
+- Meldersporing uten e-postadresse er ikke mulig, med vilje.
+- Gratis nivå: 1 publisert skjema. Multi-skjema, eksterne innbygginger og avanserte felt krever en lisensnøkkel.
+
+## Krav
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB eller PostgreSQL
+- TicketCheck installert og aktivert
+	]]></description>
+	<description lang="sv"><![CDATA[
+# DefectCheck: strukturerade felanmälningar från vem som helst, rakt in i TicketCheck
+
+DefectCheck ger er Nextcloud en konfigurerbar offentlig intake: admins definierar formulär (fält, kategorier, integritetstext), anmälare lämnar fel anonymt från vilken telefon som helst, och varje anmälan landar som ett ärende i TicketCheck. Inga konton, ingen mejl-pingis, inget kalkylark.
+
+## Därför installerar teamen den
+
+- **Anonym offentlig anmälan**: medborgare, hyresgäster och kunder anmäler ett fel på under två minuter utan Nextcloud-konto
+- **Admindefinierade formulär**: text, textområde, tal, datum, val, flerval, kryssruta, foto, plats, mappade till TicketCheck-kategorier
+- **Referenskoder**: varje anmälan får en ogissningsbar referens; valfri mejlspårning via TicketChecks gästportal
+- **Missbrukshärdad**: rate limits per IP, honeypot, stegvisa bilagetak, kill-switch per formulär
+- **TicketCheck-nativ**: anmälningar blir vanliga ärenden; agenter jobbar där de redan jobbar
+
+## Tydliga gränser
+
+- Kräver TicketCheck (hårt beroende: appen kan inte köras utan).
+- Anmälarspårning utan mejladress är inte möjlig, avsiktligt.
+- Gratis nivå: 1 publicerat formulär. Flerformulär, externa inbäddningar och avancerade fält kräver en licensnyckel.
+
+## Krav
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB eller PostgreSQL
+- TicketCheck installerat och aktiverat
+	]]></description>
+	<description lang="pl"><![CDATA[
+# DefectCheck: ustrukturyzowane zgłoszenia usterek od każdego, prosto do TicketCheck
+
+DefectCheck dodaje do Waszego Nextcloud konfigurowalne publiczne przyjmowanie zgłoszeń: administratorzy definiują formularze (pola, kategorie, tekst prywatności), zgłaszający wysyłają usterki anonimowo z dowolnego telefonu, a każde zgłoszenie ląduje jako zgłoszenie w TicketCheck. Bez kont, bez ping-pongu mailowego, bez arkusza.
+
+## Dlaczego zespoły go instalują
+
+- **Anonimowe publiczne zgłaszanie**: obywatele, najemcy i klienci zgłaszają usterkę w mniej niż dwie minuty, bez konta Nextcloud
+- **Formularze definiowane przez admina**: tekst, obszar tekstu, liczba, data, wybór, multiwybór, checkbox, zdjęcie, lokalizacja, mapowane na kategorie TicketCheck
+- **Kody referencyjne**: każde zgłoszenie dostaje nieodgadnialną referencję; opcjonalne śledzenie mailem przez portal gościnny TicketCheck
+- **Odporne na nadużycia**: limity na IP, honeypot, etapowe limity załączników, wyłącznik awaryjny na formularz
+- **Natywny dla TicketCheck**: zgłoszenia stają się normalnymi ticketami; agenci pracują tam, gdzie już pracują
+
+## Jasne granice
+
+- Wymaga TicketCheck (twarda zależność: aplikacja nie działa bez niego).
+- Śledzenie zgłaszającego bez adresu e-mail jest niemożliwe z założenia.
+- Poziom darmowy: 1 opublikowany formularz. Multi-formularze, osadzenia zewnętrzne i pola zaawansowane wymagają klucza licencyjnego.
+
+## Wymagania
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB lub PostgreSQL
+- TicketCheck zainstalowany i włączony
+	]]></description>
+	<description lang="it"><![CDATA[
+# DefectCheck: segnalazioni di difetti strutturate da chiunque, direttamente in TicketCheck
+
+DefectCheck aggiunge un ingresso pubblico configurabile al vostro Nextcloud: gli admin definiscono i moduli (campi, categorie, testo privacy), i segnalatori inviano difetti anonimamente da qualsiasi telefono e ogni segnalazione arriva come ticket in TicketCheck. Niente account, niente ping-pong di e-mail, niente fogli di calcolo.
+
+## Perché i team lo installano
+
+- **Segnalazione pubblica anonima**: cittadini, inquilini e clienti dichiarano un difetto in meno di due minuti, senza account Nextcloud
+- **Moduli definiti dall'admin**: testo, area di testo, numero, data, selezione, multiselezione, checkbox, foto, posizione, mappati sulle categorie di TicketCheck
+- **Codici di riferimento**: ogni segnalazione riceve un riferimento non indovinabile; tracciamento via e-mail opzionale tramite il portale ospiti di TicketCheck
+- **Rinforzato contro gli abusi**: limiti per IP, honeypot, tetti di allegati a fasi, interruttore di blocco per modulo
+- **Nativo in TicketCheck**: le segnalazioni diventano ticket normali; gli agenti lavorano dove lavorano già
+
+## Limiti chiari
+
+- Richiede TicketCheck (dipendenza forte: l'app non funziona senza).
+- Il tracciamento del segnalatore senza indirizzo e-mail non è possibile, per scelta.
+- Livello gratuito: 1 modulo pubblicato. Multi-modulo, embed esterni e campi avanzati richiedono una chiave di licenza.
+
+## Requisiti
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB o PostgreSQL
+- TicketCheck installato e attivato
+	]]></description>
+	<description lang="nl"><![CDATA[
+# DefectCheck: gestructureerde defectmeldingen van iedereen, rechtstreeks in TicketCheck
+
+DefectCheck voegt een configureerbare publieke intake toe aan uw Nextcloud: admins definiëren formulieren (velden, categorieën, privacytekst), melders dienen defecten anoniem in vanaf elke telefoon, en elke melding landt als ticket in TicketCheck. Geen accounts, geen e-mail-pingpong, geen spreadsheet.
+
+## Waarom teams het installeren
+
+- **Anoniem publiek melden**: burgers, huurders en klanten melden een defect in minder dan twee minuten, zonder Nextcloud-account
+- **Door admin gedefinieerde formulieren**: tekst, tekstvak, getal, datum, keuze, multikeuze, checkbox, foto, locatie, gemapt op TicketCheck-categorieën
+- **Referentiecodes**: elke melding krijgt een ongeldige referentie; optionele e-mail-tracking via het TicketCheck-gastportaal
+- **Misbruikbestendig**: rate limits per IP, honeypot, gefaseerde bijlageplafonds, kill switch per formulier
+- **TicketCheck-native**: meldingen worden normale tickets; agents werken waar ze al werken
+
+## Duidelijke grenzen
+
+- Vereist TicketCheck (harde afhankelijkheid: de app kan er niet zonder).
+- Meldertracking zonder e-mailadres is by design niet mogelijk.
+- Gratis niveau: 1 gepubliceerd formulier. Multi-formulieren, externe embeds en geavanceerde velden vereisen een licentiesleutel.
+
+## Vereisten
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB of PostgreSQL
+- TicketCheck geïnstalleerd en ingeschakeld
+	]]></description>
+	<description lang="da"><![CDATA[
+# DefectCheck: strukturerede fejlmeldinger fra hvem som helst, direkte ind i TicketCheck
+
+DefectCheck giver jeres Nextcloud en konfigurerbar offentlig indgang: admins definerer formularer (felter, kategorier, privatlivstekst), anmeldere indsender fejl anonymt fra enhver telefon, og hver melding lander som en sag i TicketCheck. Ingen konti, ingen mail-ping-pong, intet regneark.
+
+## Derfor installerer teams den
+
+- **Anonym offentlig anmeldelse**: borgere, lejere og kunder melder en fejl på under to minutter uden Nextcloud-konto
+- **Admin-definerede formularer**: tekst, tekstområde, tal, dato, valg, multivalg, afkrydsning, foto, placering, mappet til TicketCheck-kategorier
+- **Referencekoder**: hver melding får en uigennemskuelig reference; valgfri mail-sporing via TicketChecks gæsteportal
+- **Forstærket mod misbrug**: rate-limits pr. IP, honeypot, trinsvise vedhæftningsloft, kill-switch pr. formular
+- **TicketCheck-native**: meldinger bliver til almindelige sager; agenter arbejder, hvor de allerede arbejder
+
+## Klare grænser
+
+- Kræver TicketCheck (hård afhængighed: appen kan ikke køre uden).
+- Anmeldersporing uden mailadresse er ikke muligt, by design.
+- Gratis niveau: 1 publiceret formular. Multi-formularer, eksterne embeds og avancerede felter kræver en licensnøgle.
+
+## Krav
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB eller PostgreSQL
+- TicketCheck installeret og aktiveret
+	]]></description>
+	<description lang="es"><![CDATA[
+# DefectCheck: informes de defectos estructurados de cualquiera, directo a TicketCheck
+
+DefectCheck añade una entrada pública configurable a su Nextcloud: los admins definen formularios (campos, categorías, texto de privacidad), los informadores registran defectos anónimamente desde cualquier teléfono y cada informe llega como ticket a TicketCheck. Sin cuentas, sin ping-pong de correos, sin hoja de cálculo.
+
+## Por qué lo instalan los equipos
+
+- **Informe público anónimo**: ciudadanos, inquilinos y clientes declaran un defecto en menos de dos minutos, sin cuenta Nextcloud
+- **Formularios definidos por el admin**: texto, área de texto, número, fecha, selección, multiselección, casilla, foto, ubicación, mapeados a categorías de TicketCheck
+- **Códigos de referencia**: cada informe recibe una referencia imposible de adivinar; seguimiento por e-mail opcional a través del portal de invitados de TicketCheck
+- **Endurecido contra abusos**: límites por IP, honeypot, topes de adjuntos por etapas, interruptor de corte por formulario
+- **Nativo en TicketCheck**: los informes se convierten en tickets normales; los agentes trabajan donde ya trabajan
+
+## Límites claros
+
+- Requiere TicketCheck (dependencia dura: la app no funciona sin él).
+- El seguimiento del informador sin dirección de e-mail no es posible, por diseño.
+- Nivel gratuito: 1 formulario publicado. Multi-formularios, inserciones externas y campos avanzados requieren una clave de licencia.
+
+## Requisitos
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB o PostgreSQL
+- TicketCheck instalado y activado
+	]]></description>
+	<description lang="fr"><![CDATA[
+# DefectCheck : des signalements de défauts structurés, de n'importe qui, directement dans TicketCheck
+
+DefectCheck ajoute une entrée publique configurable à votre Nextcloud : les admins définissent des formulaires (champs, catégories, texte de confidentialité), les rapporteurs déposent des défauts anonymement depuis n'importe quel téléphone, et chaque signalement arrive comme ticket dans TicketCheck. Pas de comptes, pas de ping-pong d'e-mails, pas de tableur.
+
+## Pourquoi les équipes l'installent
+
+- **Signalement public anonyme** : citoyens, locataires et clients déclarent un défaut en moins de deux minutes, sans compte Nextcloud
+- **Formulaires définis par l'admin** : texte, zone de texte, nombre, date, liste, multi-liste, case à cocher, photo, localisation, mappés aux catégories TicketCheck
+- **Codes de référence** : chaque signalement reçoit une référence indevinable ; suivi par e-mail optionnel via le portail invité de TicketCheck
+- **Durci contre les abus** : limites par IP, honeypot, plafonds de pièces jointes progressifs, coupe-circuit par formulaire
+- **Natif TicketCheck** : les signalements deviennent des tickets normaux ; les agents travaillent où ils travaillent déjà
+
+## Limites claires
+
+- Nécessite TicketCheck (dépendance forte : l'app ne fonctionne pas sans lui).
+- Le suivi du rapporteur sans adresse e-mail n'est pas possible, par conception.
+- Niveau gratuit : 1 formulaire publié. Multi-formulaires, intégrations externes et champs avancés requièrent une clé de licence.
+
+## Prérequis
+
+- Nextcloud 32–35
+- PHP 8.2–8.5
+- MySQL/MariaDB ou PostgreSQL
+- TicketCheck installé et activé
 	]]></description>
 	<version>1.0.2</version>
 	<licence>agpl</licence>

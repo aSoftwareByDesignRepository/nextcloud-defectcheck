@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OCA\DefectCheck\Tests\Unit\Service;
 
 use OCA\DefectCheck\Exception\UpgradeBackupException;
-use OCA\DefectCheck\Migration\DefectCheckTableCatalog;
 use OCA\DefectCheck\Service\UpgradeBackupCatalog;
 use OCA\DefectCheck\Service\UpgradeBackupIntegrity;
 use PHPUnit\Framework\TestCase;

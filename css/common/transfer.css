@@ -189,8 +189,8 @@
 }
 
 #content #app-content .dfc-form-row .dfc-transfer-dropzone:focus-visible {
-	outline: var(--dfc-focus, 3px solid var(--color-primary-element));
-	outline-offset: var(--dfc-focus-offset, 2px);
+	outline: 3px solid var(--color-primary-element, #0082c9);
+	outline-offset: 2px;
 }
 
 .dfc-transfer-dropzone__icon {

@@ -95,6 +95,17 @@
 		0 8px 32px color-mix(in srgb, var(--color-main-text) 8%, transparent);
 }
 
+/* Pack .dfc-form rhythm is #app-content/.dfc-dialog-scoped — mirror it here
+   for the public report form (check-guest-surface-styles). */
+.dfc-form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dfc-space-3);
+}
+.dfc-form > .dfc-btn {
+	align-self: flex-start;
+}
+
 .dfc-field {
 	display: flex;
 	flex-direction: column;

@@ -308,3 +308,45 @@ button.dfc-stat-tile:hover, button.dfc-stat-tile:focus-visible {
 	.dfc-table--cards td[colspan] { display: block; text-align: center; }
 	.dfc-table--cards td[colspan]::before { content: none; }
 }
+
+/* ── UX-02 row-action kebab (sync: app prefixes dfc = kzc …) ── */
+/* Discovery without permanent chrome: hidden on pointer:fine until the
+   row is hovered or focused-within; always visible on touch (hover:none)
+   and forced-colors. Esc/click-outside handled by CheckViewComponents.kebabMenu. */
+.dfc-kebab__host { position: relative; display: inline-flex; }
+.dfc-kebab {
+	width: 44px; height: 44px; min-width: 44px;
+	display: inline-flex; align-items: center; justify-content: center;
+	font-size: var(--dfc-fs-lg, 1.125rem); line-height: 1;
+	color: var(--dfc-muted, var(--color-text-maxcontrast));
+	background: transparent; border: 0; border-radius: var(--dfc-radius-md, 8px);
+	cursor: pointer; padding: 0;
+	opacity: 0;
+	transition: opacity .12s ease;
+}
+.dfc-kebab:focus-visible { opacity: 1; outline: 2px solid var(--dfc-primary, var(--color-primary-element)); outline-offset: -2px; }
+.dfc-kebab[aria-expanded="true"] { opacity: 1; background: var(--color-background-hover); }
+@media (hover: none) { .dfc-kebab { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dfc-kebab { transition: none; } }
+.dfc-kebab-menu {
+	position: absolute; inset-inline-end: 0; top: 100%; z-index: 30;
+	min-width: 160px;
+	display: flex; flex-direction: column; gap: 2px;
+	padding: var(--dfc-space-1, 4px);
+	background: var(--dfc-card, var(--color-main-background));
+	border: 1px solid var(--dfc-border, var(--color-border));
+	border-radius: var(--dfc-radius-md, 8px);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+}
+.dfc-kebab-menu__item {
+	display: block; width: 100%; min-height: 40px; text-align: start;
+	padding: var(--dfc-space-2, 8px) var(--dfc-space-3, 12px);
+	font: inherit; color: inherit; background: transparent; border: 0;
+	border-radius: var(--dfc-radius-sm, 6px); cursor: pointer;
+}
+.dfc-kebab-menu__item:hover, .dfc-kebab-menu__item:focus-visible { background: var(--color-background-hover); outline: none; }
+.dfc-kebab-menu__item--danger { color: var(--dfc-danger, var(--color-error)); }
+@media (forced-colors: active) {
+	.dfc-kebab { opacity: 1; }
+	.dfc-kebab-menu { border: 1px solid ButtonText; box-shadow: none; }
+}

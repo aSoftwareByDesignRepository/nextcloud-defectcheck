@@ -13,6 +13,7 @@
 $isSystemAdmin = !empty($_['isSystemAdmin']);
 $lastReceipt = is_array($_['transferLastReceipt'] ?? null) ? $_['transferLastReceipt'] : null;
 ?>
+<div class="dfc-page-stack">
 <section class="dfc-card dfc-section" aria-labelledby="dfc-xfer-export-h" id="dfc-transfer-export-card">
 	<header class="dfc-section__header">
 		<div>
@@ -120,6 +121,7 @@ $lastReceipt = is_array($_['transferLastReceipt'] ?? null) ? $_['transferLastRec
 		<div id="dfc-transfer-import-status" class="dfc-form-row__hint" role="status" aria-live="polite"></div>
 	</form>
 </section>
+</div>
 
 <dialog id="dfc-transfer-report" class="dfc-dialog dfc-transfer-report" aria-labelledby="dfc-transfer-report-h">
 	<div class="dfc-dialog__body">

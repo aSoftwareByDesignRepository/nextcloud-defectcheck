@@ -411,7 +411,7 @@ DefectCheck ajoute une entrée publique configurable à votre Nextcloud : les ad
 - MySQL/MariaDB ou PostgreSQL
 - TicketCheck installé et activé
 	]]></description>
-	<version>1.0.3</version>
+	<version>1.0.4</version>
 	<licence>agpl</licence>
 	<author mail="info@software-by-design.de" homepage="https://software-by-design.de">Alexander Mäule</author>
 	<namespace>DefectCheck</namespace>

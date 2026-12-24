@@ -21,6 +21,7 @@
 	<summary lang="ru">Публичные сообщения о дефектах (Mängelmelder): формы от администратора, анонимная подача, связь с TicketCheck</summary>
 	<summary lang="zh-hans">公共缺陷上报：管理员自定义表单、匿名提交、流转至 TicketCheck</summary>
 	<summary lang="zh-hant">公共瑕疵回報：管理員自訂表單、匿名提交，並轉入 TicketCheck。</summary>
+	<summary lang="pt-br">Relato público de defeitos (Mängelmelder): formulários criados pelo administrador, envio anônimo e integração com o TicketCheck</summary>
 	<description><![CDATA[
 # DefectCheck: structured defect reports from anyone, straight into TicketCheck
 
@@ -411,6 +412,30 @@ DefectCheck ajoute une entrée publique configurable à votre Nextcloud : les ad
 - MySQL/MariaDB ou PostgreSQL
 - TicketCheck installé et activé
 	]]></description>
+	<description lang="pt-br"><![CDATA[# DefectCheck: relatos estruturados de defeitos enviados por qualquer pessoa, direto ao TicketCheck
+
+O DefectCheck acrescenta ao seu Nextcloud uma entrada pública configurável. Administradores criam formulários com campos, categorias e texto de privacidade. Qualquer pessoa relata um defeito de forma anônima, a partir de qualquer celular. Cada relato chega ao TicketCheck como um ticket. Não é necessário criar conta, trocar e-mails nem manter uma planilha.
+
+## Por que as equipes instalam
+
+- **Relato público anônimo**: cidadãos, inquilinos e clientes relatam defeitos em menos de dois minutos, sem conta no Nextcloud
+- **Formulários definidos pelo administrador**: campos de texto, área de texto, número, data, seleção, multisseleção, caixa de seleção, envio de foto e localização, mapeados para as categorias do TicketCheck
+- **Códigos de referência**: cada relato recebe uma referência impossível de adivinhar. O acompanhamento opcional por e-mail passa pelo portal de convidados do TicketCheck.
+- **Proteção contra abuso**: limites de requisição por IP, honeypot, tetos de anexos por etapa e um interruptor de desligamento por formulário
+- **Nativo no TicketCheck**: os relatos viram tickets normais, e os agentes trabalham onde já trabalham
+
+## Limites claros
+
+- O TicketCheck é obrigatório. Este aplicativo não funciona sem ele.
+- O acompanhamento do relator sem endereço de e-mail não é possível, por design.
+- Nível gratuito: 1 formulário publicado. O uso de vários formulários, incorporações externas e campos avançados exige uma chave de licença.
+
+## Requisitos
+
+- Nextcloud 32 a 35
+- PHP 8.2 a 8.5
+- MySQL/MariaDB ou PostgreSQL
+- TicketCheck instalado e ativado]]></description>
 	<version>1.0.4</version>
 	<licence>agpl</licence>
 	<author mail="info@software-by-design.de" homepage="https://software-by-design.de">Alexander Mäule</author>
@@ -427,17 +452,11 @@ DefectCheck ajoute une entrée publique configurable à votre Nextcloud : les ad
 	<screenshot small-thumbnail="https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-defectcheck/main/screenshots/appstore/05.png">https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-defectcheck/main/screenshots/appstore/05.png</screenshot>
 	<screenshot small-thumbnail="https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-defectcheck/main/screenshots/appstore/06.png">https://raw.githubusercontent.com/aSoftwareByDesignRepository/nextcloud-defectcheck/main/screenshots/appstore/06.png</screenshot>
 	<dependencies>
-		<nextcloud min-version="32" max-version="35"/>
 		<php min-version="8.2" max-version="8.5"/>
 		<database>mysql</database>
 		<database>pgsql</database>
-	</dependencies>
-	<commands>
-		<command>OCA\DefectCheck\Command\UpgradeBackupCommand</command>
-		<command>OCA\DefectCheck\Command\ConfigExportCommand</command>
-		<command>OCA\DefectCheck\Command\ConfigImportCommand</command>
-		<command>OCA\DefectCheck\Command\ConfigReconcileCommand</command>
-	</commands>
+	<nextcloud min-version="32" max-version="35"/>
+		</dependencies>
 	<background-jobs>
 		<job>OCA\DefectCheck\BackgroundJob\TempAttachmentPurgeJob</job>
 		<job>OCA\DefectCheck\BackgroundJob\AbuseLogPurgeJob</job>
@@ -448,22 +467,22 @@ DefectCheck ajoute une entrée publique configurable à votre Nextcloud : les ad
 			<step>OCA\DefectCheck\Repair\VerifyDeployedTree</step>
 			<step>OCA\DefectCheck\Repair\BackupBeforeUpdate</step>
 		</pre-migration>
+		<post-migration>
+			<step>OCA\DefectCheck\Repair\EnsureDefectCheckSchema</step>
+		</post-migration>
 		<install>
 			<step>OCA\DefectCheck\Repair\EnsureTicketcheckDependency</step>
 			<step>OCA\DefectCheck\Repair\EnsureDefectCheckSchema</step>
 		</install>
-		<post-migration>
-			<step>OCA\DefectCheck\Repair\EnsureDefectCheckSchema</step>
-		</post-migration>
 		<uninstall>
 			<step>OCA\DefectCheck\Repair\UninstallDropTables</step>
 		</uninstall>
 	</repair-steps>
+	<commands>
+		<command>OCA\DefectCheck\Command\UpgradeBackupCommand</command>
+		<command>OCA\DefectCheck\Command\ConfigExportCommand</command>
+		<command>OCA\DefectCheck\Command\ConfigImportCommand</command>
+		<command>OCA\DefectCheck\Command\ConfigReconcileCommand</command>
+	</commands>
 	<!-- No <navigation>: the menu entry registers conditionally via NavGate. -->
-	<release>
-		<databases>
-			<database>mysql</database>
-			<database>pgsql</database>
-		</databases>
-	</release>
-</info>
+	</info>

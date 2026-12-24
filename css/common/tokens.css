@@ -96,6 +96,11 @@ body,
 
 	--dfc-bg-soft: color-mix(in srgb, var(--color-main-background) 96%, var(--color-main-text) 4%);
 	--dfc-bg-card: var(--color-main-background);
+	/* Pack hooks: synced view-components references the generic names
+	   --dfc-card / --dfc-danger with literal fallbacks. Define them so the
+	   themed value wins and the refs are not dead tokens. */
+	--dfc-card: var(--dfc-bg-card);
+	--dfc-danger: var(--dfc-danger-ink);
 	--dfc-bg-stripe: color-mix(in srgb, var(--color-main-background) 92%, var(--color-main-text) 8%);
 	--dfc-bg-hover: var(--color-background-hover);
 	--dfc-text: var(--color-main-text);

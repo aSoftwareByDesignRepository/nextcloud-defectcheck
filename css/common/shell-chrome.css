@@ -116,6 +116,14 @@
 #content.app-defectcheck #app-content .dfc-main > .dfc-filter-panel:first-of-type {
 	margin-top: 0;
 }
+/* Gap-managed containers own their rhythm (grid/flex `gap`). The standalone
+   card margin-top above would otherwise leak into the gap and double the
+   spacing (atlas rendered-surface: card-sibling-margin). */
+#content.app-defectcheck #app-content
+	:is(.dfc-cards, .dfc-page-stack, .dfc-page-grid, .dfc-grid, .dfc-list)
+	> :is(.dfc-card, .dfc-section, .dfc-filter-panel) {
+	margin-top: 0;
+}
 #content.app-defectcheck #app-content .dfc-section__title,
 #content.app-defectcheck #app-content .dfc-card__title {
 	margin: 0 0 var(--dfc-space-3, 12px);

@@ -1,0 +1,277 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#1 \$container of static method OCA\\DefectCheck\\Support\\NavGate\:\:register\(\) expects OCP\\AppFramework\\IAppContainer, Psr\\Container\\ContainerInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/AppInfo/Application.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\ConfigTransfer\\TransferHooks\:\:createSafetySnapshot\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: lib/ConfigTransfer/TransferHooks.php
+
+		-
+			message: '#^Call to method getTable\(\) on an unknown class Doctrine\\DBAL\\Schema\\Schema\.$#'
+			identifier: class.notFound
+			count: 2
+			path: lib/ConfigTransfer/TransferService.php
+
+		-
+			message: '#^Call to method hasTable\(\) on an unknown class Doctrine\\DBAL\\Schema\\Schema\.$#'
+			identifier: class.notFound
+			count: 2
+			path: lib/ConfigTransfer/TransferService.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\ConfigTransfer\\TransferService\:\:planRow\(\) has parameter \$bundleTables with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/ConfigTransfer/TransferService.php
+
+		-
+			message: '#^Property OCA\\DefectCheck\\ConfigTransfer\\TransferService\:\:\$schemaCache has unknown class Doctrine\\DBAL\\Schema\\Schema as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/ConfigTransfer/TransferService.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Controller\\AdminApiController\:\:ok\(\) has parameter \$data with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Controller/AdminApiController.php
+
+		-
+			message: '#^Access to static property \$server on an unknown class OC\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Controller/PageController.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\License\\Dfc2Codec\:\:isExpired\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/License/Dfc2Codec.php
+
+		-
+			message: '#^Parameter \#3 \$public_key of function sodium_crypto_sign_verify_detached expects non\-empty\-string, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/License/Dfc2Codec.php
+
+		-
+			message: '#^Parameter \#1 \$text of method OCP\\IL10N\:\:t\(\) expects non\-empty\-string, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: lib/Middleware/ApiExceptionMiddleware.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Service\\AbuseService\:\:record\(\) has parameter \$detail with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/AbuseService.php
+
+		-
+			message: '#^Parameter \#1 \$v of method OCA\\DefectCheck\\Db\\AbuseLog\:\:setDetailJson\(\) expects string\|null, string\|false\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/AbuseService.php
+
+		-
+			message: '#^Parameter \#1 \$text of method OCP\\IL10N\:\:t\(\) expects non\-empty\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/AnswerValidator.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Service\\CanonicalDescriptionBuilder\:\:buildTitle\(\) has parameter \$answers with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/CanonicalDescriptionBuilder.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Service\\DirectoryOptionsService\:\:existingGroupIds\(\) has parameter \$gids with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/DirectoryOptionsService.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Service\\DirectoryOptionsService\:\:existingUserIds\(\) has parameter \$uids with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/DirectoryOptionsService.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Service\\FormService\:\:applyEditable\(\) has parameter \$in with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/FormService.php
+
+		-
+			message: '#^Parameter \#1 \$v of method OCA\\DefectCheck\\Db\\FormField\:\:setConfigJson\(\) expects string\|null, string\|false\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/FormService.php
+
+		-
+			message: '#^Call to an undefined method OCP\\IConfig\:\:getAppValueString\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/Service/IpHasher.php
+
+		-
+			message: '#^Call to an undefined method OCP\\IConfig\:\:setAppValueString\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/Service/IpHasher.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Service\\LabelI18n\:\:encode\(\) has parameter \$map with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/LabelI18n.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Service\\PresetCatalog\:\:get\(\) should return array\{form\: array\<string, mixed\>, fields\: list\<array\<string, mixed\>\>\}\|null but returns array\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/Service/PresetCatalog.php
+
+		-
+			message: '#^Call to static method svg\(\) on an unknown class splitbrain\\phpQRCode\\QRCode\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/Service/QrSheetService.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, 65535\> and 65535 is always false\.$#'
+			identifier: greater.alwaysFalse
+			count: 1
+			path: lib/Service/SettingsService.php
+
+		-
+			message: '#^Parameter \#3 \$value of method OCP\\IConfig\:\:setAppValue\(\) expects float\|int\|string, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/SettingsService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: lib/Service/SettingsService.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$data\.$#'
+			identifier: property.notFound
+			count: 1
+			path: lib/Service/SubmissionService.php
+
+		-
+			message: '#^Access to an undefined property object\:\:\$ok\.$#'
+			identifier: property.notFound
+			count: 2
+			path: lib/Service/SubmissionService.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Service\\SubmissionService\:\:findTokenFor\(\) has parameter \$attachInput with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/SubmissionService.php
+
+		-
+			message: '#^Call to an undefined method OCP\\Files\\SimpleFS\\ISimpleFolder\:\:getInternalPath\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/Service/TempAttachmentService.php
+
+		-
+			message: '#^Call to an undefined method OCP\\Files\\SimpleFS\\ISimpleFolder\:\:getStorage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/Service/TempAttachmentService.php
+
+		-
+			message: '#^Comparison operation "\<" between 0\|1 and 2 is always true\.$#'
+			identifier: smaller.alwaysTrue
+			count: 1
+			path: lib/Service/TempAttachmentService.php
+
+		-
+			message: '#^Parameter \#1 \$text of method OCP\\IL10N\:\:t\(\) expects non\-empty\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/TempAttachmentService.php
+
+		-
+			message: '#^Call to an undefined method object\:\:createTicket\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/Service/TicketcheckClient.php
+
+		-
+			message: '#^Call to an undefined method object\:\:linkReporter\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/Service/TicketcheckClient.php
+
+		-
+			message: '#^Cannot call method getCatKey\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: lib/Service/TicketcheckClient.php
+
+		-
+			message: '#^Cannot call method getLabel\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: lib/Service/TicketcheckClient.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Service\\TicketcheckClient\:\:createTicket\(\) has parameter \$request with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: lib/Service/TicketcheckClient.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function call_user_func expects callable\(\)\: mixed, array\{''OCA\\\\Ticketcheck…'', ''fromArray''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Service/TicketcheckClient.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments string, array\{\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: lib/Service/UpgradeBackupService.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 2
+			path: lib/Service/UpgradeBackupService.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Service\\UpgradeBackupService\:\:copyFolderTree\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: lib/Service/UpgradeBackupService.php
+
+		-
+			message: '#^Method OCA\\DefectCheck\\Service\\UpgradeBackupService\:\:restoreAppDataFolders\(\) returns void but does not have any side effects\.$#'
+			identifier: void.pure
+			count: 1
+			path: lib/Service/UpgradeBackupService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: lib/Service/UpgradeBackupService.php
+
+		-
+			message: '#^Parameter \#1 \$routeName of method OCP\\IURLGenerator\:\:linkToRoute\(\) expects non\-empty\-string, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: lib/Support/RouteUrlTemplate.php
